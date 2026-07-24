@@ -1,0 +1,24 @@
+{
+  "name": "@elija-os/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./time/berlinNow": "./src/time/berlinNow.ts",
+    "./measurement/wheelMath": "./src/measurement/wheelMath.ts",
+    "./pricing/fishRates": "./src/pricing/fishRates.ts",
+    "./planner/dayReplanGuard": "./src/planner/dayReplanGuard.ts",
+    "./ui/wheel": "./src/ui/wheel.tsx",
+    "./ui/skeleton": "./src/ui/skeleton.tsx",
+    "./ui/asyncButtonError": "./src/ui/asyncButtonError.ts",
+    "./utils/cn": "./src/utils/cn.ts",
+    "./wallet/budgetDecision": "./src/wallet/budgetDecision.ts",
+    "./wallet/hibernationError": "./src/wallet/hibernationError.ts",
+    "./snapshot/manifest": "./src/snapshot/manifest.ts",
+    "./snapshot/scrubber": "./src/snapshot/scrubber.ts",
+    "./snapshot/export": "./src/snapshot/export.ts",
+    "./snapshot/import": "./src/snapshot/import.ts",
+    "./snapshot/mockGenerator": "./src/snapshot/mockGenerator.ts"
+  }
+}

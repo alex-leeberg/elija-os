@@ -1,0 +1,13 @@
+{
+  "live": "Live",
+  "plan": "Plan",
+  "brain": "Brain",
+  "settings": "Einstellungen",
+  "queue": "Planen",
+  "symbols": "Symbole",
+  "templates": "Vorlagen",
+  "notFoundTitle": "Seite nicht gefunden",
+  "notFoundBody": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+  "goHome": "Zur Startseite",
+  "home": "Startseite"
+}

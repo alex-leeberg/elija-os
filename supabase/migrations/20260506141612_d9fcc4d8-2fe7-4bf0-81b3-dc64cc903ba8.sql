@@ -1,0 +1,1 @@
+ALTER TABLE public.caregiver_profiles ADD COLUMN IF NOT EXISTS relationship_to_child text;

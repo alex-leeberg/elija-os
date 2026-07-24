@@ -1,0 +1,175 @@
+{
+  "calendar": {
+    "trigger": "Shared Calendar",
+    "tapToView": "tap to view today",
+    "drawerTitle": "Today's calendar events",
+    "drawerDescription": "Tap '+' to inject an event as a locked anchor and re-plan around it.",
+    "allDay": "All-day",
+    "noEvents": "No events for today.",
+    "loadFailed": "Calendar load failed"
+  },
+  "routing": {
+    "title": "Live Plan",
+    "subtitle": "Every change here mirrors to Elija's iPad instantly.",
+    "actions": "Routing actions",
+    "loadTemplate": "Load template",
+    "generateAi": "Generate AI draft",
+    "resync": "Force resync",
+    "resyncing": "Resyncing…",
+    "switchToKidView": "Switch to Kid View",
+    "loading": "Loading live plan"
+  },
+  "signInGate": {
+    "title": "Elija OS",
+    "body": "Sign in once on this device — the Kid View follows the family's live plan after that.",
+    "cta": "Sign in"
+  },
+  "engine": {
+    "menuTitle": "Day Engine",
+    "noTemplates": "No day templates yet",
+    "aiFillGaps": "🐻 Fill gaps with AI",
+    "applyingTemplate": "Applying template \"{{name}}\"…",
+    "templateApplied": "Template applied · kept {{preserved}}, added {{inserted}}",
+    "templateFailed": "Could not apply template",
+    "aiFilling": "🐻 Filling gaps…",
+    "aiFilled": "AI filled {{inserted}} gap(s) · {{rejected}} rejected outside windows",
+    "aiUnknownConcepts": "AI proposed {{count}} unknown concept(s) and they were skipped: {{keys}}",
+    "aiFailed": "AI gap fill failed",
+    "locked": "Today is locked. Unlock it before changing the plan."
+  },
+  "applyDialog": {
+    "title": "Apply day template",
+    "description": "This OVERWRITES the whole day with the chosen template at its original times.",
+    "pickTemplate": "Pick a template",
+    "placeholder": "Choose a saved day template…",
+    "breakdown": "{{routines}} routines, {{tasks}} tasks will be inserted at their original times.",
+    "breakdownShort": "{{routines}}R · {{tasks}}T",
+    "wipeWarning": "Radical overwrite — everything else on the day is deleted.",
+    "preservationContract": "Only completed items and calendar events are kept. Past template items are shown grayed out.",
+    "emptyTemplate": "This template has no blocks — nothing would change.",
+    "apply": "Apply template",
+    "applying": "Applying…",
+    "cancel": "Cancel"
+  },
+  "gapFill": {
+    "button": "🐻 Fill gap",
+    "loading": "Filling…"
+  },
+  "device": {
+    "online": "Device online",
+    "onlineCount": "Device online ({{count}})",
+    "offline": "Device offline"
+  },
+  "biometrics": {
+    "title": "Live Heart Rate",
+    "calm": "Status: Calm",
+    "lastSpike": "Last spike: {{time}}",
+    "bpm": "bpm",
+    "at": "at {{time}}",
+    "noData": "no data",
+    "loading": "loading…",
+    "waiting": "Waiting for sensor data…",
+    "elevated": "Elevated stress",
+    "hrLabel": "Heart",
+    "spo2Label": "SpO2",
+    "hrvLabel": "HRV",
+    "hrvNoData": "no HRV yet",
+    "readinessLabel": "Readiness",
+    "scoreUnit": "score",
+    "hUnit": "h",
+    "sleepShort": "Sleep {{value}}{{unit}}",
+    "openDetails": "Open detailed health view",
+    "cap": {
+      "low": "low load",
+      "normal": "normal load",
+      "high": "high load"
+    },
+    "drawer": {
+      "title": "Health · Live & Trends",
+      "description": "Live signal, 24h / 7d trends, and what the AI brain has learned.",
+      "hr": "HR 24h",
+      "spo2": "SpO2 24h",
+      "hrv": "HRV 14d",
+      "sleep": "Sleep 7d",
+      "learnings": "AI learnings",
+      "learningsEmpty": "No biometric learnings yet — the brain needs more days of data.",
+      "loading": "Loading…",
+      "lastSync": "Last sync {{time}}",
+      "openSettings": "Apple Health settings"
+    },
+    "elevatedReason": {
+      "hr_baseline_delta": "HR +{{delta}} bpm vs baseline",
+      "hrv_drop": "HRV dropped to {{ratio}}× baseline",
+      "abs_stress_score": "Stress score {{stress_score}}",
+      "abs_spike_count": "{{spike_count}} spikes in last hour",
+      "kid_event_fallback": "Recent dysregulation event",
+      "none": "Steady"
+    }
+  },
+  "completed": {
+    "title": "Completed today ({{count}})",
+    "undo": "Undo",
+    "undoTitle": "Move back to the queue",
+    "restored": "Restored \"{{label}}\" to the queue",
+    "undoFailed": "Undo failed: {{detail}}"
+  },
+  "completedDrawer": {
+    "trigger": "Done today ({{count}})",
+    "tapToView": "tap to view",
+    "title": "Done today",
+    "description": "Today's completed steps. Tap Undo to move one back to the queue.",
+    "empty": "Nothing completed yet."
+  },
+  "upNext": "Up next on Elija's iPad",
+  "replan": {
+    "locked": "Today is locked. Unlock before re-planning.",
+    "success": "Day re-planned around completed steps",
+    "failed": "Re-plan failed"
+  },
+  "staging": {
+    "aiTitle": "AI draft staging",
+    "templateTitle": "Template staging",
+    "descriptionPrefix": "Review the proposal. Nothing reaches Elija's iPad until you press ",
+    "descriptionAction": "Merge into Live Day",
+    "descriptionSuffix": ".",
+    "pickTemplate": "Pick a template",
+    "chooseTemplate": "Choose a saved routine…",
+    "noTemplates": "No templates yet",
+    "aiContextLabel": "Context for the AI",
+    "aiPlaceholder": "e.g. Slept poorly, gentle morning, swimming at 11.",
+    "granularity": "Transition granularity:",
+    "generate": "Generate",
+    "stagedSteps": "Staged steps ({{count}})",
+    "emptyAi": "Generate a draft to populate this list.",
+    "emptyTemplate": "Pick a template to populate this list.",
+    "merge": "Merge into Live Day",
+    "nothingToMerge": "Nothing to merge",
+    "merged": "Merged {{count}} steps into the live day",
+    "mergeFailed": "Merge failed",
+    "aiLocked": "This day is locked. Unlock it before regenerating.",
+    "aiReady": "AI draft ready: {{count}} steps",
+    "aiReadyWarnings": "AI draft ready ({{count}} warnings)",
+    "aiFailed": "AI draft failed",
+    "aiDraftTitle": "AI draft"
+  },
+  "offline": {
+    "kidIndicator": "Offline — using cached plan",
+    "adultBadgeStale": "Snapshot stale ({{ago}})",
+    "adultBadgeFresh": "Snapshot fresh ({{ago}})"
+  },
+  "completedStrip": {
+    "label": "done today",
+    "title": "Completed today",
+    "openLabel": "Show completed today",
+    "spontaneous": "spontaneous"
+  },
+  "sreAlert": {
+    "label": "Watchdog",
+    "copyPrompt": "Copy prompt",
+    "copied": "Prompt copied",
+    "copyFailed": "Could not copy"
+  },
+  "kiosk": {
+    "exitToAdmin": "Hold or tap 8 times to switch to Admin"
+  }
+}

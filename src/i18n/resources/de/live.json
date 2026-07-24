@@ -1,0 +1,175 @@
+{
+  "calendar": {
+    "trigger": "Geteilter Kalender",
+    "tapToView": "Tippen für heute",
+    "drawerTitle": "Heutige Termine",
+    "drawerDescription": "Tippe „+“, um einen Termin als festen Anker einzufügen und neu zu planen.",
+    "allDay": "Ganztägig",
+    "noEvents": "Keine Termine heute.",
+    "loadFailed": "Kalender konnte nicht geladen werden"
+  },
+  "routing": {
+    "title": "Live Plan",
+    "subtitle": "Jede Änderung erscheint sofort auf Elijas iPad.",
+    "actions": "Plan-Aktionen",
+    "loadTemplate": "Vorlage laden",
+    "generateAi": "KI-Entwurf erstellen",
+    "resync": "Neu synchronisieren",
+    "resyncing": "Wird synchronisiert…",
+    "switchToKidView": "Zur Kinder-Ansicht",
+    "loading": "Live-Plan wird geladen"
+  },
+  "signInGate": {
+    "title": "Elija OS",
+    "body": "Einmal auf diesem Gerät anmelden — die Kinder-Ansicht folgt danach dem Live-Plan.",
+    "cta": "Anmelden"
+  },
+  "engine": {
+    "menuTitle": "Tages-Engine",
+    "noTemplates": "Noch keine Standardtage",
+    "aiFillGaps": "🐻 Lücken mit KI füllen",
+    "applyingTemplate": "Wende Vorlage „{{name}}“ an…",
+    "templateApplied": "Vorlage angewendet · {{preserved}} behalten, {{inserted}} eingefügt",
+    "templateFailed": "Vorlage konnte nicht angewendet werden",
+    "aiFilling": "🐻 Fülle Lücken…",
+    "aiFilled": "KI hat {{inserted}} Lücke(n) gefüllt · {{rejected}} außerhalb der Fenster abgelehnt",
+    "aiUnknownConcepts": "KI schlug {{count}} unbekannte Konzept(e) vor und übersprang sie: {{keys}}",
+    "aiFailed": "KI-Lückenfüllung fehlgeschlagen",
+    "locked": "Heute ist gesperrt. Entsperre vor Änderungen am Plan."
+  },
+  "applyDialog": {
+    "title": "Tagesvorlage anwenden",
+    "description": "ÜBERSCHREIBT den gesamten Tag mit der Vorlage zu ihren Originalzeiten.",
+    "pickTemplate": "Vorlage wählen",
+    "placeholder": "Gespeicherte Tagesvorlage auswählen…",
+    "breakdown": "{{routines}} Routinen, {{tasks}} Aufgaben werden zu ihren Originalzeiten eingefügt.",
+    "breakdownShort": "{{routines}}R · {{tasks}}A",
+    "wipeWarning": "Radikales Überschreiben — alles andere am Tag wird gelöscht.",
+    "preservationContract": "Nur erledigte Einträge und Kalendertermine bleiben erhalten. Vergangene Vorlagen-Einträge werden ausgegraut angezeigt.",
+    "emptyTemplate": "Diese Vorlage enthält keine Blöcke — nichts würde sich ändern.",
+    "apply": "Vorlage anwenden",
+    "applying": "Wende an…",
+    "cancel": "Abbrechen"
+  },
+  "gapFill": {
+    "button": "🐻 Lücke füllen",
+    "loading": "Fülle…"
+  },
+  "device": {
+    "online": "Gerät online",
+    "onlineCount": "Gerät online ({{count}})",
+    "offline": "Gerät offline"
+  },
+  "biometrics": {
+    "title": "Live Puls",
+    "calm": "Status: Ruhig",
+    "lastSpike": "Letzte Spitze: {{time}}",
+    "bpm": "bpm",
+    "at": "um {{time}}",
+    "noData": "keine Daten",
+    "loading": "wird geladen…",
+    "waiting": "Warte auf Sensordaten…",
+    "elevated": "Erhöhter Stress",
+    "hrLabel": "Puls",
+    "spo2Label": "SpO2",
+    "hrvLabel": "HRV",
+    "hrvNoData": "noch keine HRV",
+    "readinessLabel": "Bereitschaft",
+    "scoreUnit": "score",
+    "hUnit": "h",
+    "sleepShort": "Schlaf {{value}}{{unit}}",
+    "openDetails": "Detailansicht Gesundheit öffnen",
+    "cap": {
+      "low": "wenig Last",
+      "normal": "normale Last",
+      "high": "hohe Last"
+    },
+    "drawer": {
+      "title": "Gesundheit · Live & Trends",
+      "description": "Live-Signal, 24h / 7d-Trends und was das KI-Gehirn gelernt hat.",
+      "hr": "Puls 24h",
+      "spo2": "SpO2 24h",
+      "hrv": "HRV 14d",
+      "sleep": "Schlaf 7d",
+      "learnings": "KI-Lernerkenntnisse",
+      "learningsEmpty": "Noch keine biometrischen Lernerkenntnisse — das Gehirn braucht mehr Tage Daten.",
+      "loading": "Lädt…",
+      "lastSync": "Zuletzt synchronisiert {{time}}",
+      "openSettings": "Apple-Health-Einstellungen"
+    },
+    "elevatedReason": {
+      "hr_baseline_delta": "Puls +{{delta}} bpm über Basis",
+      "hrv_drop": "HRV auf {{ratio}}× Basis gefallen",
+      "abs_stress_score": "Stress-Wert {{stress_score}}",
+      "abs_spike_count": "{{spike_count}} Spitzen letzte Stunde",
+      "kid_event_fallback": "Kürzliche Dysregulation",
+      "none": "Stabil"
+    }
+  },
+  "completed": {
+    "title": "Heute erledigt ({{count}})",
+    "undo": "Rückgängig",
+    "undoTitle": "Zurück in die Warteschlange",
+    "restored": "„{{label}}“ zurück in der Warteschlange",
+    "undoFailed": "Rückgängig fehlgeschlagen: {{detail}}"
+  },
+  "completedDrawer": {
+    "trigger": "Heute erledigt ({{count}})",
+    "tapToView": "antippen",
+    "title": "Heute erledigt",
+    "description": "Heute erledigte Schritte. Tippe „Rückgängig“, um einen Schritt zurück in die Warteschlange zu legen.",
+    "empty": "Noch nichts erledigt."
+  },
+  "upNext": "Als nächstes auf Elijas iPad",
+  "replan": {
+    "locked": "Heute ist gesperrt. Vor dem Neuplanen entsperren.",
+    "success": "Tag um erledigte Schritte neu geplant",
+    "failed": "Neuplanen fehlgeschlagen"
+  },
+  "staging": {
+    "aiTitle": "KI-Entwurf vorbereiten",
+    "templateTitle": "Vorlage vorbereiten",
+    "descriptionPrefix": "Vorschlag prüfen. Nichts erreicht Elijas iPad, bis du auf ",
+    "descriptionAction": "In Live-Tag übernehmen",
+    "descriptionSuffix": " tippst.",
+    "pickTemplate": "Vorlage wählen",
+    "chooseTemplate": "Gespeicherte Routine wählen…",
+    "noTemplates": "Noch keine Vorlagen",
+    "aiContextLabel": "Kontext für die KI",
+    "aiPlaceholder": "z. B. Schlecht geschlafen, sanfter Morgen, 11 Uhr Schwimmen.",
+    "granularity": "Übergangsgranularität:",
+    "generate": "Erstellen",
+    "stagedSteps": "Vorbereitete Schritte ({{count}})",
+    "emptyAi": "Entwurf erstellen, um die Liste zu füllen.",
+    "emptyTemplate": "Vorlage wählen, um die Liste zu füllen.",
+    "merge": "In Live-Tag übernehmen",
+    "nothingToMerge": "Nichts zu übernehmen",
+    "merged": "{{count}} Schritte in den Live-Tag übernommen",
+    "mergeFailed": "Übernahme fehlgeschlagen",
+    "aiLocked": "Tag ist gesperrt. Vor dem Neugenerieren entsperren.",
+    "aiReady": "KI-Entwurf bereit: {{count}} Schritte",
+    "aiReadyWarnings": "KI-Entwurf bereit ({{count}} Warnungen)",
+    "aiFailed": "KI-Entwurf fehlgeschlagen",
+    "aiDraftTitle": "KI-Entwurf"
+  },
+  "offline": {
+    "kidIndicator": "Offline – nutzt zwischengespeicherten Plan",
+    "adultBadgeStale": "Snapshot veraltet ({{ago}})",
+    "adultBadgeFresh": "Snapshot frisch ({{ago}})"
+  },
+  "completedStrip": {
+    "label": "heute erledigt",
+    "title": "Heute erledigt",
+    "openLabel": "Erledigte anzeigen",
+    "spontaneous": "spontan"
+  },
+  "sreAlert": {
+    "label": "Watchdog",
+    "copyPrompt": "Prompt kopieren",
+    "copied": "Prompt kopiert",
+    "copyFailed": "Konnte nicht kopiert werden"
+  },
+  "kiosk": {
+    "exitToAdmin": "Halten oder 8× tippen, um zum Admin zu wechseln"
+  }
+}

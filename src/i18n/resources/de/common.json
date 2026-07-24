@@ -1,0 +1,48 @@
+{
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+  "edit": "Bearbeiten",
+  "remove": "Entfernen",
+  "close": "Schließen",
+  "done": "Fertig",
+  "clear": "Leeren",
+  "back": "Zurück",
+  "loading": "Wird geladen…",
+  "saving": "Wird gespeichert…",
+  "saved": "Gespeichert",
+  "error": "Etwas ist schiefgelaufen",
+  "retry": "Erneut versuchen",
+  "confirm": "Bestätigen",
+  "yes": "Ja",
+  "no": "Nein",
+  "all": "Alle",
+  "manage": "Verwalten",
+  "hide": "Verbergen",
+  "search": "Suchen",
+  "language": "Sprache",
+  "english": "Englisch",
+  "german": "Deutsch",
+  "inputs": {
+    "pickDuration": "Dauer wählen",
+    "pickTime": "Uhrzeit wählen",
+    "pickValue": "Wert wählen",
+    "pickMeasurement": "Messwert wählen",
+    "minTimeError": "Start nicht vor {{time}} möglich.",
+    "editText": "Text bearbeiten"
+  },
+  "units": {
+    "kg": "kg",
+    "g": "g",
+    "lb": "lb",
+    "cm": "cm",
+    "mm": "mm",
+    "in": "in"
+  },
+  "hibernation": {
+    "defaultBearName": "Der Bär",
+    "title": "{{name}} macht gerade Winterschlaf.",
+    "body": "Füttere {{name}} mit einem Fisch (1 Credit), um ihn aufzuwecken.",
+    "cta": "Fisch einwerfen"
+  }
+}

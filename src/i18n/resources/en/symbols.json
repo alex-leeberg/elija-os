@@ -1,0 +1,66 @@
+{
+  "title": "Symbols",
+  "subtitle": "Concept vocabulary and visual symbol sets.",
+  "tabs": {
+    "concepts": "Concepts",
+    "routines": "Routines",
+    "sets": "Symbol Sets"
+  },
+  "newConcept": "+ New concept",
+  "filterByTag": "Filter by tag",
+  "aiMeta": "AI Meta",
+  "aiMetaFilter": {
+    "all": "All",
+    "with": "With AI Meta",
+    "without": "Without AI Meta"
+  },
+  "locations": {
+    "title": "Locations (World Graph)",
+    "subtitle_one": "{{count}} zone mapped · powers AI spatial routing.",
+    "subtitle_other": "{{count}} zones mapped · powers AI spatial routing."
+  },
+  "tagIcons": {
+    "title": "Tag icons (custom-icon mode)",
+    "subtitle_one": "{{count}} tag · pick a Lucide icon for each.",
+    "subtitle_other": "{{count}} tags · pick a Lucide icon for each."
+  },
+  "kidViewRoutineDisplay": {
+    "title": "Show routines as a card on iPad",
+    "description": "Off: routine steps appear individually in the timeline. On: the routine shows as one coloured card with mini-thumbnails of its steps.",
+    "ariaLabel": "Toggle routine card display"
+  },
+  "generator": {
+    "title": "Generate Symbol",
+    "styleLabel": "Symbol Set Style Prompt",
+    "styleEmpty": "— No style prompt set for this symbol set —",
+    "activityLabel": "Activity Concept Prompt",
+    "activityPlaceholder": "Describe the activity for image generation…",
+    "activityHintPrefix": "Edits here are used for the next Generate. Click ",
+    "activityHintSuffix": " to persist them globally.",
+    "notSaved": "Unsaved",
+    "saveToConcept": "Save to Concept",
+    "saveSuccess": "Concept prompt saved.",
+    "saveError": "Could not save concept prompt.",
+    "history": "Previous Generations",
+    "historyLoading": "Loading history…",
+    "historyError": "Could not load history.",
+    "historyEmpty": "No previous generations for this concept yet.",
+    "historyActive": "Active",
+    "historyReactivateTitle": "Re-activate this image",
+    "historyActiveTitle": "Currently active",
+    "historyAlt": "Previous symbol",
+    "replaceFooter": "Generating replaces the active image for this concept in this set. Previous versions remain accessible above.",
+    "cancel": "Cancel",
+    "copy": "Copy Combined Prompt",
+    "copied": "Copied!",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "retry": "Retry",
+    "generateWithAi": "Generate with AI",
+    "errors": {
+      "storageMissing": "This image is no longer in storage and was removed from history.",
+      "reactivateSuccess": "Previous symbol re-activated.",
+      "generateSuccess": "AI symbol generated."
+    }
+  }
+}

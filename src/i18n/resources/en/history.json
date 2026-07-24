@@ -1,0 +1,411 @@
+{
+  "history": {
+    "phase": "Phase 6.1",
+    "title": "Life Timeline",
+    "subtitle": "Append-only stream of every meaningful event — planner completions, logbook notes, nutrition entries, AI proposals, and (soon) SMS messages. Newest first.",
+    "loading": "Loading timeline…",
+    "errorPrefix": "Couldn't load history",
+    "retry": "Retry",
+    "loadingMore": "Loading more…",
+    "endOfTimeline": "— end of timeline —",
+    "events_one": "{{count}} event",
+    "events_other": "{{count}} events",
+    "addEntryAria": "Add a logbook entry for {{date}}",
+    "empty": {
+      "title": "No events yet",
+      "body": "Once Elija completes a planner item, you log a note, or the AI proposes a change, it'll appear here. You can also log retroactively below.",
+      "logToday": "Log today"
+    }
+  },
+  "log": {
+    "title": "Log entry — {{date}}",
+    "description": "Retroactive logbook for this day. Saving appends an event to the timeline.",
+    "sleep": "Sleep",
+    "mood": "Mood",
+    "notes": "Notes",
+    "notesPlaceholder": "What happened? Triggers, wins, observations…",
+    "pickRating": "Please pick a sleep + mood rating (1–5).",
+    "save": "Save entry",
+    "ratingLabel": "{{label}} (1–5)",
+    "ratingAria": "{{label}} {{n}}"
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "pills": {
+    "sleepTitle": "Sleep duration last night",
+    "spo2Title": "Mean blood oxygen during sleep",
+    "readiness": "Ready",
+    "readinessCap": {
+      "low": "Low readiness — keep today gentle",
+      "normal": "Normal readiness",
+      "high": "High readiness — full day OK"
+    }
+  },
+  "timeline": {
+    "title": "Life Timeline",
+    "headerSubtitle": "One row = one day. Tap to open. Tap + to log any past day manually.",
+    "backfillPill": "Backfill",
+    "backfillPillTitle": "Imported from a document older than {{months}} months",
+    "showEmpty": "Show empty days",
+    "createDay": "Create day",
+    "createDayAria": "Manually create day entry",
+    "createDayPickerHint": "Pick a date to start logging entries.",
+    "openReminders": "Open reminders",
+    "reminders": "Reminders",
+    "loading": "Loading the Mind…",
+    "errorPrefix": "Couldn't load the timeline",
+    "empty": "No days indexed yet. Add a logbook entry, planner item or document to seed the timeline.",
+    "quietDays_one": "· · · {{count}} quiet day · · ·",
+    "quietDays_other": "· · · {{count}} quiet days · · ·",
+    "quietDaysAria": "{{count}} quiet days from {{from}} to {{to}}",
+    "exportAria": "Export timeline as CSV",
+    "preparing": "Preparing…",
+    "downloadCsv": "Download CSV",
+    "exportButton": "Export CSV",
+    "exportTitle": "Export timeline (CSV)",
+    "exportDescription": "One row per day, with mood, sleep, counts, flags and dominant tags.",
+    "exportFrom": "From",
+    "exportTo": "To",
+    "export": {
+      "triggerLabel": "Export",
+      "triggerAria": "Export timeline data",
+      "presetSelection": "Export selection",
+      "presetFilter": "Current filter",
+      "presetLast30": "Last 30 days",
+      "csv": "CSV",
+      "pdf": "PDF (doctor-ready)",
+      "familyLabel": "Family Timeline",
+      "title": "Export timeline",
+      "description": "Pick a source and format. Selection always wins over filter."
+    },
+    "yearAnchors": "Year anchors",
+    "pickDateRange": "Pick a valid date range (from ≤ to).",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "medical": "Medical",
+    "markersAria": "{{count}} markers",
+    "rowAria": "{{date}}, {{metric}} {{value}}, {{events}}{{todos}}",
+    "rowAriaNoData": "no data",
+    "rowAriaPending_one": ", {{count}} pending to-do",
+    "rowAriaPending_other": ", {{count}} pending to-dos",
+    "drawer": {
+      "swipeHint": "Swipe sideways on mobile, or scan the columns side-by-side on desktop.",
+      "showArchived": "Show archived",
+      "loadingDay": "Loading day…",
+      "errorDay": "Couldn't load this day",
+      "noKind": "No {{label}} for this day.",
+      "columnPagination": "Column pagination",
+      "goToColumn": "Go to {{label}}",
+      "addColumn": "Add {{label}}"
+    },
+    "columnKind": {
+      "document": "Documents",
+      "logbook": "Logbook",
+      "nutrition": "Nutrition",
+      "health": "Health",
+      "medication": "Medications",
+      "plan": "Visual Plan"
+    },
+    "card": {
+      "restore": "Restore",
+      "archive": "Archive",
+      "archived": "Archived",
+      "due": "Due {{time}}"
+    },
+    "retroactive": {
+      "title": "Manually create day",
+      "description": "Pick any past day and log sleep, mood, and notes. Saving appends an event to the timeline.",
+      "date": "Date",
+      "notes": "Notes",
+      "notesPlaceholder": "What happened? Triggers, wins, observations…",
+      "save": "Save entry",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "pickRating": "Please pick a sleep + mood rating (1–5).",
+      "sleep": "Sleep",
+      "mood": "Mood"
+    },
+    "quickAdd": {
+      "add": "Add",
+      "addTo": "Add to {{label}}",
+      "saveMealTags": "Save meal tags",
+      "loadingMeals": "Loading meal tags…",
+      "pickSleepMood": "Pick sleep + mood (1–5).",
+      "otherCategory": "Other",
+      "open": "Open {{label}} →",
+      "hint": {
+        "documents": "Upload a PDF, lab result, or letter from the Documents page.",
+        "health": "Use the + button on the Health column to log weight, height, head circumference, or a bowel movement.",
+        "medication": "Add a new medication for this family. It will appear on every day after creation.",
+        "plan": "Add or schedule a planner item from the Plan → Queue page."
+      }
+    },
+    "dailyData": {
+      "buttonLabel": "Enter daily data",
+      "drawerTitle": "Enter daily data",
+      "drawerDescription": "Log Sleep, Mood, Bowel, Notes, and Nutrition for the day. Notes auto-save as you type.",
+      "sleep": "Sleep",
+      "mood": "Mood",
+      "bowel": "Bowel",
+      "notes": "Notes",
+      "notesPlaceholder": "What's worth remembering today?",
+      "autoSaves": "Auto-saves",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "done": "Done"
+    },
+    "predictive": {
+      "loading": "Reading the last 7 days for early-warning signals…",
+      "unavailable": "Predictive signal unavailable.",
+      "retry": "Retry",
+      "forecast": "7-day forecast",
+      "ariaForecast": "7-day risk forecast",
+      "ariaRisk": "Meltdown risk {{pct}}%",
+      "sampled_one": "{{count}} day sampled",
+      "sampled_other": "{{count}} days sampled",
+      "noStressors": "No notable stressors detected. Keep doing what you're doing.",
+      "band": {
+        "low": "Calm signals",
+        "moderate": "Watchful",
+        "elevated": "Elevated risk",
+        "high": "High risk — slow down"
+      }
+    },
+    "somatogram": "Somatogramm",
+    "openSomatogram": "Open Somatogram",
+    "openInfo": "Open info & forecast",
+    "close": "Close"
+  },
+  "bowel": {
+    "title": "Bowel movement",
+    "drawerTitle": "Log bowel movement",
+    "drawerDescription": "Pick consistency — stored in the health observations.",
+    "consistencyAria": "Consistency",
+    "empty": "No entry yet today",
+    "summary": "{{label}} · {{count}}×",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "consistency": {
+      "soft": "Soft",
+      "normal": "Normal",
+      "hard": "Hard"
+    }
+  },
+  "medication": {
+    "create": {
+      "title": "New medication",
+      "description": "Adds a medication to this family. Once created, you can log doses on any day.",
+      "iconLabel": "Icon",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Melatonin",
+      "doseLabel": "Default dose",
+      "dosePlaceholder": "Optional",
+      "unitLabel": "Unit",
+      "save": "Create medication",
+      "success": "Added “{{label}}”.",
+      "errorMissingName": "Please enter a medication name.",
+      "errorGeneric": "Couldn’t create medication: {{message}}"
+    }
+  },
+  "customMetric": {
+    "title": "New tracker",
+    "description": "Create a custom tracker for this family. It will appear as a filter chip and in bulk edit.",
+    "addChip": "Add tracker",
+    "addTooltip": "Create a new tracker (visible in filters and bulk edit)",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Reflux severity",
+    "categoryLabel": "Category",
+    "category": {
+      "vital": "Vital",
+      "bodily": "Bodily",
+      "growth": "Growth",
+      "custom": "Custom"
+    },
+    "unitLabel": "Unit (optional)",
+    "unitPlaceholder": "kg, °C, %, …",
+    "save": "Create tracker",
+    "success": "Added “{{label}}”.",
+    "errorMissingName": "Please enter a tracker name.",
+    "errorGeneric": "Couldn’t create tracker: {{message}}",
+    "presenceHint": "Presence only — counts the day if any value was logged."
+  },
+  "metricNames": {
+    "weight": "Weight",
+    "height": "Height",
+    "head_circumference": "Head circ.",
+    "heart_rate": "Heart rate",
+    "hrv": "HRV",
+    "spo2": "Blood oxygen",
+    "respiratory_rate": "Resp. rate",
+    "sleep_score": "Sleep score",
+    "sleep_phase": "Sleep phase",
+    "glucose": "Glucose",
+    "bowel_movement": "Bowel"
+  },
+  "bulk": {
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "clear": "Clear",
+    "fab_one": "Edit {{count}} day",
+    "fab_other": "Edit {{count}} days",
+    "metrics": {
+      "mood": "Mood",
+      "sleep": "Sleep",
+      "weight": "Weight",
+      "height": "Height",
+      "bowel": "Bowel"
+    },
+    "bowel": {
+      "soft": "Soft",
+      "normal": "Normal",
+      "hard": "Hard"
+    },
+    "timeLabel": "Time of day"
+  },
+  "view": {
+    "label": "View",
+    "timeline": "Timeline",
+    "calendar": "Calendar",
+    "somatogram": "Somatogram",
+    "futureBadge": "Future — planning only",
+    "select": "Select",
+    "exitSelect": "Done",
+    "selectHint": "Tap days to select"
+  },
+  "somatogram": {
+    "title": "Somatogram",
+    "subtitle": "KiGGS percentile chart (P3–P97). Elija's trajectory overlaid on the German clinical reference.",
+    "metricLabel": "Metric",
+    "metric": {
+      "weight": "Weight",
+      "height": "Height"
+    },
+    "backToTimeline": "← Timeline",
+    "loading": "Loading growth data…",
+    "error": "Failed to load growth data.",
+    "missingDob": "Set the child's date of birth in the profile to plot age-relative percentiles.",
+    "noObservations": "No weight/height observations yet — log one to see Elija's curve.",
+    "chart": {
+      "ageRange": "Age range",
+      "ageYears": "Age (years)",
+      "weightAxis": "Weight (kg)",
+      "heightAxis": "Height (cm)",
+      "tooltipAge": "Age",
+      "childLegend": "Child",
+      "criticalLegend": "Below P3",
+      "belowP3": "Below P3",
+      "noChildValue": "No measurement at this age",
+      "zoomMode": "Zoom mode",
+      "zoomModeHint": "Tap zoom to pan/pinch",
+      "interactionMode": "Chart interaction mode",
+      "modePan": "Pan / Zoom",
+      "modeInspect": "Inspect data points",
+      "modePanHint": "Pinch / drag to zoom — tooltip hidden",
+      "modeInspectHint": "Tap a point to inspect — pinch disabled",
+      "presetLabel": "Zoom presets",
+      "resetZoom": "Reset zoom",
+      "useCurrentZoom": "Use current zoom",
+      "previousPoint": "Previous measurement",
+      "nextPoint": "Next measurement",
+      "exportPdf": "Export PDF",
+      "exporting": "Exporting…"
+    },
+    "preset": {
+      "1w": "1W",
+      "1m": "1M",
+      "1q": "1Q",
+      "1y": "1Y",
+      "3y": "3Y",
+      "all": "All"
+    },
+    "details": {
+      "title": "Percentile breakdown",
+      "open": "Show full percentile breakdown",
+      "openSourceLetter": "Open source letter (read-only)",
+      "childCurrent": "Child (Current)",
+      "childCritical": "Child (Critical < P3)",
+      "aboveP97": "Above P97 — top 3% for age.",
+      "deltaToNext": {
+        "weight": "Missing {{delta}} to the {{target}} line. {{pct}}% of children the same age are heavier.",
+        "height": "Missing {{delta}} to the {{target}} line. {{pct}}% of children the same age are taller.",
+        "hc": "Missing {{delta}} to the {{target}} line. {{pct}}% of children the same age have a larger head."
+      },
+      "subtext": {
+        "P3": "97% of children are heavier",
+        "P5": "95% of children are heavier",
+        "P10": "90% of children are heavier",
+        "P25": "75% of children are heavier",
+        "P50": "Median — half are heavier, half lighter",
+        "P75": "75% of children are lighter",
+        "P90": "90% of children are lighter",
+        "P95": "95% of children are lighter",
+        "P97": "97% of children are lighter"
+      }
+    },
+    "patterns": {
+      "title": "Pattern recognition",
+      "vacations": "Vacations",
+      "lifeEvents": "Life events",
+      "addEvent": "Add event",
+      "addEventTitle": "Add life event",
+      "eventTitleLabel": "Title",
+      "eventTitlePlaceholder": "e.g. Got feeding tube",
+      "eventDateLabel": "Date",
+      "save": "Save",
+      "eventSaved": "Event saved",
+      "eventSaveFailed": "Saving failed",
+      "lifeEvent": "Life event",
+      "regionTitle": "Federal state",
+      "regionActive": "Active region"
+    },
+    "pdf": {
+      "titleWeight": "Somatogram — Weight (kg)",
+      "titleHeight": "Somatogram — Height (cm)",
+      "dobLabel": "DOB",
+      "dateLabel": "Date",
+      "reference": "Reference",
+      "fileStem": "Somatogram",
+      "unknownChild": "Child"
+    }
+  },
+  "timePicker": {
+    "label": "Time",
+    "title": "Pick a time",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "now": "Now"
+  },
+  "sync": {
+    "openStatus": "Sync status",
+    "title": "Cloud sync",
+    "subtitle": "Your data lives in Lovable Cloud. Pull the latest snapshot here.",
+    "lastUpdated": "Last updated",
+    "updatedPrefix": "Updated",
+
+    "never": "Never synced",
+    "justNow": "Just now",
+    "secondsAgo_one": "{{count}} second ago",
+    "secondsAgo_other": "{{count}} seconds ago",
+    "minutesAgo_one": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "syncing": "Syncing now…",
+    "idle": "Idle",
+    "forceRefresh": "Force refresh",
+    "refreshed": "Synced",
+    "refreshFailed": "Sync failed"
+  },
+  "provenance": {
+    "manual": "Manual entry",
+    "document": "Document",
+    "appleHealth": "Apple Health",
+    "device": "Device",
+    "agent": "Assistant",
+    "rollup": "Recorded value"
+  }
+}
+

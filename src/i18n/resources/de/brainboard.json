@@ -1,0 +1,104 @@
+{
+  "header": {
+    "title": "Brain Board",
+    "subtitle": "Aufgaben, die du dem Agentic Heart anvertraust. Geschätzte Kosten diesen Monat: {{monthly}} €.",
+    "pauseCta": "KI pausieren",
+    "paused": "Pausiert bis {{until}}"
+  },
+  "columns": {
+    "executive": "Frontallappen & Exekutive",
+    "interaction": "Kurzzeitgedächtnis & Interaktion",
+    "memory": "Langzeitgedächtnis & Analyse",
+    "infra": "Infrastruktur & Sicherheit"
+  },
+  "status": {
+    "active": "Aktiv",
+    "off": "Aus",
+    "overBudget": "Pausiert (Budget)",
+    "failed": "Fehler",
+    "idle": "Ruht"
+  },
+  "card": {
+    "costSuffix": "~ {{value}} € / Monat",
+    "fishSuffix": "{{value}} 🐟",
+    "badgeLlm": "KI",
+    "badgeDeterministic": "Regelbasiert",
+    "execAi": "KI",
+    "execRule": "Regelbasiert",
+    "defaultCopyLlm": "Ich lese zwischen den Zeilen und entscheide situativ.",
+    "defaultCopyDeterministic": "Ich folge festen Regeln — schnell, vorhersehbar, ohne KI-Kosten.",
+    "toggleAria": "{{name}} umschalten"
+  },
+  "wallet": {
+    "rowTitle": "Fisch einwerfen",
+    "rowSubtitle": "Guthaben: {{fish}} 🐟",
+    "title": "Fisch einwerfen",
+    "description": "Dein KI-Guthaben. Ein leeres Wallet schaltet die Agentic Heart auf den manuellen Planer zurück.",
+    "balanceLabel": "Aktuelles Guthaben",
+    "balanceInline": "{{fish}} 🐟 verfügbar",
+    "comingSoonTitle": "Stripe-Aufladung — bald verfügbar",
+    "comingSoonBody": "Die echte Fisch-Aufladung übernehmen wir per Cross-Project-Import aus Monk Mode OS / Try Again AI.",
+    "devGrantLabel": "Dev-Bypass (Super-Admin)",
+    "devGrantHelp": "Fische für Dogfooding gutschreiben. Wird im Wallet-Ledger als „dev_grant“ protokolliert.",
+    "devGrantCta": "Fische gutschreiben (Dev)",
+    "granted": "{{fish}} 🐟 gutgeschrieben (Saldo: {{balance}})",
+    "grantFailed": "Konnte nicht gutschreiben",
+    "invalidAmount": "Bitte eine ganze Zahl ≥ 1 eingeben"
+  },
+  "vector": {
+    "title": "Vektorspeicher (Langzeitgedächtnis)",
+    "copy": "Ich erinnere mich an alle Tage, Logbucheinträge und Dokumente und finde sie wieder, wenn der Bär sie braucht.",
+    "lastRun": "Letzte Synchronisation",
+    "embedded": "Gespeichert",
+    "skipped": "Übersprungen"
+  },
+  "pause": {
+    "title": "KI-System pausieren",
+    "description": "Alle Hintergrund-Agenten, Embeddings und proaktiven Crons stoppen, bis der Timer endet.",
+    "option": {
+      "1h": "Für 1 Stunde pausieren",
+      "24h": "Für 24 Stunden pausieren",
+      "7d": "Für 7 Tage pausieren",
+      "14d": "Für 14 Tage pausieren",
+      "30d": "Für 30 Tage pausieren"
+    },
+    "indefinite": "Bis auf weiteres pausieren",
+    "resume": "Jetzt fortsetzen"
+  },
+  "toast": {
+    "saved": "Gespeichert",
+    "saveFailed": "Konnte nicht gespeichert werden",
+    "paused": "KI-System pausiert",
+    "resumed": "KI-System fortgesetzt"
+  },
+  "emptyColumn": "Noch keine Module in dieser Region.",
+  "dots": {
+    "label": "Hirnregionen-Navigation"
+  },
+  "detail": {
+    "delegation": "Wofür ich Verantwortung übernehme",
+    "telemetry": "Telemetrie",
+    "lastRun": "Letzter Lauf",
+    "lastStatus": "Letzter Status",
+    "schedule": "Zeitplan",
+    "budget": "Ausgegeben / Budget",
+    "errorLog": "Letzter Fehler",
+    "copyFixIt": "Fix-It-Prompt kopieren",
+    "openOwnerRoute": "Owner-Route öffnen",
+    "enabled": "Aktiviert",
+    "copied": "Prompt kopiert",
+    "copyFailed": "Prompt konnte nicht kopiert werden"
+  },
+  "planningConfig": {
+    "title": "Planungs-Konfiguration",
+    "description": "Eingaben des deterministischen Planers — Bundesland für den Feiertagskalender und der TikTok-Mode KI-Autofill-Schalter.",
+    "region": {
+      "label": "Bundesland",
+      "pickerTitle": "Bundesland wählen"
+    },
+    "aiAutofill": {
+      "label": "KI-Autofill (TikTok-Mode)",
+      "description": "Wenn AN, darf die KI leere Plan-Slots automatisch füllen. Standard: AUS."
+    }
+  }
+}

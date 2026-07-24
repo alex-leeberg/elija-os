@@ -1,0 +1,48 @@
+{
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "remove": "Remove",
+  "close": "Close",
+  "done": "Done",
+  "clear": "Clear",
+  "back": "Back",
+  "loading": "Loading…",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "error": "Something went wrong",
+  "retry": "Retry",
+  "confirm": "Confirm",
+  "yes": "Yes",
+  "no": "No",
+  "all": "All",
+  "manage": "Manage",
+  "hide": "Hide",
+  "search": "Search",
+  "language": "Language",
+  "english": "English",
+  "german": "German",
+  "inputs": {
+    "pickDuration": "Pick duration",
+    "pickTime": "Pick time",
+    "pickValue": "Pick value",
+    "pickMeasurement": "Pick measurement",
+    "minTimeError": "Cannot start before {{time}}.",
+    "editText": "Edit text"
+  },
+  "units": {
+    "kg": "kg",
+    "g": "g",
+    "lb": "lb",
+    "cm": "cm",
+    "mm": "mm",
+    "in": "in"
+  },
+  "hibernation": {
+    "defaultBearName": "The Bear",
+    "title": "{{name}} is in hibernation right now.",
+    "body": "Feed {{name}} a fish (1 credit) to wake them back up.",
+    "cta": "Insert a fish"
+  }
+}

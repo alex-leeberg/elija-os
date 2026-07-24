@@ -1,0 +1,652 @@
+{
+  "header": {
+    "title": "Settings",
+    "logout": "Logout",
+    "roleSuperAdmin": "Super Admin",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Caregiver",
+    "fallbackParent": "Parent"
+  },
+  "tabs": {
+    "family": "Family & Team",
+    "prefs": "Preferences"
+  },
+  "status": {
+    "couldNotSync": "Could not sync"
+  },
+  "baseline": {
+    "title": "Elija's baseline",
+    "description": "The \"Norm\" the Bear-Brother uses when reasoning about Elija.",
+    "openProfile": "Open child profile"
+  },
+  "brainRules": {
+    "title": "Brain rules & cost",
+    "description": "Pause the proactive heartbeat and tune thresholds. Visible only to Super Admin.",
+    "open": "Brain rules & live cost estimate"
+  },
+  "devicePin": {
+    "title": "Elija Device PIN",
+    "description": "Used only on the child iPad to unlock the kiosk planner.",
+    "newPin": "New PIN",
+    "confirmPin": "Confirm PIN",
+    "save": "Save PIN",
+    "mismatch": "Enter matching 4-digit PINs.",
+    "updated": "Device PIN updated.",
+    "updateFailed": "Could not update PIN.",
+    "lastChanged": "Last changed {{date}}"
+  },
+  "masterPin": {
+    "title": "Master Admin PIN",
+    "description": "6-digit fallback to sign in to /admin without Google.",
+    "loading": "Loading status…",
+    "active": "Active · grants access to {{email}}",
+    "activeWithDate": "Active · grants access to {{email}} · last rotated {{date}}",
+    "fallbackEmail": "the master admin",
+    "bootstrap": "Bootstrap PIN active. Rotate it now to move the hash into the database.",
+    "notConfigured": "Not configured yet. Set the first PIN below.",
+    "newPin": "New 6-digit PIN",
+    "confirmPin": "Confirm PIN",
+    "save": "Save Master PIN",
+    "mismatch": "Enter matching 6-digit PINs.",
+    "updated": "Master PIN updated.",
+    "adminOnly": "Only family admins can rotate the Master PIN.",
+    "updateFailed": "Could not update Master PIN."
+  },
+  "resync": {
+    "title": "Resync Symbols",
+    "description": "Force the kid planner and admin queue to re-fetch the active symbol set.",
+    "button": "Resync now",
+    "running": "Re-fetching symbols…",
+    "done_one": "Resynced {{count}} symbol.",
+    "done_other": "Resynced {{count}} symbols.",
+    "failed": "Could not resync symbols."
+  },
+  "nightMode": {
+    "title": "Night Mode",
+    "description": "Low-stimulation completion screen.",
+    "toggleLabel": "Enable Night Mode",
+    "amberLava": "Amber Lava",
+    "amberLavaSub": "Slow amber bubbles",
+    "sandPendulum": "Sand Pendulum",
+    "sandPendulumSub": "Slow symmetrical line pattern",
+    "wakeUpTime": "Wake-up time"
+  },
+  "drawers": {
+    "childTitle": "Child profile · Elija",
+    "brainTitle": "Brain rules & thresholds",
+    "brainDescription": "All thresholds the AI and DB triggers use, plus a live cost estimator."
+  },
+  "auth": {
+    "required": "Sign in required."
+  },
+  "ai": {
+    "title": "AI Core (Bear-Brother)",
+    "description": "The persona and core directive injected into every ElijaOS AI decision — extraction, SMS replies, planning. Versions are append-only so the AI's soul has a true history.",
+    "publishing": "Publishing…",
+    "activeVersion": "Active version · {{date}}",
+    "noActiveVersion": "No active version",
+    "name": "AI Name",
+    "directive": "Core Directive",
+    "directivePlaceholder": "Tell the AI who it is, what it protects, and how it should think…",
+    "changeNote": "Why this change?",
+    "optional": "(optional)",
+    "changeNotePlaceholder": "e.g. Added explicit rule about Elija's safe-space.",
+    "publish": "Publish new version",
+    "noChanges": "No changes vs active version.",
+    "readOnly": "Read-only — only family admins can publish.",
+    "tooShort": "Directive is too short — give the AI more to stand on.",
+    "publishFailed": "Could not publish new version.",
+    "published": "New AI Core version published.",
+    "loadFailed": "Could not load AI Core.",
+    "showHistory": "Show history ({{count}})",
+    "hideHistory": "Hide history ({{count}})",
+    "active": "Active",
+    "viewDirective": "View directive",
+    "hideDirective": "Hide directive",
+    "noVersions": "No versions yet."
+  },
+  "heartbeat": {
+    "title": "Pause AI heartbeat",
+    "description": "When paused, the proactive Bear-Brother stops thinking on its own. Chat still works.",
+    "ariaLabel": "Pause heartbeat"
+  },
+  "nightlyHrWatchdog": {
+    "title": "Run heart-rate watchdog at night",
+    "description": "By default the watchdog is muted between 21:00 and 07:00 because the watch is usually in airplane mode and cannot stream live data. Enable this for critical phases (airplane mode must be OFF!).",
+    "ariaLabel": "Run heart-rate watchdog at night"
+  },
+  "horizon": {
+    "title": "Auto-generate 3-Day Horizon",
+    "description": "When on, the planner automatically drafts the next 3 days in the background. Turn off to stop background drafting — manual Regenerate still works. This is independent of the AI heartbeat above.",
+    "intervalHint": "The system checks the schedule every 2 hours.",
+    "ariaLabel": "Auto-generate 3-Day Horizon"
+  },
+  "apple": {
+    "banner": {
+      "openBrainBoard": "Open Brain Board",
+      "openBrainBoardSub": "{{count}} cognitive modules — status, cost, toggles",
+      "pauseTitle": "Pause AI",
+      "resumeTitle": "Resume AI",
+      "pauseActiveSub": "Every agent is actively thinking with you.",
+      "pauseTimedSub": "Paused until {{until}}",
+      "pauseIndefiniteSub": "Paused indefinitely"
+    },
+    "groups": {
+      "familyDevices": "Family & Devices",
+      "dataSources": "Data sources",
+      "appearance": "Appearance"
+    },
+    "rows": {
+      "familyMembers": "Family members",
+      "childProfile": "Child profile",
+      "devicePin": "Device PIN",
+      "masterPin": "Master PIN",
+      "appleHealth": "Apple Health",
+      "drive": "Google Drive inbox",
+      "reminders": "Daily reminders",
+      "nightlyHr": "Nightly HR watchdog",
+      "nightMode": "Night mode",
+      "aiCore": "AI Core (persona & directive)",
+      "locale": "Language",
+      "branding": "Branding",
+      "resync": "Resync symbols",
+      "livePulse": "Live pulse"
+    },
+    "identity": {
+      "logout": "Log out"
+    }
+  },
+  "drive": {
+    "title": "Document Inbox · Google Drive",
+    "description": "Drop PDFs into the Inbox folder; the Bear-Brother OCR will read them, file them under the right date, extract follow-up todos/appointments, and move the file to the Processed folder. Paste the two Drive folder IDs (the long string in the URL after /folders/).",
+    "inboxLabel": "Inbox folder ID",
+    "processedLabel": "Processed folder ID",
+    "save": "Save folders",
+    "saved": "Drive folders saved.",
+    "adminOnly": "Only family admins can change Drive folders.",
+    "saveFailed": "Could not save Drive folders.",
+    "adminNote": "Only family admins can edit these folders.",
+    "sync": "Sync",
+    "syncInterval": "Current sync interval: every 10 minutes (pg_cron)",
+    "syncNow": "Sync now",
+    "syncing": "Syncing…",
+    "syncResult": "Processed: {{processed}} · Skipped: {{skipped}} · Failed: {{failed}}",
+    "syncError": "Error: {{message}}",
+    "backfillThresholdLabel": "Backfill threshold",
+    "backfillThresholdDescription": "Documents older than this are saved as historical clinical records, but no tasks, appointments, or planner items are created.",
+    "backfillThresholdUnit": "months",
+    "backfillThresholdSave": "Save threshold",
+    "backfillThresholdSaved": "Backfill threshold saved.",
+    "provenanceManual": "Manual entry",
+    "provenanceDocument": "Document",
+    "stats30dTitle": "Last 30 days",
+    "stats30dBody": "{{totalDocs}} documents processed ({{backfilledDocs}} backfilled) · {{observationsCreated}} measurements created.",
+    "scopeBlockedTitle": "{{count}} file(s) stuck in Inbox — Drive needs re-authorization",
+    "scopeBlockedBody": "The Google Drive connector was authorized with the limited drive.file scope, which only lets the app modify files it created. Files you dropped into the Inbox manually cannot be moved. Disconnect and reconnect the Google Drive connector and grant the broader Drive scope.",
+    "moveFailedBody": "{{count}} file(s) ingested but the move to Processed failed. Check the drive_ingest_log.",
+    "recoveryScanSectionTitle": "Recovery scan (Processed folder)",
+    "recoveryScanSectionDescription": "Re-read historical PDFs already in the Processed folder so missing clinical measurements land in the timeline. No duplicates, no tasks.",
+    "recoveryScanCta": "Recovery scan…",
+    "recoveryScanTitle": "Recovery scan: Processed folder",
+    "recoveryScanWarning": "This re-reads PDFs that already live in the Processed folder so historical measurements (weight, height, lab values) land in the timeline. Read-only on Drive — nothing is moved or renamed.",
+    "recoveryScanBullet1": "Existing documents are reused (matched by Drive file ID or content hash) — no duplicate entries.",
+    "recoveryScanBullet2": "Only clinical measurements are inserted. No tasks, appointments, or planner items are ever created.",
+    "recoveryScanBullet3": "Safe to re-run; previously scanned files are skipped automatically.",
+    "recoveryScanConfirm": "Run recovery scan",
+    "recoveryScanCancel": "Cancel",
+    "recoveryScanSuccess": "Recovery scan complete.",
+    "recoveryScanError": "Recovery scan failed.",
+    "recoveryScanResultTitle": "Scan complete",
+    "recoveryScanResultBody": "Scanned {{scanned}} · {{newDocs}} new · {{reusedDocs}} reused · {{measurementsInserted}} measurements added.",
+    "recoveryScanResultExtras": "Skipped: {{skipped}} · Failed: {{failed}}",
+    "recoveryScanResultRemaining": "{{remaining}} more PDF(s) left in Processed — run again to continue.",
+    "retryFailedMovesCta": "Retry failed moves",
+    "retryFailedMovesSuccess": "Moved {{succeeded}} of {{attempted}} stuck file(s).",
+    "retryFailedMovesError": "Retry failed.",
+    "retryFailedMovesNoneMoved": "No files could be moved yet. Re-check the Drive scope.",
+    "retryFailedMovesSomeStuck": "Moved {{succeeded}}, {{stillFailing}} still failing."
+  },
+  "reminders": {
+    "title": "Daily reminders",
+    "description": "The Bear nudges admins once per day to log Sleep, Mood and a Notes entry. Web nudge first; SMS escalation if the day is still empty.",
+    "enableTitle": "Enable daily reminders",
+    "enableDesc": "Turns the L1 web nudge and L2 SMS escalation on or off for the whole family.",
+    "perAdmin": "Per-admin preferences",
+    "empty": "No caregivers configured yet.",
+    "readOnly": "Read-only",
+    "l1Time": "L1 web nudge time",
+    "l2Time": "L2 SMS time",
+    "skipL1": "Skip L1 web",
+    "skipL2": "Skip L2 SMS",
+    "skipL3": "Skip L3 escalation",
+    "loadError": "Couldn't load reminder settings.",
+    "loading": "Loading reminders…",
+    "push": {
+      "title": "Enable web push",
+      "help": "Rings this device at your reminder time. On iPad/iPhone: install the app via Add to Home Screen first.",
+      "permissionDenied": "Browser notifications were blocked.",
+      "notConfigured": "Web Push is not configured on the server.",
+      "subscribeFailed": "Push subscription failed.",
+      "unsupported": "This browser does not support Web Push. On iOS, install the app via Add to Home Screen first."
+    }
+  },
+  "family": {
+    "title": "Family & Team",
+    "description": "One row per person — invite, role, profile, and AI context all in one place.",
+    "noMembers": "No family members yet.",
+    "you": "You",
+    "smsContact": "SMS contact",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Caregiver",
+    "edit": "Edit",
+    "remove": "Remove",
+    "invite": "Invite",
+    "invitePlaceholder": "invite-by-email@example.com",
+    "changeAvatar": "Change my avatar",
+    "confirmRemoveSms": "Remove SMS contact \"{{name}}\"? This cannot be undone from the UI.",
+    "drawer": {
+      "description": "All identity, role, and AI context for this person.",
+      "displayName": "Display name",
+      "relationship": "Relationship to Elija",
+      "relationshipPlaceholder": "e.g. Father, Mother, Brother",
+      "role": "Role",
+      "channel": "Channel",
+      "channelEither": "Either",
+      "channelWeb": "Web only",
+      "channelSms": "SMS only",
+      "phone": "Phone number",
+      "language": "Language",
+      "quietStart": "Quiet start",
+      "quietEnd": "Quiet end",
+      "commStyle": "Communication style",
+      "commPlaceholder": "e.g. Direct, no fluff. Prefers checklists.",
+      "goals": "Personal goals",
+      "goalsPlaceholder": "What this person is working toward with Elija.",
+      "responsibilities": "Responsibilities (comma-separated)",
+      "phoneVerify": {
+        "unverified": "Not verified — won't receive escalations yet",
+        "verified": "Verified",
+        "verifiedAt": "Verified {{date}}",
+        "sendCode": "Send code by SMS",
+        "sending": "Sending…",
+        "sentHint": "We sent a 6-digit code. Reply on that phone with: VERIFY 123456",
+        "checkStatus": "I replied — check status",
+        "saveFirst": "Save the phone number first, then verify.",
+        "cooldown": "Please wait {{seconds}}s before resending.",
+        "alreadyVerified": "This number is already verified.",
+        "sendFailed": "Couldn't send the code. Try again.",
+        "notFound": "Phone link not found. Reload and try again.",
+        "forbidden": "Only the family super-admin can send verification SMS.",
+        "rationale": "Verification proves this SIM can receive Medo's emergency escalations."
+      }
+    }
+  },
+  "branding": {
+    "title": "Design & Branding",
+    "description": "The Elija OS logo is shipped with the app. It powers the lock screen, admin header, browser favicon, and iPad Home Screen icon.",
+    "appName": "Elija OS",
+    "active": "✓ App Logo is active",
+    "tip": "Tip: re-add to Home Screen on iPad to refresh the icon.",
+    "alt": "Elija OS logo"
+  },
+  "child": {
+    "intro": "The single source of truth the Bear-Brother uses to understand Elija. Injected into every prompt as <CHILD_PROFILE>.",
+    "displayName": "Display name",
+    "pronouns": "Pronouns",
+    "biologicalSex": "Biological sex (for medical curves)",
+    "biologicalSexHelp": "Used only for KiGGS percentile lookups. Kept separate from social pronouns.",
+    "biologicalSexUnset": "— not set —",
+    "biologicalSexFemale": "Female",
+    "biologicalSexMale": "Male",
+    "biologicalSexNudge": {
+      "body": "Set Elija's biological sex in the profile to unlock KiGGS growth curves and Bear-Brain medical analysis.",
+      "cta": "Open profile",
+      "dismiss": "Dismiss"
+    },
+    "dateOfBirth": "Date of birth",
+    "diagnosis": "Diagnosis",
+    "diagnosisPlaceholder": "Autism (Level 2), ADHD, sensory processing…",
+    "sensory": "Sensory profile",
+    "sensoryPlaceholder": "Hyper to noise, hypo to proprioception…",
+    "communication": "Communication style",
+    "communicationPlaceholder": "Mostly receptive language; uses 2–3 word phrases + AAC.",
+    "interests": "Interests / strengths",
+    "interestsPlaceholder": "Trains, water play, drawing patterns.",
+    "triggers": "Triggers to avoid",
+    "triggersPlaceholder": "Loud unexpected noises, schedule changes without warning.",
+    "calming": "Calming strategies",
+    "calmingPlaceholder": "Weighted blanket, deep pressure, low-light room.",
+    "rules": "Rules of engagement",
+    "rulesPlaceholder": "Transitions need a 2-minute warning. No sudden touch.",
+    "notes": "Notes",
+    "notesPlaceholder": "Anything else the Bear-Brother should always remember.",
+    "save": "Save profile",
+    "saved": "Saved. The Bear-Brother will use this on the next thought.",
+    "saveFailed": "Could not save.",
+    "copy": "Copy profile",
+    "copied": "Profile copied to clipboard",
+    "copyFailed": "Copy failed"
+  },
+  "brain": {
+    "intro": "Every threshold the Bear-Brother and database triggers use. Edits apply immediately to future heartbeats and event triggers.",
+    "fields": {
+      "heartbeat": {
+        "label": "Heartbeat interval",
+        "help": "How often the agent thinks on its own."
+      },
+      "hrHigh": {
+        "label": "HR high threshold",
+        "help": "Wake on heart rate above this."
+      },
+      "hrLow": {
+        "label": "HR low threshold",
+        "help": "Wake on heart rate below this."
+      },
+      "spo2": {
+        "label": "SpO₂ low threshold",
+        "help": "Wake on SpO₂ below this."
+      },
+      "mood": {
+        "label": "Mood low threshold",
+        "help": "Wake on logbook mood ≤ this."
+      },
+      "throttle": {
+        "label": "Event throttle",
+        "help": "Min gap between same event-type wakeups."
+      }
+    },
+    "units": {
+      "min": "min",
+      "bpm": "bpm",
+      "pct": "%",
+      "mood": "/5"
+    },
+    "cost": {
+      "title": "Live cost estimate",
+      "perDay": " / day",
+      "perMonth": "≈ {{cost}} / month",
+      "runs": "{{scheduled}} scheduled + ~{{events}} event runs/day · ~{{inTokens}} in / {{outTokens}} out tokens",
+      "pricing": "${{inCost}}/1M in · ${{outCost}}/1M out · pricing snapshot {{date}}. Estimate only — real cost depends on context size."
+    },
+    "save": "Save thresholds",
+    "saved": "Saved.",
+    "saveFailed": "Could not save.",
+    "adminOnly": "Only family admins can edit these."
+  },
+  "agent": {
+    "title": "Brain & Automations",
+    "subtitle": "What {{name}} and the deterministic rules are handling for your family — live.",
+    "healthHealthy": "All systems calm",
+    "healthRetrying": "Self-healing in progress",
+    "healthDown": "Needs attention",
+    "healthIdle": "Warming up",
+    "readOnly": "Read-only",
+    "loading": "Loading goals…",
+    "sections": {
+      "foundation": "Foundation & safety",
+      "daily": "Daily life & planning",
+      "cognition": "Cognition & child interaction"
+    },
+    "status": {
+      "live": "Live",
+      "pending": "Coming online",
+      "roadmap": "Roadmap"
+    },
+    "labels": {
+      "healthy": "Healthy",
+      "retrying": "Retrying",
+      "down": "Down",
+      "idle": "Idle",
+      "off": "Off",
+      "lastRun": "Last run",
+      "nextRun": "Next",
+      "never": "never",
+      "lastError": "Last error",
+      "copyPrompt": "Copy fix-it prompt",
+      "copied": "Copied!",
+      "totalRuns_one": "{{count}} run",
+      "totalRuns_other": "{{count}} runs",
+      "fails": "{{current}}/{{max}} retries",
+      "acknowledge": "Acknowledge",
+      "snooze1h": "Snooze 1h",
+      "snooze24h": "Snooze 24h",
+      "ackError": "Couldn't acknowledge alert",
+      "liveHr": "Live HR",
+      "liveSpo2": "SpO₂"
+    },
+    "retro": {
+      "title": "Yesterday's lesson for tomorrow",
+      "subtitle": "Each night Medo looks back at the day and quietly learns what would have made it easier for Elija.",
+      "empty": "No retro yet — Medo will write the first one after midnight.",
+      "whatHelped": "What helped Elija",
+      "tryTomorrow": "What to try tomorrow"
+    },
+    "proposals": {
+      "title": "Bear's ideas",
+      "subtitle": "After last night's review, Medo has a small idea to make tomorrow softer for Elija.",
+      "empty": "No new ideas — Medo is still listening.",
+      "loading": "Looking for new ideas…",
+      "apply": "Apply",
+      "dismiss": "Not now",
+      "appliedToast": "Applied — thank you.",
+      "dismissedToast": "Idea set aside.",
+      "errorToast": "Couldn't save that just now.",
+      "adminOnly": "Only the lead caregiver can apply ideas."
+    },
+    "medicalAlerts": {
+      "title": "Medical alerts",
+      "subtitle": "Bear flagged a significant change in Elija's growth percentiles. Please review with your pediatrician.",
+      "loading": "Checking for medical alerts…",
+      "fallbackBody": "A significant percentile change was detected.",
+      "acknowledge": "Acknowledge",
+      "ackToast": "Alert acknowledged.",
+      "errorToast": "Couldn't save that just now."
+    },
+    "rca": {
+      "title": "Why this happened",
+      "subtitle": "When something goes wrong, Medo first tries to understand why before waking you up.",
+      "show": "Show RCA timeline",
+      "hide": "Hide RCA timeline",
+      "empty": "Medo hasn't diagnosed this one yet — usually within a couple of minutes.",
+      "actions": {
+        "retry_now": "Retried",
+        "disable_goal": "Paused",
+        "escalate_to_po": "Escalated",
+        "no_action": "Watched"
+      }
+    },
+    "recentAlerts": {
+      "title": "Recent alerts (last 7 days)",
+      "subtitle": "Audit log of every issue Medo opened or closed",
+      "empty": "No alerts in the last 7 days. All quiet.",
+      "open": "Open",
+      "closed": "Closed",
+      "openedAt": "Opened",
+      "closedAt": "Closed",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "goals": {
+      "backup_db": {
+        "title": "Nightly database backup",
+        "why": "Protects every memory, plan and note. If the cloud ever stumbles, your family's history comes back."
+      },
+      "backup_storage": {
+        "title": "Photo & document mirror",
+        "why": "Keeps a second copy of every uploaded photo and PDF in a safe vault."
+      },
+      "trusted_human_failover": {
+        "title": "Trusted-human failover (dry-run)",
+        "why": "If something truly urgent stays unanswered, the bear is learning who to reach out to — so no critical moment is ever carried alone."
+      },
+      "health_monitoring": {
+        "title": "Apple Watch health watch",
+        "why": "Quietly watches heart rate, sleep and SpO₂ — wakes the AI early if something looks off."
+      },
+      "daily_data_harvesting": {
+        "title": "Daily check-in nudges",
+        "why": "A gentle daily reminder so sleep, mood and notes never go missing."
+      },
+      "custom_reminders": {
+        "title": "Custom reminders",
+        "why": "Sends the right nudge to the right person at the right moment — without you remembering to set it."
+      },
+      "proactive_planning_prep": {
+        "title": "Multi-day planning prep",
+        "why": "Drafts the next few days in advance so mornings feel calm, not chaotic."
+      },
+      "proactive_planning_horizon": {
+        "title": "Rolling 3-day horizon",
+        "why": "Always keeps three days ready to go, so the planner is never empty."
+      },
+      "adaptive_replanning": {
+        "title": "Adaptive re-planning",
+        "why": "When the day shifts, the plan shifts too — without anyone needing to redo it by hand."
+      },
+      "sleep_circadian_guardian": {
+        "title": "Sleep & circadian guardian",
+        "why": "If the rhythm slips, the bear softens the morning instead of forcing it."
+      },
+      "real_world_escalation": {
+        "title": "Real-world SMS escalation",
+        "why": "If something truly urgent happens, an SMS goes out — even when no one is in the app."
+      },
+      "executive_scaffolding": {
+        "title": "Executive scaffolding",
+        "why": "Breaks big tasks into tiny next steps so Elija never gets stuck staring at a wall."
+      },
+      "sensory_protection": {
+        "title": "Sensory & context shield",
+        "why": "Spots overload risks (noise, change, fatigue) before they become a meltdown."
+      },
+      "memory_fetching": {
+        "title": "Context-aware memory",
+        "why": "Pulls the right past moment into the conversation, so the AI sounds like it actually knows your child."
+      },
+      "linguistic_mirror": {
+        "title": "Linguistic mirror",
+        "why": "Learns the family's words and tone so messages feel like home, not like a robot."
+      },
+      "memory_consolidation": {
+        "title": "Nightly memory weaving",
+        "why": "Every night, weaves the day's notes, photos and feelings into long-term memory so nothing meaningful slips away."
+      },
+      "day_rollover": {
+        "title": "Sunrise day rollover",
+        "why": "Quietly turns the page each dawn — yesterday is closed, today is set up, the planner is ready before anyone wakes."
+      },
+      "drive_inbox_ocr": {
+        "title": "Inbox & document reader",
+        "why": "Watches the family inbox folder and reads every new photo, scan or PDF so important info never gets lost in a pile."
+      },
+      "kid_ui_nudges_dispatch": {
+        "title": "Gentle child nudges",
+        "why": "Sends warm, perfectly timed prompts straight to the child's screen — co-regulation without nagging."
+      },
+      "escalation_dispatch": {
+        "title": "Real-world escalation watcher",
+        "why": "If an urgent message stays unread for too long, reaches out by SMS so nothing critical is ever missed."
+      },
+      "counterfactual_review": {
+        "title": "Nightly day review",
+        "why": "Looks back at yesterday's plan, mood and biometrics and learns what would have helped — so tomorrow lands a little softer for Elija."
+      },
+      "brain_rule_learner": {
+        "title": "Brain-rule learner",
+        "why": "Turns last night's lesson into a small, 1-tap proposal — so Medo's thresholds keep growing with Elija."
+      },
+      "agent_rca": {
+        "title": "Self-healing brain",
+        "why": "When something goes wrong, Medo first tries to understand why and quietly fixes what it safely can — before waking you up."
+      },
+      "social_graph_memory": {
+        "title": "Social graph memory",
+        "why": "Each night the bear learns who Elija saw and how it went — so he remembers people, not just events."
+      },
+      "special_interest_infusion": {
+        "title": "Special interest bridge",
+        "why": "Before something hard, the bear quietly slips in 3 minutes of what Elija loves — so a wall becomes a doorway."
+      }
+    },
+    "sleepRibbon": {
+      "title": "Sleep rhythm — last 14 nights",
+      "subtitle": "Medo watches the rhythm so a short night doesn't turn into a hard morning.",
+      "empty": "No sleep data yet — once the watch syncs, the rhythm will show here.",
+      "minutesShort": "{{count}} min",
+      "driftEarlier": "{{count}} min less than usual",
+      "driftLater": "{{count}} min more than usual",
+      "alertShortNight": "Short night",
+      "alertDrift": "Rhythm drift",
+      "softStartProposed": "Soft start added to this morning"
+    },
+    "people": {
+      "title": "People around Elija",
+      "subtitle": "Who Elija saw recently and how each visit landed — so the bear can support the supporters.",
+      "empty": "No people noted yet — the bear will learn from tomorrow's day onward.",
+      "outcome": {
+        "positive": "Lifted him up",
+        "neutral": "Steady",
+        "dysregulating": "Hard for him"
+      }
+    },
+    "interestBridge": {
+      "badge": "Interest bridge",
+      "tooltip": "{{tag}} · 3 min · added by Medo before a hard moment"
+    },
+    "watchdog": {
+      "kind": {
+        "failure": "Handler failure",
+        "missed_schedule": "Missed schedule",
+        "watchdog_dead": "Watchdog stale",
+        "offline_snapshot_stale": "Kid device offline"
+      },
+      "kindHint": {
+        "failure": "The handler ran but threw {{count}} time(s) in a row.",
+        "missed_schedule": "The handler hasn't run within its expected window — likely a cron registration or routing issue.",
+        "watchdog_dead": "The watchdog itself is stale relative to the SQL canary.",
+        "offline_snapshot_stale": "A kid device hasn't refreshed its offline snapshot in over 24 hours."
+      }
+    },
+    "outcome": {
+      "success": "Healthy",
+      "skipped": "Healthy (skipped)",
+      "noop": "Idle",
+      "warning": "Attention",
+      "failed": "Failing",
+      "running": "Running…",
+      "unknown": "Unknown"
+    },
+    "runs": {
+      "show": "Last 10 runs",
+      "hide": "Hide last runs"
+    }
+  },
+  "automation": {
+    "title": "Automation & Planning Engine",
+    "description": "Deterministic planning. Holidays and templates resolve automatically. The AI only fills gaps when you explicitly allow it.",
+    "savedToast": "Automation settings saved",
+    "saveFailed": "Could not save automation settings",
+    "region": {
+      "label": "Region (holiday calendar)",
+      "description": "Drives the cached holiday + school-vacation calendar that auto-tags your days.",
+      "pickerTitle": "Pick a region"
+    },
+    "aiAutofill": {
+      "label": "AI fills empty days",
+      "description": "Default: off. When off, days with no matching template stay empty. When on, the bear may fill empty days for tomorrow and Day +2."
+    }
+  },
+  "publicDemo": {
+    "groupTitle": "Public demo",
+    "rowTitle": "Publish public demo",
+    "rowSubtitle": "Export an anonymized snapshot (routines & symbols)",
+    "drawerTitle": "Publish public demo",
+    "description": "Builds a PII-scrubbed snapshot bundle (routines, symbols and day templates only). Health and identity data are never exported.",
+    "superAdminOnly": "Only super admins can publish the public demo.",
+    "tablesHeader": "What will be exported",
+    "totalRows": "Total rows",
+    "piiHeader": "PII scan",
+    "piiSummary": "The scrubber found {{total}} likely PII hits ({{names}} names, {{emails}} emails, {{phones}} phone numbers) and replaced them with placeholders.",
+    "exportButton": "Download bundle"
+  }
+}

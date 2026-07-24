@@ -1,0 +1,66 @@
+{
+  "title": "Symbole",
+  "subtitle": "Konzept-Vokabular und visuelle Symbolsätze.",
+  "tabs": {
+    "concepts": "Konzepte",
+    "routines": "Routinen",
+    "sets": "Symbolsätze"
+  },
+  "newConcept": "+ Neues Konzept",
+  "filterByTag": "Nach Tag filtern",
+  "aiMeta": "KI-Meta",
+  "aiMetaFilter": {
+    "all": "Alle",
+    "with": "Mit KI-Meta",
+    "without": "Ohne KI-Meta"
+  },
+  "locations": {
+    "title": "Orte (Welt-Graph)",
+    "subtitle_one": "{{count}} Zone erfasst · steuert KI-Routing.",
+    "subtitle_other": "{{count}} Zonen erfasst · steuert KI-Routing."
+  },
+  "tagIcons": {
+    "title": "Tag-Icons (Custom-Icon-Modus)",
+    "subtitle_one": "{{count}} Tag · Lucide-Icon zuweisen.",
+    "subtitle_other": "{{count}} Tags · je ein Lucide-Icon zuweisen."
+  },
+  "kidViewRoutineDisplay": {
+    "title": "Routinen auf dem iPad als Karte anzeigen",
+    "description": "Aus: Routine-Schritte erscheinen einzeln im Tagesablauf. An: Die Routine wird als farbige Karte mit Mini-Thumbnails der Schritte angezeigt.",
+    "ariaLabel": "Routinen-Karten-Darstellung umschalten"
+  },
+  "generator": {
+    "title": "Symbol generieren",
+    "styleLabel": "Stil-Prompt des Symbolsatzes",
+    "styleEmpty": "— Kein Stil-Prompt für diesen Satz —",
+    "activityLabel": "Aktivitäts-Prompt",
+    "activityPlaceholder": "Aktivität für die Bildgenerierung beschreiben…",
+    "activityHintPrefix": "Änderungen werden für die nächste Generierung verwendet. Mit ",
+    "activityHintSuffix": " dauerhaft sichern.",
+    "notSaved": "Ungespeichert",
+    "saveToConcept": "Im Konzept speichern",
+    "saveSuccess": "Prompt gespeichert.",
+    "saveError": "Speichern fehlgeschlagen.",
+    "history": "Frühere Generierungen",
+    "historyLoading": "Verlauf wird geladen…",
+    "historyError": "Verlauf konnte nicht geladen werden.",
+    "historyEmpty": "Noch keine früheren Generierungen.",
+    "historyActive": "Aktiv",
+    "historyReactivateTitle": "Dieses Bild reaktivieren",
+    "historyActiveTitle": "Aktuell aktiv",
+    "historyAlt": "Früheres Symbol",
+    "replaceFooter": "Die Generierung ersetzt das aktive Bild für dieses Konzept. Frühere Versionen bleiben oben verfügbar.",
+    "cancel": "Abbrechen",
+    "copy": "Kombi-Prompt kopieren",
+    "copied": "Kopiert!",
+    "generate": "Generieren",
+    "generating": "Wird generiert…",
+    "retry": "Erneut versuchen",
+    "generateWithAi": "Mit KI generieren",
+    "errors": {
+      "storageMissing": "Bild nicht mehr im Speicher — aus dem Verlauf entfernt.",
+      "reactivateSuccess": "Früheres Symbol reaktiviert.",
+      "generateSuccess": "KI-Symbol generiert."
+    }
+  }
+}

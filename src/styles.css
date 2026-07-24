@@ -1,0 +1,337 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Pre-hydration paint: dark blue so the iOS PWA splash, status-bar
+ * notch, and pre-hydration frame all match the Live view chrome. White
+ * admin sub-pages and the Kid View render their own opaque surfaces on
+ * top of this, so the dark background only shows in the notch + splash.
+ */
+html,
+body {
+  background-color: #0d254d;
+}
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-elija-void: var(--elija-void);
+  --color-elija-panel: var(--elija-panel);
+  --color-elija-symbol: var(--elija-symbol);
+  --color-elija-safe: var(--elija-safe);
+  --color-elija-timer: var(--elija-timer);
+  --color-elija-timer-track: var(--elija-timer-track);
+  --color-elija-line: var(--elija-line);
+  --color-elija-foreground: var(--elija-foreground);
+  --color-admin-interactive: var(--admin-interactive);
+  --color-admin-interactive-foreground: var(--admin-interactive-foreground);
+  --shadow-elija-soft: var(--elija-shadow-soft);
+}
+
+:root {
+  --radius: 0.625rem;
+  /* Epic 9.9 — soft slate app surface; pure white reserved for cards. */
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.955 0.008 250);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.955 0.008 250);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.92 0.008 250);
+  --input: oklch(0.945 0.008 250);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --elija-void: oklch(0.208 0.04 265.755);
+  --elija-panel: oklch(0.279 0.041 260.031);
+  --elija-symbol: oklch(0.372 0.044 257.287);
+  --elija-safe: oklch(0.696 0.17 162.48);
+  --elija-timer: oklch(0.984 0.003 247.858);
+  --elija-timer-track: oklch(0.372 0.044 257.287);
+  --elija-line: oklch(0.554 0.046 257.417);
+  --elija-foreground: oklch(0.984 0.003 247.858);
+  --elija-shadow-soft: none;
+  /* Fallbacks for the admin-only interactive token. The .theme-blue scope
+   * overrides these; outside that scope the tokens map to primary so any
+   * stray usage still renders sensibly. */
+  --admin-interactive: var(--primary);
+  --admin-interactive-foreground: var(--primary-foreground);
+
+  /* Phase 3 — Routine pastel palette (background + foreground for accessible contrast). */
+  --routine-blue-bg: oklch(0.94 0.04 240);
+  --routine-blue-fg: oklch(0.35 0.08 240);
+  --routine-pink-bg: oklch(0.94 0.05 10);
+  --routine-pink-fg: oklch(0.40 0.10 10);
+  --routine-mint-bg: oklch(0.94 0.05 160);
+  --routine-mint-fg: oklch(0.35 0.08 160);
+  --routine-peach-bg: oklch(0.94 0.05 50);
+  --routine-peach-fg: oklch(0.40 0.10 50);
+  --routine-lavender-bg: oklch(0.94 0.05 290);
+  --routine-lavender-fg: oklch(0.40 0.10 290);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --elija-void: oklch(0.208 0.04 265.755);
+  --elija-panel: oklch(0.279 0.041 260.031);
+  --elija-symbol: oklch(0.372 0.044 257.287);
+  --elija-safe: oklch(0.696 0.17 162.48);
+  --elija-timer: oklch(0.984 0.003 247.858);
+  --elija-timer-track: oklch(0.372 0.044 257.287);
+  --elija-line: oklch(0.554 0.046 257.417);
+  --elija-foreground: oklch(0.984 0.003 247.858);
+  --elija-shadow-soft: none;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Blue "Live Routing" theme.
+ *
+ * Scoped CSS-variable override that retints any subtree (e.g. /admin/live)
+ * to the deep-blue Elija frontend palette. shadcn primitives (Button,
+ * Input, Sheet, Select…) read these tokens, so no per-component overrides
+ * are needed — the whole tree rebrands consistently.
+ */
+.theme-blue {
+  --background: oklch(0.27 0.08 260);
+  --foreground: oklch(0.97 0.01 250);
+  --card: oklch(0.33 0.09 260);
+  --card-foreground: oklch(0.97 0.01 250);
+  --popover: oklch(0.33 0.09 260);
+  --popover-foreground: oklch(0.97 0.01 250);
+  --primary: oklch(0.78 0.15 240);
+  --primary-foreground: oklch(0.20 0.08 260);
+  --secondary: oklch(0.40 0.09 260);
+  --secondary-foreground: oklch(0.97 0.01 250);
+  --muted: oklch(0.36 0.08 260);
+  --muted-foreground: oklch(0.78 0.04 250);
+  --accent: oklch(0.45 0.12 250);
+  --accent-foreground: oklch(0.97 0.01 250);
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 250);
+  --border: oklch(0.45 0.08 260);
+  --input: oklch(0.45 0.08 260);
+  --ring: oklch(0.78 0.15 240);
+  /* Phase 1 — Interactive button color for the deep-blue admin theme.
+   * Approx Tailwind blue-600 (#2563eb). White text on top. Used for
+   * "Geteilter Kalender", "Heute erledigt" and similar tap targets so
+   * they pop against the dark blue background. */
+  --admin-interactive: oklch(0.55 0.21 263);
+  --admin-interactive-foreground: oklch(0.99 0.01 250);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* The dark notch/splash is handled by the global html/body background
+ * (#0d254d) above, so no .theme-blue–scoped overrides are needed here. */
+
+.elija-kiosk-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/*
+ * Global pointer cursor rule. Only applies on real pointer devices
+ * (desktop hover-capable) so touch surfaces don't get weird behavior.
+ * Scoped to interactive elements that the user can actually click.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    button,
+    a[href],
+    label[for],
+    [role="button"],
+    [role="link"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="option"],
+    [data-drag-handle],
+    .cursor-pointer
+  ):not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.admin-shell :is(.cursor-grab, [data-drag-handle]) {
+  cursor: grab;
+}
+
+.admin-shell :is(.active\:cursor-grabbing:active, [data-drag-handle]:active) {
+  cursor: grabbing;
+}
+
+@keyframes elija-timer-unlock-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--elija-timer-track) 0%, transparent); filter: brightness(1); }
+  42% { box-shadow: 0 0 0 12px color-mix(in oklab, var(--elija-timer-track) 28%, transparent); filter: brightness(1.18); }
+}
+
+@keyframes elija-lava-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0; }
+  18% { opacity: 0.42; }
+  50% { transform: translate3d(18px, -52vh, 0) scale(1.08); opacity: 0.36; }
+  100% { transform: translate3d(-14px, -108vh, 0) scale(0.98); opacity: 0; }
+}
+
+@keyframes elija-pendulum-drift {
+  0%, 100% { transform: translateX(-24px); opacity: 0.34; }
+  50% { transform: translateX(24px); opacity: 0.52; }
+}
+
+.elija-timer-pulse {
+  animation: elija-timer-unlock-pulse 680ms ease-out;
+}
+
+.elija-lava-bubble {
+  background: rgba(251, 191, 36, 0.4);
+  animation: elija-lava-rise 80s ease-in-out infinite;
+}
+
+.elija-pendulum-lines {
+  transform-origin: 50% 50%;
+  animation: elija-pendulum-drift 72s ease-in-out infinite;
+}
+
+/*
+ * Phase 4: the legacy `.unified-flip-*` 3D card was replaced by a Framer
+ * Motion crossfade. No additional CSS required — AnimatePresence handles
+ * opacity, prefers-reduced-motion is honored at the JS layer via
+ * useReducedMotion().
+ */
+
+

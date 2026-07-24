@@ -1,0 +1,652 @@
+{
+  "header": {
+    "title": "Einstellungen",
+    "logout": "Abmelden",
+    "roleSuperAdmin": "Super-Admin",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Betreuer:in",
+    "fallbackParent": "Elternteil"
+  },
+  "tabs": {
+    "family": "Familie & Team",
+    "prefs": "Allgemein"
+  },
+  "status": {
+    "couldNotSync": "Sync fehlgeschlagen"
+  },
+  "baseline": {
+    "title": "Elijas Basisprofil",
+    "description": "Die „Norm“, die der Bär-Bruder bei Überlegungen zu Elija nutzt.",
+    "openProfile": "Kinderprofil öffnen"
+  },
+  "brainRules": {
+    "title": "Brain-Regeln & Kosten",
+    "description": "Heartbeat pausieren und Schwellen feinjustieren. Nur für Super-Admin sichtbar.",
+    "open": "Brain-Regeln & Live-Kosten"
+  },
+  "devicePin": {
+    "title": "Elija Geräte-PIN",
+    "description": "Nur am Kinder-iPad nötig, um den Kiosk-Planer zu entsperren.",
+    "newPin": "Neue PIN",
+    "confirmPin": "PIN bestätigen",
+    "save": "PIN speichern",
+    "mismatch": "Bitte zwei gleiche 4-stellige PINs eingeben.",
+    "updated": "Geräte-PIN aktualisiert.",
+    "updateFailed": "PIN konnte nicht geändert werden.",
+    "lastChanged": "Zuletzt geändert {{date}}"
+  },
+  "masterPin": {
+    "title": "Master-Admin-PIN",
+    "description": "6-stellige Notfall-Anmeldung für /admin ohne Google.",
+    "loading": "Status wird geladen…",
+    "active": "Aktiv · Zugang für {{email}}",
+    "activeWithDate": "Aktiv · Zugang für {{email}} · zuletzt geändert {{date}}",
+    "fallbackEmail": "den Master-Admin",
+    "bootstrap": "Bootstrap-PIN aktiv. Jetzt rotieren, um den Hash in die DB zu verschieben.",
+    "notConfigured": "Noch nicht eingerichtet. Erste PIN unten setzen.",
+    "newPin": "Neue 6-stellige PIN",
+    "confirmPin": "PIN bestätigen",
+    "save": "Master-PIN speichern",
+    "mismatch": "Bitte zwei gleiche 6-stellige PINs eingeben.",
+    "updated": "Master-PIN aktualisiert.",
+    "adminOnly": "Nur Familien-Admins dürfen die Master-PIN ändern.",
+    "updateFailed": "Master-PIN konnte nicht geändert werden."
+  },
+  "resync": {
+    "title": "Symbole neu laden",
+    "description": "Kinder-Planer und Admin-Queue zwingen, das aktive Symbol-Set neu zu laden.",
+    "button": "Jetzt neu laden",
+    "running": "Symbole werden geladen…",
+    "done_one": "{{count}} Symbol neu geladen.",
+    "done_other": "{{count}} Symbole neu geladen.",
+    "failed": "Symbole konnten nicht neu geladen werden."
+  },
+  "nightMode": {
+    "title": "Nachtmodus",
+    "description": "Reizarmer Abschluss-Screen.",
+    "toggleLabel": "Nachtmodus aktivieren",
+    "amberLava": "Bernstein-Lava",
+    "amberLavaSub": "Langsame Bernstein-Blasen",
+    "sandPendulum": "Sand-Pendel",
+    "sandPendulumSub": "Langsames symmetrisches Linienmuster",
+    "wakeUpTime": "Aufwachzeit"
+  },
+  "drawers": {
+    "childTitle": "Kinderprofil · Elija",
+    "brainTitle": "Brain-Regeln & Schwellen",
+    "brainDescription": "Alle Schwellen für KI und DB-Trigger, inklusive Live-Kostenschätzer."
+  },
+  "auth": {
+    "required": "Anmeldung erforderlich."
+  },
+  "ai": {
+    "title": "KI-Kern (Bär-Bruder)",
+    "description": "Persona und Kerndirektive, die in jede KI-Entscheidung von ElijaOS einfließt — Extraktion, SMS-Antworten, Planung. Versionen sind nur anfügbar, damit die Seele der KI eine echte Historie hat.",
+    "publishing": "Wird veröffentlicht…",
+    "activeVersion": "Aktive Version · {{date}}",
+    "noActiveVersion": "Keine aktive Version",
+    "name": "KI-Name",
+    "directive": "Kerndirektive",
+    "directivePlaceholder": "Sag der KI, wer sie ist, was sie schützt und wie sie denken soll…",
+    "changeNote": "Warum diese Änderung?",
+    "optional": "(optional)",
+    "changeNotePlaceholder": "z. B. Klare Regel zu Elijas Safe-Space ergänzt.",
+    "publish": "Neue Version veröffentlichen",
+    "noChanges": "Keine Änderungen zur aktiven Version.",
+    "readOnly": "Schreibgeschützt — nur Familien-Admins veröffentlichen.",
+    "tooShort": "Direktive zu kurz — gib der KI mehr Substanz.",
+    "publishFailed": "Veröffentlichung fehlgeschlagen.",
+    "published": "Neue KI-Kern-Version veröffentlicht.",
+    "loadFailed": "KI-Kern konnte nicht geladen werden.",
+    "showHistory": "Historie zeigen ({{count}})",
+    "hideHistory": "Historie ausblenden ({{count}})",
+    "active": "Aktiv",
+    "viewDirective": "Direktive anzeigen",
+    "hideDirective": "Direktive ausblenden",
+    "noVersions": "Noch keine Versionen."
+  },
+  "heartbeat": {
+    "title": "KI-Heartbeat pausieren",
+    "description": "Pausiert denkt der Bär-Bruder nicht mehr von selbst. Der Chat funktioniert weiter.",
+    "ariaLabel": "Heartbeat pausieren"
+  },
+  "nightlyHrWatchdog": {
+    "title": "Puls-Wachhund nachts aktivieren",
+    "description": "Standardmäßig pausiert der Wachhund zwischen 21:00 und 07:00 Uhr, da die Uhr im Flugmodus keine Live-Daten sendet. Aktiviere dies für kritische Phasen (Flugmodus muss aus sein!).",
+    "ariaLabel": "Puls-Wachhund nachts aktivieren"
+  },
+  "horizon": {
+    "title": "3-Tages-Horizont automatisch erstellen",
+    "description": "Aktiviert entwirft der Planer die nächsten 3 Tage im Hintergrund. Aus = kein Hintergrundentwurf — manuelles Neu generieren bleibt möglich. Unabhängig vom KI-Heartbeat oben.",
+    "intervalHint": "Der Plan wird alle 2 Stunden geprüft.",
+    "ariaLabel": "3-Tages-Horizont automatisch erstellen"
+  },
+  "apple": {
+    "banner": {
+      "openBrainBoard": "Brain Board öffnen",
+      "openBrainBoardSub": "{{count}} kognitive Module — Status, Kosten, Schalter",
+      "pauseTitle": "KI pausieren",
+      "resumeTitle": "KI fortsetzen",
+      "pauseActiveSub": "Alle Agenten denken aktiv für dich mit.",
+      "pauseTimedSub": "Pausiert bis {{until}}",
+      "pauseIndefiniteSub": "Bis auf weiteres pausiert"
+    },
+    "groups": {
+      "familyDevices": "Familie & Geräte",
+      "dataSources": "Datenquellen",
+      "appearance": "Erscheinungsbild"
+    },
+    "rows": {
+      "familyMembers": "Familienmitglieder",
+      "childProfile": "Kinderprofil",
+      "devicePin": "Geräte-PIN",
+      "masterPin": "Master-PIN",
+      "appleHealth": "Apple Health",
+      "drive": "Google-Drive-Inbox",
+      "reminders": "Tägliche Erinnerungen",
+      "nightlyHr": "Puls-Wachhund nachts",
+      "nightMode": "Nachtmodus",
+      "aiCore": "KI-Kern (Persona & Direktive)",
+      "locale": "Sprache",
+      "branding": "Branding",
+      "resync": "Symbole neu laden",
+      "livePulse": "Live-Puls"
+    },
+    "identity": {
+      "logout": "Abmelden"
+    }
+  },
+  "drive": {
+    "title": "Dokumenten-Inbox · Google Drive",
+    "description": "PDFs in den Inbox-Ordner legen; die Bär-Bruder-OCR liest sie, ordnet sie nach Datum ein, extrahiert Todos/Termine und verschiebt die Datei in den „Verarbeitet“-Ordner. Beide Drive-Ordner-IDs einfügen (die lange Zeichenfolge nach /folders/).",
+    "inboxLabel": "Inbox-Ordner-ID",
+    "processedLabel": "Verarbeitet-Ordner-ID",
+    "save": "Ordner speichern",
+    "saved": "Drive-Ordner gespeichert.",
+    "adminOnly": "Nur Familien-Admins können Drive-Ordner ändern.",
+    "saveFailed": "Drive-Ordner konnten nicht gespeichert werden.",
+    "adminNote": "Nur Familien-Admins können diese Ordner bearbeiten.",
+    "sync": "Sync",
+    "syncInterval": "Aktuelles Sync-Intervall: alle 10 Minuten (pg_cron)",
+    "syncNow": "Jetzt synchronisieren",
+    "syncing": "Synchronisiere…",
+    "syncResult": "Verarbeitet: {{processed}} · Übersprungen: {{skipped}} · Fehler: {{failed}}",
+    "syncError": "Fehler: {{message}}",
+    "backfillThresholdLabel": "Backfill-Schwelle",
+    "backfillThresholdDescription": "Ältere Dokumente werden als historische Befunde gespeichert, erzeugen aber keine Aufgaben, Termine oder Planer-Einträge.",
+    "backfillThresholdUnit": "Monate",
+    "backfillThresholdSave": "Schwelle speichern",
+    "backfillThresholdSaved": "Backfill-Schwelle gespeichert.",
+    "provenanceManual": "Manuell eingetragen",
+    "provenanceDocument": "Dokument",
+    "stats30dTitle": "Letzte 30 Tage",
+    "stats30dBody": "{{totalDocs}} Dokumente verarbeitet ({{backfilledDocs}} Backfill) · {{observationsCreated}} Messwerte erstellt.",
+    "scopeBlockedTitle": "{{count}} Datei(en) stecken in der Inbox – Drive neu autorisieren",
+    "scopeBlockedBody": "Der Google-Drive-Connector wurde mit dem eingeschränkten drive.file-Scope autorisiert. Damit kann die App nur Dateien ändern, die sie selbst erstellt hat – manuell abgelegte PDFs nicht. Bitte den Google-Drive-Connector trennen, neu verbinden und dabei den breiten Drive-Scope freigeben.",
+    "moveFailedBody": "{{count}} Datei(en) wurden eingelesen, konnten aber nicht in „Verarbeitet“ verschoben werden. Siehe drive_ingest_log.",
+    "recoveryScanSectionTitle": "Recovery-Scan (Verarbeitet-Ordner)",
+    "recoveryScanSectionDescription": "Liest historische PDFs aus dem Verarbeitet-Ordner erneut, damit fehlende Messwerte in der Timeline landen. Keine Duplikate, keine Aufgaben.",
+    "recoveryScanCta": "Recovery-Scan…",
+    "recoveryScanTitle": "Recovery-Scan: Verarbeitet-Ordner",
+    "recoveryScanWarning": "Liest PDFs aus dem Verarbeitet-Ordner neu ein, damit historische Messwerte (Gewicht, Größe, Laborwerte) in der Timeline landen. Drive bleibt unangetastet – nichts wird verschoben oder umbenannt.",
+    "recoveryScanBullet1": "Bestehende Dokumente werden wiederverwendet (über Drive-Datei-ID oder Inhalts-Hash) – keine Duplikate.",
+    "recoveryScanBullet2": "Es werden ausschließlich Messwerte eingefügt. Keine Aufgaben, Termine oder Planer-Einträge.",
+    "recoveryScanBullet3": "Wiederholt ausführbar; bereits gescannte Dateien werden automatisch übersprungen.",
+    "recoveryScanConfirm": "Recovery-Scan starten",
+    "recoveryScanCancel": "Abbrechen",
+    "recoveryScanSuccess": "Recovery-Scan abgeschlossen.",
+    "recoveryScanError": "Recovery-Scan fehlgeschlagen.",
+    "recoveryScanResultTitle": "Scan abgeschlossen",
+    "recoveryScanResultBody": "Gescannt {{scanned}} · {{newDocs}} neu · {{reusedDocs}} wiederverwendet · {{measurementsInserted}} Messwerte ergänzt.",
+    "recoveryScanResultExtras": "Übersprungen: {{skipped}} · Fehler: {{failed}}",
+    "recoveryScanResultRemaining": "{{remaining}} weitere PDF(s) im Verarbeitet-Ordner – erneut starten, um fortzufahren.",
+    "retryFailedMovesCta": "Verschieben erneut versuchen",
+    "retryFailedMovesSuccess": "{{succeeded}} von {{attempted}} festhängenden Datei(en) verschoben.",
+    "retryFailedMovesError": "Wiederholung fehlgeschlagen.",
+    "retryFailedMovesNoneMoved": "Noch keine Datei verschoben. Drive-Scope prüfen.",
+    "retryFailedMovesSomeStuck": "Verschoben: {{succeeded}}, weiterhin fehlerhaft: {{stillFailing}}."
+  },
+  "reminders": {
+    "title": "Tägliche Erinnerungen",
+    "description": "Der Bär stupst Admins einmal täglich an, Schlaf, Stimmung und eine Notiz zu loggen. Erst Web-Hinweis; SMS-Eskalation, falls der Tag noch leer ist.",
+    "enableTitle": "Tägliche Erinnerungen aktivieren",
+    "enableDesc": "Schaltet L1-Web-Hinweis und L2-SMS-Eskalation für die ganze Familie an oder aus.",
+    "perAdmin": "Pro-Admin-Einstellungen",
+    "empty": "Noch keine Betreuer:innen eingerichtet.",
+    "readOnly": "Nur lesen",
+    "l1Time": "L1 Web-Hinweis-Zeit",
+    "l2Time": "L2 SMS-Zeit",
+    "skipL1": "L1 Web überspringen",
+    "skipL2": "L2 SMS überspringen",
+    "skipL3": "L3 Eskalation überspringen",
+    "loadError": "Erinnerungseinstellungen konnten nicht geladen werden.",
+    "loading": "Erinnerungen werden geladen…",
+    "push": {
+      "title": "Web-Push aktivieren",
+      "help": "Klingelt auf diesem Gerät zur eingestellten Erinnerungszeit. Auf iPad/iPhone: Vorher zum Home-Bildschirm hinzufügen.",
+      "permissionDenied": "Benachrichtigungen wurden im Browser blockiert.",
+      "notConfigured": "Web Push ist serverseitig nicht konfiguriert.",
+      "subscribeFailed": "Anmeldung für Push fehlgeschlagen.",
+      "unsupported": "Dieser Browser unterstützt keine Web-Push-Benachrichtigungen. Auf iOS bitte die App über „Zum Home-Bildschirm“ installieren."
+    }
+  },
+  "family": {
+    "title": "Familie & Team",
+    "description": "Eine Zeile pro Person — Einladung, Rolle, Profil und KI-Kontext an einem Ort.",
+    "noMembers": "Noch keine Familienmitglieder.",
+    "you": "Du",
+    "smsContact": "SMS-Kontakt",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Betreuer:in",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "invite": "Einladen",
+    "invitePlaceholder": "einladen-per-mail@beispiel.de",
+    "changeAvatar": "Mein Bild ändern",
+    "confirmRemoveSms": "SMS-Kontakt „{{name}}“ entfernen? Das lässt sich aus der Oberfläche nicht rückgängig machen.",
+    "drawer": {
+      "description": "Identität, Rolle und KI-Kontext dieser Person.",
+      "displayName": "Anzeigename",
+      "relationship": "Beziehung zu Elija",
+      "relationshipPlaceholder": "z. B. Vater, Mutter, Bruder",
+      "role": "Rolle",
+      "channel": "Kanal",
+      "channelEither": "Beide",
+      "channelWeb": "Nur Web",
+      "channelSms": "Nur SMS",
+      "phone": "Telefonnummer",
+      "language": "Sprache",
+      "quietStart": "Ruhe ab",
+      "quietEnd": "Ruhe bis",
+      "commStyle": "Kommunikationsstil",
+      "commPlaceholder": "z. B. Direkt, ohne Floskeln. Mag Checklisten.",
+      "goals": "Persönliche Ziele",
+      "goalsPlaceholder": "Worauf diese Person mit Elija hinarbeitet.",
+      "responsibilities": "Aufgaben (kommagetrennt)",
+      "phoneVerify": {
+        "unverified": "Noch nicht verifiziert – keine Eskalationen",
+        "verified": "Verifiziert",
+        "verifiedAt": "Verifiziert am {{date}}",
+        "sendCode": "Code per SMS senden",
+        "sending": "Sende…",
+        "sentHint": "6-stelliger Code gesendet. Antworte vom Handy mit: VERIFY 123456",
+        "checkStatus": "Geantwortet – Status prüfen",
+        "saveFirst": "Zuerst Nummer speichern, dann verifizieren.",
+        "cooldown": "Bitte {{seconds}}s warten.",
+        "alreadyVerified": "Diese Nummer ist bereits verifiziert.",
+        "sendFailed": "Code konnte nicht gesendet werden.",
+        "notFound": "Telefoneintrag nicht gefunden. Neu laden.",
+        "forbidden": "Nur der Familien-Admin darf Codes senden.",
+        "rationale": "Die Verifizierung bestätigt, dass diese SIM Medos Notfall-SMS empfangen kann."
+      }
+    }
+  },
+  "branding": {
+    "title": "Design & Branding",
+    "description": "Das Elija-OS-Logo ist in der App enthalten. Es wird auf dem Lock-Screen, im Admin-Header, als Browser-Favicon und als iPad-Home-Screen-Icon verwendet.",
+    "appName": "Elija OS",
+    "active": "✓ App-Logo aktiv",
+    "tip": "Tipp: Auf dem iPad neu zum Home-Bildschirm hinzufügen, um das Icon zu aktualisieren.",
+    "alt": "Elija OS Logo"
+  },
+  "child": {
+    "intro": "Die zentrale Wahrheitsquelle, mit der der Bär-Bruder Elija versteht. Wird in jeden Prompt als <CHILD_PROFILE> eingefügt.",
+    "displayName": "Anzeigename",
+    "pronouns": "Pronomen",
+    "biologicalSex": "Biologisches Geschlecht (für medizinische Kurven)",
+    "biologicalSexHelp": "Nur für KiGGS-Perzentilen. Getrennt von Pronomen.",
+    "biologicalSexUnset": "— nicht gesetzt —",
+    "biologicalSexFemale": "Weiblich",
+    "biologicalSexMale": "Männlich",
+    "biologicalSexNudge": {
+      "body": "Lege Elijas biologisches Geschlecht im Profil fest, um KiGGS-Wachstumskurven und die medizinische KI-Analyse zu aktivieren.",
+      "cta": "Profil öffnen",
+      "dismiss": "Verbergen"
+    },
+    "dateOfBirth": "Geburtsdatum",
+    "diagnosis": "Diagnose",
+    "diagnosisPlaceholder": "Autismus (Stufe 2), ADHS, Reizverarbeitung…",
+    "sensory": "Sinnesprofil",
+    "sensoryPlaceholder": "Geräuschempfindlich, niedrige Tiefenwahrnehmung…",
+    "communication": "Kommunikationsstil",
+    "communicationPlaceholder": "Versteht viel; spricht in 2–3 Wörtern + AAC.",
+    "interests": "Interessen / Stärken",
+    "interestsPlaceholder": "Züge, Wasserspiele, Muster zeichnen.",
+    "triggers": "Zu vermeidende Trigger",
+    "triggersPlaceholder": "Plötzliche laute Geräusche, unangekündigte Planänderungen.",
+    "calming": "Beruhigungsstrategien",
+    "calmingPlaceholder": "Gewichtsdecke, tiefer Druck, abgedunkelter Raum.",
+    "rules": "Umgangsregeln",
+    "rulesPlaceholder": "Übergänge brauchen 2 Min. Vorwarnung. Keine plötzliche Berührung.",
+    "notes": "Notizen",
+    "notesPlaceholder": "Alles Weitere, was sich der Bär-Bruder merken soll.",
+    "save": "Profil speichern",
+    "saved": "Gespeichert. Der Bär-Bruder nutzt das ab dem nächsten Gedanken.",
+    "saveFailed": "Konnte nicht gespeichert werden.",
+    "copy": "Profil kopieren",
+    "copied": "Profil in die Zwischenablage kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen"
+  },
+  "brain": {
+    "intro": "Alle Schwellen, die der Bär-Bruder und DB-Trigger nutzen. Änderungen wirken sofort auf zukünftige Heartbeats und Trigger.",
+    "fields": {
+      "heartbeat": {
+        "label": "Heartbeat-Intervall",
+        "help": "Wie oft die KI von selbst denkt."
+      },
+      "hrHigh": {
+        "label": "Puls-Obergrenze",
+        "help": "Wecken bei Puls darüber."
+      },
+      "hrLow": {
+        "label": "Puls-Untergrenze",
+        "help": "Wecken bei Puls darunter."
+      },
+      "spo2": {
+        "label": "SpO₂-Untergrenze",
+        "help": "Wecken bei SpO₂ darunter."
+      },
+      "mood": {
+        "label": "Stimmungs-Untergrenze",
+        "help": "Wecken bei Logbuch-Stimmung ≤ diesem Wert."
+      },
+      "throttle": {
+        "label": "Event-Throttle",
+        "help": "Min. Abstand zwischen gleichen Event-Wakes."
+      }
+    },
+    "units": {
+      "min": "Min",
+      "bpm": "bpm",
+      "pct": "%",
+      "mood": "/5"
+    },
+    "cost": {
+      "title": "Live-Kostenschätzung",
+      "perDay": " / Tag",
+      "perMonth": "≈ {{cost}} / Monat",
+      "runs": "{{scheduled}} geplant + ~{{events}} Event-Runs/Tag · ~{{inTokens}} in / {{outTokens}} out Tokens",
+      "pricing": "${{inCost}}/1M in · ${{outCost}}/1M out · Preisstand {{date}}. Schätzung — echte Kosten hängen vom Kontext ab."
+    },
+    "save": "Schwellen speichern",
+    "saved": "Gespeichert.",
+    "saveFailed": "Konnte nicht gespeichert werden.",
+    "adminOnly": "Nur Familien-Admins können dies bearbeiten."
+  },
+  "agent": {
+    "title": "Gehirn & Automatisierungen",
+    "subtitle": "Was {{name}} und die festen Regeln gerade für eure Familie übernehmen — live.",
+    "healthHealthy": "Alles ruhig",
+    "healthRetrying": "Selbstheilung läuft",
+    "healthDown": "Bitte ansehen",
+    "healthIdle": "Wärmt sich auf",
+    "readOnly": "Nur lesen",
+    "loading": "Ziele werden geladen…",
+    "sections": {
+      "foundation": "Fundament & Sicherheit",
+      "daily": "Alltag & Planung",
+      "cognition": "Kognition & Kind-Interaktion"
+    },
+    "status": {
+      "live": "Live",
+      "pending": "Wird aktiviert",
+      "roadmap": "Roadmap"
+    },
+    "labels": {
+      "healthy": "Gesund",
+      "retrying": "Versucht erneut",
+      "down": "Ausfall",
+      "idle": "Bereit",
+      "off": "Aus",
+      "lastRun": "Zuletzt",
+      "nextRun": "Nächster",
+      "never": "noch nie",
+      "lastError": "Letzter Fehler",
+      "copyPrompt": "Fix-Prompt kopieren",
+      "copied": "Kopiert!",
+      "totalRuns_one": "{{count}} Lauf",
+      "totalRuns_other": "{{count}} Läufe",
+      "fails": "{{current}}/{{max}} Versuche",
+      "acknowledge": "Bestätigen",
+      "snooze1h": "1 Std pausieren",
+      "snooze24h": "24 Std pausieren",
+      "ackError": "Bestätigung fehlgeschlagen",
+      "liveHr": "Live-Puls",
+      "liveSpo2": "SpO₂"
+    },
+    "retro": {
+      "title": "Was Elija gestern geholfen hätte",
+      "subtitle": "Jede Nacht schaut Medo zurück und lernt leise, was den Tag für Elija leichter gemacht hätte.",
+      "empty": "Noch kein Rückblick — Medo schreibt den ersten nach Mitternacht.",
+      "whatHelped": "Was Elija geholfen hat",
+      "tryTomorrow": "Morgen ausprobieren"
+    },
+    "proposals": {
+      "title": "Bären-Ideen",
+      "subtitle": "Medo hat aus dem letzten Rückblick eine kleine Idee, um Elijas Morgen sanfter zu machen.",
+      "empty": "Noch keine neuen Ideen — Medo hört weiter zu.",
+      "loading": "Suche nach neuen Ideen…",
+      "apply": "Übernehmen",
+      "dismiss": "Nicht jetzt",
+      "appliedToast": "Übernommen — danke.",
+      "dismissedToast": "Idee zurückgelegt.",
+      "errorToast": "Konnte gerade nicht gespeichert werden.",
+      "adminOnly": "Nur die Hauptbezugsperson kann Ideen übernehmen."
+    },
+    "medicalAlerts": {
+      "title": "Medizinische Warnungen",
+      "subtitle": "Der Bär hat eine deutliche Veränderung in Elijas Perzentilen erkannt. Bitte mit Kinderarzt besprechen.",
+      "loading": "Suche medizinische Warnungen…",
+      "fallbackBody": "Eine deutliche Perzentilen-Veränderung wurde erkannt.",
+      "acknowledge": "Gesehen",
+      "ackToast": "Warnung bestätigt.",
+      "errorToast": "Konnte gerade nicht gespeichert werden."
+    },
+    "rca": {
+      "title": "Warum das passiert ist",
+      "subtitle": "Wenn etwas schiefgeht, versucht Medo zuerst zu verstehen, warum, bevor er dich weckt.",
+      "show": "Ursachen-Verlauf zeigen",
+      "hide": "Ursachen-Verlauf ausblenden",
+      "empty": "Medo hat das hier noch nicht analysiert — meist innerhalb weniger Minuten.",
+      "actions": {
+        "retry_now": "Wiederholt",
+        "disable_goal": "Pausiert",
+        "escalate_to_po": "Eskaliert",
+        "no_action": "Beobachtet"
+      }
+    },
+    "recentAlerts": {
+      "title": "Letzte Warnungen (7 Tage)",
+      "subtitle": "Protokoll aller Ereignisse, die Medo geöffnet oder geschlossen hat",
+      "empty": "Keine Warnungen in den letzten 7 Tagen. Alles ruhig.",
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "openedAt": "Geöffnet",
+      "closedAt": "Geschlossen",
+      "show": "Zeigen",
+      "hide": "Ausblenden"
+    },
+    "goals": {
+      "backup_db": {
+        "title": "Nächtliche Datenbank-Sicherung",
+        "why": "Schützt jede Erinnerung, jeden Plan, jede Notiz. Falls die Cloud einmal stolpert, ist die Familienhistorie sicher."
+      },
+      "backup_storage": {
+        "title": "Foto- & Dokumenten-Spiegel",
+        "why": "Bewahrt eine zweite Kopie aller Fotos und PDFs an einem sicheren Ort."
+      },
+      "trusted_human_failover": {
+        "title": "Vertrauensperson-Übergabe (Probelauf)",
+        "why": "Wenn etwas wirklich Dringendes unbeantwortet bleibt, lernt der Bär, wen er rufen würde — damit kein kritischer Moment allein getragen wird."
+      },
+      "health_monitoring": {
+        "title": "Apple-Watch-Gesundheits­wache",
+        "why": "Beobachtet Puls, Schlaf und SpO₂ leise — weckt die KI früh, falls etwas auffällt."
+      },
+      "daily_data_harvesting": {
+        "title": "Tägliche Check-in-Erinnerung",
+        "why": "Ein sanfter Tages-Anstoß, damit Schlaf, Stimmung und Notizen nie verloren gehen."
+      },
+      "custom_reminders": {
+        "title": "Individuelle Erinnerungen",
+        "why": "Schickt die richtige Erinnerung an die richtige Person zur richtigen Zeit — ohne dass ihr daran denken müsst."
+      },
+      "proactive_planning_prep": {
+        "title": "Mehrtages-Planung im Voraus",
+        "why": "Entwirft die nächsten Tage rechtzeitig, damit Morgenden ruhig statt hektisch starten."
+      },
+      "proactive_planning_horizon": {
+        "title": "Rollender 3-Tages-Horizont",
+        "why": "Hält immer drei Tage bereit — der Planer ist nie leer."
+      },
+      "adaptive_replanning": {
+        "title": "Adaptive Umplanung",
+        "why": "Wenn der Tag kippt, kippt der Plan mit — ohne alles von Hand neu zu machen."
+      },
+      "sleep_circadian_guardian": {
+        "title": "Schlaf- & Rhythmus-Wächter",
+        "why": "Wenn der Rhythmus rutscht, macht der Bär den Morgen sanfter — statt ihn zu erzwingen."
+      },
+      "real_world_escalation": {
+        "title": "SMS-Eskalation in die echte Welt",
+        "why": "Bei wirklich Dringendem geht eine SMS raus — auch wenn niemand in der App ist."
+      },
+      "executive_scaffolding": {
+        "title": "Schritt-für-Schritt-Hilfe",
+        "why": "Zerlegt große Aufgaben in winzige Schritte, damit Elija nie vor einer Wand steht."
+      },
+      "sensory_protection": {
+        "title": "Reiz- & Kontextschutz",
+        "why": "Erkennt Überlastung (Lärm, Wechsel, Müdigkeit) bevor sie zum Meltdown wird."
+      },
+      "memory_fetching": {
+        "title": "Kontextbewusstes Gedächtnis",
+        "why": "Holt den passenden vergangenen Moment ins Gespräch — die KI klingt, als kenne sie euer Kind wirklich."
+      },
+      "linguistic_mirror": {
+        "title": "Sprach-Spiegel",
+        "why": "Lernt eure Familienworte und Tonlage — Nachrichten klingen nach Zuhause, nicht nach Roboter."
+      },
+      "memory_consolidation": {
+        "title": "Nächtliches Erinnerungs-Weben",
+        "why": "Webt jede Nacht die Notizen, Fotos und Gefühle des Tages ins Langzeitgedächtnis — nichts Wichtiges geht verloren."
+      },
+      "day_rollover": {
+        "title": "Sanfter Tageswechsel",
+        "why": "Schließt jeden Morgen leise das Gestern und legt den heutigen Plan bereit — bevor jemand aufwacht."
+      },
+      "drive_inbox_ocr": {
+        "title": "Posteingang & Dokumenten-Leser",
+        "why": "Liest jede neue Foto, jeden Scan und jedes PDF im Familien-Postfach — kein Zettel geht im Stapel verloren."
+      },
+      "kid_ui_nudges_dispatch": {
+        "title": "Sanfte Kind-Impulse",
+        "why": "Schickt warm und perfekt getimte Hinweise direkt auf den Bildschirm des Kindes — Co-Regulation ohne Mahnen."
+      },
+      "escalation_dispatch": {
+        "title": "Echtzeit-Eskalation",
+        "why": "Bleibt eine dringende Nachricht zu lange ungelesen, meldet sich Medo per SMS — damit nichts Kritisches übersehen wird."
+      },
+      "counterfactual_review": {
+        "title": "Nächtlicher Tagesrückblick",
+        "why": "Schaut auf gestern — Plan, Stimmung, Biosignale — und lernt, was geholfen hätte. So wird morgen ein Stück sanfter für Elija."
+      },
+      "brain_rule_learner": {
+        "title": "Gehirnregel-Lerner",
+        "why": "Macht aus dem Rückblick eine kleine 1-Tipp-Idee — so wachsen Medos Schwellen mit Elija mit."
+      },
+      "agent_rca": {
+        "title": "Selbstheilender Verstand",
+        "why": "Wenn etwas schiefgeht, versucht Medo zuerst zu verstehen, warum, und behebt leise, was sicher behebbar ist — bevor er dich weckt."
+      },
+      "social_graph_memory": {
+        "title": "Soziales Gedächtnis",
+        "why": "Jede Nacht merkt sich der Bär, wen Elija gesehen hat und wie es war — er erinnert sich an Menschen, nicht nur an Termine."
+      },
+      "special_interest_infusion": {
+        "title": "Brücke aus Spezialinteressen",
+        "why": "Vor etwas Schwerem schiebt der Bär still 3 Minuten von dem ein, was Elija liebt — aus einer Wand wird eine Tür."
+      }
+    },
+    "sleepRibbon": {
+      "title": "Schlaf-Rhythmus — letzte 14 Nächte",
+      "subtitle": "Medo achtet auf den Rhythmus, damit aus einer kurzen Nacht kein harter Morgen wird.",
+      "empty": "Noch keine Schlafdaten — sobald die Uhr synchronisiert, erscheint hier der Rhythmus.",
+      "minutesShort": "{{count}} Min",
+      "driftEarlier": "{{count}} Min weniger als üblich",
+      "driftLater": "{{count}} Min mehr als üblich",
+      "alertShortNight": "Kurze Nacht",
+      "alertDrift": "Rhythmus verschoben",
+      "softStartProposed": "Sanfter Start für heute Morgen ergänzt"
+    },
+    "people": {
+      "title": "Menschen um Elija",
+      "subtitle": "Wen Elija zuletzt gesehen hat und wie der Besuch gelandet ist — damit der Bär die Helfer:innen unterstützt.",
+      "empty": "Noch keine Personen erfasst — der Bär lernt ab morgen mit.",
+      "outcome": {
+        "positive": "Hat ihn gestärkt",
+        "neutral": "War in Ordnung",
+        "dysregulating": "War schwer für ihn"
+      }
+    },
+    "interestBridge": {
+      "badge": "Interessen-Brücke",
+      "tooltip": "{{tag}} · 3 Min · vom Bären vor einem schweren Moment ergänzt"
+    },
+    "watchdog": {
+      "kind": {
+        "failure": "Handler-Fehler",
+        "missed_schedule": "Lauf verpasst",
+        "watchdog_dead": "Watchdog stumm",
+        "offline_snapshot_stale": "Kind-Gerät offline"
+      },
+      "kindHint": {
+        "failure": "Der Handler lief, warf aber {{count}}× hintereinander.",
+        "missed_schedule": "Der Handler lief nicht im erwarteten Fenster — meist Cron-Registrierung oder Routing.",
+        "watchdog_dead": "Der Watchdog selbst ist gegenüber dem SQL-Kanari stumm.",
+        "offline_snapshot_stale": "Ein Kind-Gerät hat seit über 24 Stunden keinen Offline-Snapshot aktualisiert."
+      }
+    },
+    "outcome": {
+      "success": "Gesund",
+      "skipped": "Gesund (übersprungen)",
+      "noop": "Leerlauf",
+      "warning": "Beachten",
+      "failed": "Fehler",
+      "running": "Läuft…",
+      "unknown": "Unbekannt"
+    },
+    "runs": {
+      "show": "Letzte 10 Läufe",
+      "hide": "Verbergen"
+    }
+  },
+  "automation": {
+    "title": "Automatik & Planungs-Engine",
+    "description": "Deterministische Planung. Feiertage und Vorlagen werden automatisch zugeordnet. Die KI füllt Lücken nur, wenn du es ausdrücklich erlaubst.",
+    "savedToast": "Automatik-Einstellungen gespeichert",
+    "saveFailed": "Konnte Automatik-Einstellungen nicht speichern",
+    "region": {
+      "label": "Region (Feiertagskalender)",
+      "description": "Bestimmt den gecachten Feiertags- und Schulferien-Kalender für die automatische Tages-Tag-Erkennung.",
+      "pickerTitle": "Region wählen"
+    },
+    "aiAutofill": {
+      "label": "KI füllt leere Tage",
+      "description": "Standard: aus. Ohne KI bleiben Tage ohne passende Vorlage leer. Wenn an, darf der Bär Morgen und Tag +2 selbständig befüllen."
+    }
+  },
+  "publicDemo": {
+    "groupTitle": "Öffentliche Demo",
+    "rowTitle": "Öffentliche Demo veröffentlichen",
+    "rowSubtitle": "Anonymisierten Snapshot exportieren (Routinen & Symbole)",
+    "drawerTitle": "Öffentliche Demo veröffentlichen",
+    "description": "Erstellt ein PII-bereinigtes Snapshot-Bündel (nur Routinen, Symbole, Tagesvorlagen). Gesundheits- und Identitätsdaten werden niemals exportiert.",
+    "superAdminOnly": "Nur Super-Admins können die öffentliche Demo veröffentlichen.",
+    "tablesHeader": "Was wird exportiert",
+    "totalRows": "Zeilen gesamt",
+    "piiHeader": "PII-Prüfung",
+    "piiSummary": "Der Scrubber hat {{total}} mögliche PII-Treffer gefunden ({{names}} Namen, {{emails}} E-Mails, {{phones}} Telefonnummern) und durch Platzhalter ersetzt.",
+    "exportButton": "Bündel herunterladen"
+  }
+}

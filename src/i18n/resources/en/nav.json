@@ -1,0 +1,15 @@
+{
+  "live": "Live",
+  "plan": "Plan",
+  "brain": "Brain",
+  "settings": "Settings",
+  "queue": "Queue",
+  "symbols": "Symbols",
+  "templates": "Templates",
+  "home": "Elija OS home",
+  "adminSections": "Admin sections",
+  "planSections": "Plan sections",
+  "goHome": "Go home",
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "The page you're looking for doesn't exist or has been moved."
+}

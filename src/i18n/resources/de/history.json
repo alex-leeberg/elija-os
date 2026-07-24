@@ -1,0 +1,411 @@
+{
+  "history": {
+    "phase": "Phase 6.1",
+    "title": "Lebens-Timeline",
+    "subtitle": "Fortlaufender Strom aller wichtigen Ereignisse — Plan-Erledigungen, Notizen, Ernährung, KI-Vorschläge und (bald) SMS. Neueste zuerst.",
+    "loading": "Timeline wird geladen…",
+    "errorPrefix": "Verlauf konnte nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "loadingMore": "Mehr wird geladen…",
+    "endOfTimeline": "— Ende der Timeline —",
+    "events_one": "{{count}} Ereignis",
+    "events_other": "{{count}} Ereignisse",
+    "addEntryAria": "Eintrag für {{date}} hinzufügen",
+    "empty": {
+      "title": "Noch keine Ereignisse",
+      "body": "Sobald Elija einen Schritt erledigt, du eine Notiz schreibst oder die KI etwas vorschlägt, erscheint es hier. Du kannst auch rückwirkend eintragen.",
+      "logToday": "Heute eintragen"
+    }
+  },
+  "log": {
+    "title": "Eintrag — {{date}}",
+    "description": "Nachträglicher Eintrag für diesen Tag. Speichern fügt ein Ereignis hinzu.",
+    "sleep": "Schlaf",
+    "mood": "Stimmung",
+    "notes": "Notizen",
+    "notesPlaceholder": "Was war heute? Auslöser, Erfolge, Beobachtungen…",
+    "pickRating": "Bitte Schlaf + Stimmung (1–5) auswählen.",
+    "save": "Eintrag speichern",
+    "ratingLabel": "{{label}} (1–5)",
+    "ratingAria": "{{label}} {{n}}"
+  },
+  "today": "Heute",
+  "yesterday": "Gestern",
+  "pills": {
+    "sleepTitle": "Schlafdauer letzte Nacht",
+    "spo2Title": "Ø Sauerstoffsättigung im Schlaf",
+    "readiness": "Bereit",
+    "readinessCap": {
+      "low": "Geringe Bereitschaft — Tag ruhig halten",
+      "normal": "Normale Bereitschaft",
+      "high": "Hohe Bereitschaft — voller Tag OK"
+    }
+  },
+  "timeline": {
+    "title": "Lebens-Timeline",
+    "headerSubtitle": "Eine Zeile = ein Tag. Antippen zum Öffnen. + für Tageseingabe.",
+    "backfillPill": "Backfill",
+    "backfillPillTitle": "Aus Dokument älter als {{months}} Monate importiert",
+    "showEmpty": "Leere Tage zeigen",
+    "createDay": "Tag anlegen",
+    "createDayAria": "Tag manuell anlegen",
+    "createDayPickerHint": "Wähle das Datum, für das du Daten erfassen willst.",
+    "openReminders": "Erinnerungen öffnen",
+    "reminders": "Erinnerungen",
+    "loading": "Lade die Mind…",
+    "errorPrefix": "Timeline konnte nicht geladen werden",
+    "empty": "Noch keine Tage erfasst. Notiz, Plan-Schritt oder Dokument hinzufügen, um zu starten.",
+    "quietDays_one": "· · · {{count}} ruhiger Tag · · ·",
+    "quietDays_other": "· · · {{count}} ruhige Tage · · ·",
+    "quietDaysAria": "{{count}} ruhige Tage von {{from}} bis {{to}}",
+    "exportAria": "Timeline als CSV exportieren",
+    "preparing": "Wird vorbereitet…",
+    "downloadCsv": "CSV laden",
+    "exportButton": "CSV-Export",
+    "exportTitle": "Timeline exportieren (CSV)",
+    "exportDescription": "Eine Zeile pro Tag mit Stimmung, Schlaf, Zählern, Flags und Top-Tags.",
+    "exportFrom": "Von",
+    "exportTo": "Bis",
+    "export": {
+      "triggerLabel": "Export",
+      "triggerAria": "Timeline-Daten exportieren",
+      "presetSelection": "Auswahl exportieren",
+      "presetFilter": "Aktueller Filter",
+      "presetLast30": "Letzte 30 Tage",
+      "csv": "CSV",
+      "pdf": "PDF (Arzt-Bericht)",
+      "familyLabel": "Familien-Timeline",
+      "title": "Timeline exportieren",
+      "description": "Quelle und Format wählen. Auswahl schlägt Filter."
+    },
+    "yearAnchors": "Jahres-Anker",
+    "pickDateRange": "Gültigen Zeitraum wählen (von ≤ bis).",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "medical": "Medizin",
+    "markersAria": "{{count}} Marker",
+    "rowAria": "{{date}}, {{metric}} {{value}}, {{events}}{{todos}}",
+    "rowAriaNoData": "keine Daten",
+    "rowAriaPending_one": ", {{count}} offene Aufgabe",
+    "rowAriaPending_other": ", {{count}} offene Aufgaben",
+    "drawer": {
+      "swipeHint": "Mobil seitlich wischen oder am Desktop alle Spalten nebeneinander.",
+      "showArchived": "Archiv zeigen",
+      "loadingDay": "Tag wird geladen…",
+      "errorDay": "Tag konnte nicht geladen werden",
+      "noKind": "Keine {{label}} an diesem Tag.",
+      "columnPagination": "Spalten-Navigation",
+      "goToColumn": "Zu {{label}}",
+      "addColumn": "{{label}} hinzufügen"
+    },
+    "columnKind": {
+      "document": "Dokumente",
+      "logbook": "Logbuch",
+      "nutrition": "Ernährung",
+      "health": "Gesundheit",
+      "medication": "Medikamente",
+      "plan": "Visueller Plan"
+    },
+    "card": {
+      "restore": "Wiederherstellen",
+      "archive": "Archivieren",
+      "archived": "Archiviert",
+      "due": "Fällig {{time}}"
+    },
+    "retroactive": {
+      "title": "Tag manuell anlegen",
+      "description": "Beliebigen vergangenen Tag wählen und Schlaf, Stimmung, Notizen eintragen. Speichern fügt ein Ereignis hinzu.",
+      "date": "Datum",
+      "notes": "Notizen",
+      "notesPlaceholder": "Was war heute? Auslöser, Erfolge, Beobachtungen…",
+      "save": "Eintrag speichern",
+      "saving": "Speichern…",
+      "cancel": "Abbrechen",
+      "pickRating": "Bitte Schlaf + Stimmung (1–5) auswählen.",
+      "sleep": "Schlaf",
+      "mood": "Stimmung"
+    },
+    "quickAdd": {
+      "add": "Hinzufügen",
+      "addTo": "Zu {{label}} hinzufügen",
+      "saveMealTags": "Mahlzeit-Tags speichern",
+      "loadingMeals": "Mahlzeit-Tags werden geladen…",
+      "pickSleepMood": "Schlaf + Stimmung (1–5) auswählen.",
+      "otherCategory": "Sonstige",
+      "open": "{{label}} öffnen →",
+      "hint": {
+        "documents": "PDF, Laborbefund oder Brief auf der Dokumente-Seite hochladen.",
+        "health": "Über das + in der Gesundheits-Spalte Gewicht, Größe, Kopfumfang oder Stuhlgang eintragen.",
+        "medication": "Neues Medikament für diese Familie anlegen. Es erscheint danach an jedem Tag.",
+        "plan": "Plan-Eintrag aus Plan → Warteschlange hinzufügen oder planen."
+      }
+    },
+    "dailyData": {
+      "buttonLabel": "Tagesdaten erfassen",
+      "drawerTitle": "Tagesdaten erfassen",
+      "drawerDescription": "Schlaf, Stimmung, Stuhl, Notizen und Ernährung für den Tag erfassen. Notizen speichern beim Tippen.",
+      "sleep": "Schlaf",
+      "mood": "Stimmung",
+      "bowel": "Stuhl",
+      "notes": "Notizen",
+      "notesPlaceholder": "Was ist heute erwähnenswert?",
+      "autoSaves": "Auto-Speichern",
+      "saving": "Speichert…",
+      "saved": "Gespeichert",
+      "done": "Fertig"
+    },
+    "predictive": {
+      "loading": "Letzte 7 Tage werden auf Frühwarnsignale geprüft…",
+      "unavailable": "Vorhersage nicht verfügbar.",
+      "retry": "Erneut versuchen",
+      "forecast": "7-Tage-Vorhersage",
+      "ariaForecast": "7-Tage-Risikovorhersage",
+      "ariaRisk": "Meltdown-Risiko {{pct}}%",
+      "sampled_one": "{{count}} Tag ausgewertet",
+      "sampled_other": "{{count}} Tage ausgewertet",
+      "noStressors": "Keine auffälligen Stressoren. Weiter so.",
+      "band": {
+        "low": "Ruhige Signale",
+        "moderate": "Wachsam",
+        "elevated": "Erhöhtes Risiko",
+        "high": "Hohes Risiko — langsamer"
+      }
+    },
+    "somatogram": "Somatogramm",
+    "openSomatogram": "Somatogramm öffnen",
+    "openInfo": "Info & Vorhersage öffnen",
+    "close": "Schließen"
+  },
+  "bowel": {
+    "title": "Stuhlgang",
+    "drawerTitle": "Stuhlgang loggen",
+    "drawerDescription": "Konsistenz wählen — wird in den Gesundheitsdaten gespeichert.",
+    "consistencyAria": "Konsistenz",
+    "empty": "Noch kein Eintrag heute",
+    "summary": "{{label}} · {{count}}×",
+    "save": "Speichern",
+    "saving": "Speichere…",
+    "cancel": "Abbrechen",
+    "consistency": {
+      "soft": "Weich",
+      "normal": "Normal",
+      "hard": "Hart"
+    }
+  },
+  "medication": {
+    "create": {
+      "title": "Neues Medikament",
+      "description": "Fügt der Familie ein Medikament hinzu. Danach kannst du an jedem Tag Dosen eintragen.",
+      "iconLabel": "Symbol",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Melatonin",
+      "doseLabel": "Standarddosis",
+      "dosePlaceholder": "Optional",
+      "unitLabel": "Einheit",
+      "save": "Medikament anlegen",
+      "success": "„{{label}}“ hinzugefügt.",
+      "errorMissingName": "Bitte einen Namen eingeben.",
+      "errorGeneric": "Anlegen fehlgeschlagen: {{message}}"
+    }
+  },
+  "customMetric": {
+    "title": "Neuer Tracker",
+    "description": "Tracker für diese Familie anlegen. Erscheint als Filter-Chip und im Bulk-Edit.",
+    "addChip": "Tracker hinzufügen",
+    "addTooltip": "Neuen Tracker anlegen (für Filter & Bulk-Edit)",
+    "nameLabel": "Name",
+    "namePlaceholder": "z. B. Reflux-Stärke",
+    "categoryLabel": "Kategorie",
+    "category": {
+      "vital": "Vital",
+      "bodily": "Körper",
+      "growth": "Wachstum",
+      "custom": "Eigen"
+    },
+    "unitLabel": "Einheit (optional)",
+    "unitPlaceholder": "kg, °C, %, …",
+    "save": "Tracker anlegen",
+    "success": "„{{label}}“ hinzugefügt.",
+    "errorMissingName": "Bitte einen Namen eingeben.",
+    "errorGeneric": "Anlegen fehlgeschlagen: {{message}}",
+    "presenceHint": "Nur Vorhanden — zählt den Tag, sobald ein Wert geloggt wurde."
+  },
+  "metricNames": {
+    "weight": "Gewicht",
+    "height": "Größe",
+    "head_circumference": "Kopfumfang",
+    "heart_rate": "Herzfrequenz",
+    "hrv": "HRV",
+    "spo2": "SpO₂",
+    "respiratory_rate": "Atemfreq.",
+    "sleep_score": "Schlaf-Score",
+    "sleep_phase": "Schlafphase",
+    "glucose": "Glukose",
+    "bowel_movement": "Stuhl"
+  },
+  "bulk": {
+    "selectedCount_one": "{{count}} ausgewählt",
+    "selectedCount_other": "{{count}} ausgewählt",
+    "clear": "Leeren",
+    "fab_one": "{{count}} Tag bearbeiten",
+    "fab_other": "{{count}} Tage bearbeiten",
+    "metrics": {
+      "mood": "Stimmung",
+      "sleep": "Schlaf",
+      "weight": "Gewicht",
+      "height": "Größe",
+      "bowel": "Stuhl"
+    },
+    "bowel": {
+      "soft": "Weich",
+      "normal": "Normal",
+      "hard": "Hart"
+    },
+    "timeLabel": "Tageszeit"
+  },
+  "view": {
+    "label": "Ansicht",
+    "timeline": "Timeline",
+    "calendar": "Kalender",
+    "somatogram": "Somatogramm",
+    "futureBadge": "Zukunft — nur Planung",
+    "select": "Auswählen",
+    "exitSelect": "Fertig",
+    "selectHint": "Tippe Tage zum Auswählen"
+  },
+  "somatogram": {
+    "title": "Somatogramm",
+    "subtitle": "KiGGS-Perzentilen (P3–P97). Elijas Verlauf über der deutschen klinischen Referenz.",
+    "metricLabel": "Messwert",
+    "metric": {
+      "weight": "Gewicht",
+      "height": "Größe"
+    },
+    "backToTimeline": "← Timeline",
+    "loading": "Lade Wachstumsdaten…",
+    "error": "Wachstumsdaten konnten nicht geladen werden.",
+    "missingDob": "Geburtsdatum im Profil hinterlegen, um altersbezogene Perzentilen zu zeichnen.",
+    "noObservations": "Noch keine Gewichts-/Größenmessung — trage eine ein, um Elijas Kurve zu sehen.",
+    "chart": {
+      "ageRange": "Altersbereich",
+      "ageYears": "Alter (Jahre)",
+      "weightAxis": "Gewicht (kg)",
+      "heightAxis": "Größe (cm)",
+      "tooltipAge": "Alter",
+      "childLegend": "Kind",
+      "criticalLegend": "Unter P3",
+      "belowP3": "Unter P3",
+      "noChildValue": "Keine Messung in diesem Alter",
+      "zoomMode": "Zoom-Modus",
+      "zoomModeHint": "Aktivieren zum Wischen/Kneifen",
+      "interactionMode": "Chart-Interaktion",
+      "modePan": "Schwenken / Zoomen",
+      "modeInspect": "Datenpunkte prüfen",
+      "modePanHint": "Kneifen / Ziehen zum Zoomen — Tooltip aus",
+      "modeInspectHint": "Tippen für Details — Zoom aus",
+      "presetLabel": "Zoom-Voreinstellungen",
+      "resetZoom": "Zoom zurücksetzen",
+      "useCurrentZoom": "Aktuellen Zoom verwenden",
+      "previousPoint": "Vorheriger Messwert",
+      "nextPoint": "Nächster Messwert",
+      "exportPdf": "PDF exportieren",
+      "exporting": "Exportiere…"
+    },
+    "preset": {
+      "1w": "1W",
+      "1m": "1M",
+      "1q": "1Q",
+      "1y": "1J",
+      "3y": "3J",
+      "all": "Gesamt"
+    },
+    "details": {
+      "title": "Perzentilen-Übersicht",
+      "open": "Vollständige Perzentilen anzeigen",
+      "openSourceLetter": "Arztbrief öffnen (nur lesen)",
+      "childCurrent": "Kind (Aktuell)",
+      "childCritical": "Kind (Kritisch < P3)",
+      "aboveP97": "Über P97 — Top 3% des Alters.",
+      "deltaToNext": {
+        "weight": "Dir fehlen {{delta}} bis zur {{target}}-Linie. {{pct}}% der Kinder im gleichen Alter sind schwerer.",
+        "height": "Dir fehlen {{delta}} bis zur {{target}}-Linie. {{pct}}% der Kinder im gleichen Alter sind größer.",
+        "hc": "Dir fehlen {{delta}} bis zur {{target}}-Linie. {{pct}}% der Kinder im gleichen Alter haben einen größeren Kopfumfang."
+      },
+      "subtext": {
+        "P3": "97% der Kinder sind schwerer",
+        "P5": "95% der Kinder sind schwerer",
+        "P10": "90% der Kinder sind schwerer",
+        "P25": "75% der Kinder sind schwerer",
+        "P50": "Median — Hälfte schwerer, Hälfte leichter",
+        "P75": "75% der Kinder sind leichter",
+        "P90": "90% der Kinder sind leichter",
+        "P95": "95% der Kinder sind leichter",
+        "P97": "97% der Kinder sind leichter"
+      }
+    },
+    "patterns": {
+      "title": "Mustererkennung",
+      "vacations": "Ferien",
+      "lifeEvents": "Einschneidende Events",
+      "addEvent": "Event hinzufügen",
+      "addEventTitle": "Event hinzufügen",
+      "eventTitleLabel": "Titel",
+      "eventTitlePlaceholder": "z. B. PEG-Sonde gelegt",
+      "eventDateLabel": "Datum",
+      "save": "Speichern",
+      "eventSaved": "Event gespeichert",
+      "eventSaveFailed": "Speichern fehlgeschlagen",
+      "lifeEvent": "Ereignis",
+      "regionTitle": "Bundesland",
+      "regionActive": "Aktive Region"
+    },
+    "pdf": {
+      "titleWeight": "Somatogramm — Gewicht (kg)",
+      "titleHeight": "Somatogramm — Größe (cm)",
+      "dobLabel": "GebDatum",
+      "dateLabel": "Stand",
+      "reference": "Referenz",
+      "fileStem": "Somatogramm",
+      "unknownChild": "Kind"
+    }
+  },
+  "timePicker": {
+    "label": "Zeit",
+    "title": "Zeit wählen",
+    "hours": "Stunden",
+    "minutes": "Minuten",
+    "now": "Jetzt"
+  },
+  "sync": {
+    "openStatus": "Sync-Status",
+    "title": "Cloud-Sync",
+    "subtitle": "Deine Daten liegen in Lovable Cloud. Hier den neuesten Stand laden.",
+    "lastUpdated": "Zuletzt aktualisiert",
+    "updatedPrefix": "Aktualisiert",
+
+    "never": "Noch nie synchronisiert",
+    "justNow": "Gerade eben",
+    "secondsAgo_one": "vor {{count}} Sekunde",
+    "secondsAgo_other": "vor {{count}} Sekunden",
+    "minutesAgo_one": "vor {{count}} Minute",
+    "minutesAgo_other": "vor {{count}} Minuten",
+    "hoursAgo_one": "vor {{count}} Stunde",
+    "hoursAgo_other": "vor {{count}} Stunden",
+    "daysAgo_one": "vor {{count}} Tag",
+    "daysAgo_other": "vor {{count}} Tagen",
+    "syncing": "Synchronisiert…",
+    "idle": "Bereit",
+    "forceRefresh": "Jetzt aktualisieren",
+    "refreshed": "Synchronisiert",
+    "refreshFailed": "Sync fehlgeschlagen"
+  },
+  "provenance": {
+    "manual": "Manuell eingetragen",
+    "document": "Dokument",
+    "appleHealth": "Apple Health",
+    "device": "Gerät",
+    "agent": "Assistent",
+    "rollup": "Aufgezeichneter Wert"
+  }
+}
+

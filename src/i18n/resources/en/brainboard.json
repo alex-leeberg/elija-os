@@ -1,0 +1,104 @@
+{
+  "header": {
+    "title": "Brain Board",
+    "subtitle": "Cognitive responsibilities delegated to the Agentic Heart. Estimated burn this month: €{{monthly}}.",
+    "pauseCta": "Pause AI System",
+    "paused": "Paused until {{until}}"
+  },
+  "columns": {
+    "executive": "Frontal Lobe & Executive",
+    "interaction": "Short-Term Memory & Interaction",
+    "memory": "Long-Term Memory & Analysis",
+    "infra": "Infrastructure & Safety"
+  },
+  "status": {
+    "active": "Active",
+    "off": "Off",
+    "overBudget": "Paused (budget)",
+    "failed": "Failed",
+    "idle": "Idle"
+  },
+  "card": {
+    "costSuffix": "~ €{{value}} / month",
+    "fishSuffix": "{{value}} 🐟",
+    "badgeLlm": "AI",
+    "badgeDeterministic": "Rule-based",
+    "execAi": "AI",
+    "execRule": "Rule-based",
+    "defaultCopyLlm": "I read between the lines and decide in context.",
+    "defaultCopyDeterministic": "I follow fixed rules — fast, predictable, zero AI cost.",
+    "toggleAria": "Toggle {{name}}"
+  },
+  "wallet": {
+    "rowTitle": "Insert Fish",
+    "rowSubtitle": "Balance: {{fish}} 🐟",
+    "title": "Insert Fish",
+    "description": "Your AI credit. An empty wallet falls back to the manual planner instead of the Agentic Heart.",
+    "balanceLabel": "Current balance",
+    "balanceInline": "{{fish}} 🐟 available",
+    "comingSoonTitle": "Stripe top-up — coming soon",
+    "comingSoonBody": "The real fish top-up will be imported via cross-project transfer from Monk Mode OS / Try Again AI.",
+    "devGrantLabel": "Dev bypass (super-admin)",
+    "devGrantHelp": "Grant fish for dogfooding. Recorded in the wallet ledger as \"dev_grant\".",
+    "devGrantCta": "Grant Fish (Dev)",
+    "granted": "{{fish}} 🐟 granted (balance: {{balance}})",
+    "grantFailed": "Could not grant fish",
+    "invalidAmount": "Enter a whole number ≥ 1"
+  },
+  "vector": {
+    "title": "Vector Memory (Long-Term)",
+    "copy": "I remember every logbook entry, day, and document — and surface them when the bear needs them.",
+    "lastRun": "Last sync",
+    "embedded": "Embedded",
+    "skipped": "Skipped"
+  },
+  "pause": {
+    "title": "Pause AI System",
+    "description": "Every background agent, embedding job, and proactive cron stops until the timer ends.",
+    "option": {
+      "1h": "Pause for 1 hour",
+      "24h": "Pause for 24 hours",
+      "7d": "Pause for 7 days",
+      "14d": "Pause for 14 days",
+      "30d": "Pause for 30 days"
+    },
+    "indefinite": "Pause indefinitely",
+    "resume": "Resume now"
+  },
+  "toast": {
+    "saved": "Saved",
+    "saveFailed": "Could not save",
+    "paused": "AI system paused",
+    "resumed": "AI system resumed"
+  },
+  "emptyColumn": "No modules in this region yet.",
+  "dots": {
+    "label": "Brain region pagination"
+  },
+  "detail": {
+    "delegation": "What I take responsibility for",
+    "telemetry": "Telemetry",
+    "lastRun": "Last run",
+    "lastStatus": "Last status",
+    "schedule": "Schedule",
+    "budget": "Spent / budget",
+    "errorLog": "Last error",
+    "copyFixIt": "Copy Fix-It Prompt",
+    "openOwnerRoute": "Open owner route",
+    "enabled": "Enabled",
+    "copied": "Prompt copied",
+    "copyFailed": "Could not copy prompt"
+  },
+  "planningConfig": {
+    "title": "Planning Configuration",
+    "description": "Deterministic engine inputs — region for the holiday calendar and the TikTok-Mode AI autofill kill switch.",
+    "region": {
+      "label": "Region (Bundesland)",
+      "pickerTitle": "Choose your region"
+    },
+    "aiAutofill": {
+      "label": "AI Autofill (TikTok Mode)",
+      "description": "When ON, the agent may auto-fill empty plan slots. Default OFF."
+    }
+  }
+}
