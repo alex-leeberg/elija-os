@@ -30,5 +30,5 @@ Aktuell entwickeln wir Elija OS zu einer vollständig cloud- und internetunabhä
 
 ---
 
-## LLizenz
+## Lizenz
 Der Quellcode von Elija OS steht unter der freien GNU Affero General Public License v3.0 (AGPL-3.0).(Hinweis: Eigene Markenkennzeichen und proprietäre Illustrations-Sets auf elija.life sind separat urheberrechtlich geschützt; der offene Kern unterstützt freie Symbolsammlungen wie ARASAAC sowie eigene Fotos.)
