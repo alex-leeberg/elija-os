@@ -1,12 +1,63 @@
 {
+  "batchReady": {
+    "title": "Theme-Bilder fertig",
+    "count_one": "{{count}} neues Bild ist bereit.",
+    "count_other": "{{count}} neue Bilder sind bereit.",
+    "view": "Ansehen",
+    "acknowledge": "Alles klar"
+  },
+  "talkStudio": {
+    "ownSentences": "Eigene Sätze",
+    "new": "Neuer Talker-Satz",
+    "edit": "Talker-Satz bearbeiten",
+    "free": "Alle Einstellungen",
+    "progress": "Schritte",
+    "steps": {
+      "wording": "Satz",
+      "picture": "Bild",
+      "voice": "Stimme",
+      "place": "Bereich"
+    },
+    "questions": {
+      "wording": "Was möchtest du sagen?",
+      "picture": "Was zeigt die Kachel?",
+      "voice": "Wie klingt dein Satz?",
+      "place": "Wo gehört der Satz hin?"
+    },
+    "duplicate": "Als Vorlage duplizieren",
+    "sentence": "Gesprochener Satz",
+    "tileLabel": "Kachel-Aufschrift",
+    "invalid": "Bitte Satz und Kachel-Aufschrift ausfüllen.",
+    "multi": "Mehrere Bildwelten",
+    "speaker": "Stimme wählen",
+    "child": "Kind-Stimme",
+    "bear": "Bären-Stimme",
+    "listen": "Aufnahme anhören",
+    "devicePreview": "Gerätestimme vorhören",
+    "pronunciationHint": "Bei Bedarf den ganzen Satz mit Aussprachehilfe schreiben. Bindestriche, ausgeschriebene Abkürzungen und ein Schlusspunkt helfen; der gesprochene Inhalt bleibt gleich.",
+    "restore": "Vorherige Aufnahme verwenden",
+    "energy": "Wirkung auf den Akku",
+    "finish": "Im Talker speichern",
+    "leave": "Bearbeitung beenden?",
+    "continue": "Weiter bearbeiten",
+    "discard": "Änderungen verwerfen",
+    "next": "Weiter",
+    "loadFailed": "Der Satz konnte nicht geladen werden. Bitte schließen und erneut öffnen.",
+    "voiceMissing": "Keine Kind-Stimme verfügbar. Bis zur Einrichtung spricht die Gerätestimme.",
+    "resume": "Bildauftrag fortsetzen",
+    "cancelBatch": "Bildauftrag abbrechen",
+    "batchPaused": "Bildauftrag pausiert – bitte Guthaben und Bildmodell prüfen.",
+    "batchFailed": "Ein Bild konnte nicht erstellt werden.",
+    "duplicateShort": "Duplizieren"
+  },
   "title": "Symbole",
-  "subtitle": "Konzept-Vokabular und visuelle Symbolsätze.",
+  "subtitle": "Aktivitäten und visuelle Symbolsätze.",
   "tabs": {
-    "concepts": "Konzepte",
+    "concepts": "Aktivitäten",
     "routines": "Routinen",
     "sets": "Symbolsätze"
   },
-  "newConcept": "+ Neues Konzept",
+  "newConcept": "+ Neue Aktivität",
   "filterByTag": "Nach Tag filtern",
   "aiMeta": "KI-Meta",
   "aiMetaFilter": {
@@ -15,14 +66,38 @@
     "without": "Ohne KI-Meta"
   },
   "locations": {
-    "title": "Orte (Welt-Graph)",
-    "subtitle_one": "{{count}} Zone erfasst · steuert KI-Routing.",
-    "subtitle_other": "{{count}} Zonen erfasst · steuert KI-Routing."
+    "title": "Orte & Räume",
+    "subtitle_one": "{{count}} Raum angelegt · Räume helfen dem Plan, Wege zu bündeln.",
+    "subtitle_other": "{{count}} Räume angelegt · Räume helfen dem Plan, Wege zu bündeln.",
+    "routingHint": "Räume helfen dem Plan, Wege zu bündeln: gleicher Raum ist am günstigsten, ein Etagenwechsel am teuersten. Eine stark motivierende Aktivität darf den Weg trotzdem gewinnen.",
+    "newLabel": "Neuer Raum, z. B. Badezimmer",
+    "editLabel": "Raumname ändern",
+    "zoneAria": "Bereich wählen",
+    "add": "Raum anlegen",
+    "update": "Speichern",
+    "empty": "Noch keine Räume. Lege Badezimmer, Küche & Co. an, damit der Plan Wege sinnvoll bündelt."
   },
   "tagIcons": {
-    "title": "Tag-Icons (Custom-Icon-Modus)",
-    "subtitle_one": "{{count}} Tag · Lucide-Icon zuweisen.",
-    "subtitle_other": "{{count}} Tags · je ein Lucide-Icon zuweisen."
+    "title": "Kategorien & Symbole",
+    "subtitle_one": "{{count}} Kategorie · benennen, Symbol und Bild geben.",
+    "subtitle_other": "{{count}} Kategorien · benennen, Symbol und Bild geben.",
+    "iconAction": "Symbol",
+    "coverAction": "Bild",
+    "pick": "Wählen",
+    "close": "Schließen",
+    "clear": "Entfernen",
+    "iconFor": "Icon für: {{tag}}",
+    "noIcon": "kein Icon",
+    "usage": "{{count}} Aktivitäten"
+  },
+  "zones": {
+    "ground_floor": "Erdgeschoss",
+    "upstairs": "Obergeschoss",
+    "basement": "Keller",
+    "outside": "Draußen",
+    "vehicle": "Auto",
+    "external": "Außer Haus",
+    "other": "Sonstiges"
   },
   "kidViewRoutineDisplay": {
     "title": "Routinen auf dem iPad als Karte anzeigen",
@@ -30,17 +105,14 @@
     "ariaLabel": "Routinen-Karten-Darstellung umschalten"
   },
   "generator": {
-    "title": "Symbol generieren",
+    "title": "Bild generieren",
     "styleLabel": "Stil-Prompt des Symbolsatzes",
     "styleEmpty": "— Kein Stil-Prompt für diesen Satz —",
     "activityLabel": "Aktivitäts-Prompt",
     "activityPlaceholder": "Aktivität für die Bildgenerierung beschreiben…",
-    "activityHintPrefix": "Änderungen werden für die nächste Generierung verwendet. Mit ",
-    "activityHintSuffix": " dauerhaft sichern.",
+    "activityHintUnsaved": "Beim Generieren wird diese Bildbeschreibung automatisch in der Aktivität gespeichert.",
+    "activityHintSaved": "Diese Bildbeschreibung ist in der Aktivität gespeichert.",
     "notSaved": "Ungespeichert",
-    "saveToConcept": "Im Konzept speichern",
-    "saveSuccess": "Prompt gespeichert.",
-    "saveError": "Speichern fehlgeschlagen.",
     "history": "Frühere Generierungen",
     "historyLoading": "Verlauf wird geladen…",
     "historyError": "Verlauf konnte nicht geladen werden.",
@@ -49,7 +121,7 @@
     "historyReactivateTitle": "Dieses Bild reaktivieren",
     "historyActiveTitle": "Aktuell aktiv",
     "historyAlt": "Früheres Symbol",
-    "replaceFooter": "Die Generierung ersetzt das aktive Bild für dieses Konzept. Frühere Versionen bleiben oben verfügbar.",
+    "replaceFooter": "Die Generierung ersetzt das aktive Bild für diese Aktivität. Frühere Versionen bleiben oben verfügbar.",
     "cancel": "Abbrechen",
     "copy": "Kombi-Prompt kopieren",
     "copied": "Kopiert!",
@@ -57,10 +129,977 @@
     "generating": "Wird generiert…",
     "retry": "Erneut versuchen",
     "generateWithAi": "Mit KI generieren",
+    "paths": {
+      "autoTitle": "Vom Bären zeichnen lassen",
+      "autoBody": "Nutzt Satz-Stil und Aktivitäts-Prompt. Kostet {{count}} 🐟.",
+      "manualTitle": "Selbst erstellen",
+      "manualBody": "Prompt in eine KI kopieren, Bild dann in der Matrix hochladen.",
+      "free": "Gratis"
+    },
     "errors": {
       "storageMissing": "Bild nicht mehr im Speicher — aus dem Verlauf entfernt.",
       "reactivateSuccess": "Früheres Symbol reaktiviert.",
       "generateSuccess": "KI-Symbol generiert."
+    },
+    "historyDelete": "Löschen",
+    "historyDeleteConfirm": "Diese Version endgültig löschen?",
+    "historyDeleteActiveBlocked": "Zuerst ein anderes Bild aktivieren.",
+    "historyDeleted": "Version gelöscht.",
+    "historyDeleteFailed": "Version konnte nicht gelöscht werden.",
+    "combinedLabel": "Das kommt in die Zwischenablage",
+    "styleFromSet": "Stil kommt vom Satz „{{name}}“.",
+    "stylePreset": "Kein Stil-Prompt — die Darstellungsart des Satzes liefert die Vorgaben.",
+    "copyFirst": "Kombi-Prompt kopieren",
+    "uploadGenerated": "Erstelltes Bild hochladen",
+    "copiedHint": "Kopiert. Erstelle das Bild woanders und lade es hier hoch.",
+    "copyAgain": "Erneut kopieren",
+    "model": {
+      "label": "KI-Modell",
+      "fish_one": "{{count}} Fisch",
+      "fish_other": "{{count}} Fische",
+      "desc": {
+        "gpt-image-2.5-sunburst": "Günstiger Standard für klare Symbole.",
+        "gemini-3.1-flash-lite-image": "Feinere Figuren und Kleidung, moderner Vektorstil.",
+        "gemini-3-pro-image": "Höchste Präzision für anspruchsvolle Szenen."
+      }
+    },
+    "savePrompt": "Speichern",
+    "savedPrompt": "Gespeichert"
+  },
+  "store": {
+    "title": "Symbole & Themes",
+    "subtitle": "Deine Bilder und Themes – aktiviere eines oder gestalte dein eigenes.",
+    "newSet": "+ Neuer Satz",
+    "newSetName": "Neuer Symbolsatz",
+    "empty": "Keine Symbolsätze passen zu diesen Filtern.",
+    "mapped": "zugeordnet",
+    "active": "Aktiv",
+    "activate": "Aktivieren",
+    "openMatrix": "Matrix öffnen",
+    "deleteSet": "Satz löschen",
+    "noDescription": "Keine Beschreibung",
+    "flagged_one": "{{count}} Meldung",
+    "flagged_other": "{{count}} Meldungen",
+    "visibility": {
+      "official": "Offiziell",
+      "community": "Community",
+      "private": "Privat"
+    },
+    "filters": {
+      "official": "Offiziell",
+      "community": "Community",
+      "private": "Meine",
+      "flagged": "Gemeldet"
+    },
+    "form": {
+      "name": "Name des Satzes",
+      "description": "Beschreibung",
+      "designPrompt": "Stil-Prompt",
+      "designPromptPlaceholder": "Beschreibe den visuellen Stil aller Symbole dieses Satzes…",
+      "designPromptHint": "Legt den Stil für jedes KI-Symbol in diesem Satz fest.",
+      "designPromptToggle": "Stil-Prompt anzeigen",
+      "designType": "Darstellungsart",
+      "designTypeOption": {
+        "vector": "Gezeichnet",
+        "photo": "Foto"
+      },
+      "designTypeHint": {
+        "vector": "Klare, flache AAC-Symbole.",
+        "photo": "Fotorealistische Bilder."
+      },
+      "hardConstraints": "Feste Vorgaben",
+      "hardConstraintsPlaceholder": "Leer lassen für die Standardvorgaben dieser Darstellungsart…",
+      "hardConstraintsHint": "Profi: ersetzt die eingebauten Vorgaben nur für diesen Satz."
+    },
+    "sharing": {
+      "title": "Community-Freigabe",
+      "explainer": "Geteilt werden nur KI-Symbole für Standard-Aktivitäten. Fotos und eigene Aktivitäten bleiben immer privat.",
+      "shareable_one": "{{count}} Symbol ist teilbar",
+      "shareable_other": "{{count}} Symbole sind teilbar",
+      "withheld_one": "{{count}} bleibt privat",
+      "withheld_other": "{{count}} bleiben privat",
+      "publish": "Mit Community teilen",
+      "unpublish": "Freigabe beenden",
+      "officialLocked": "Offizielle Sätze verwaltet Elija OS.",
+      "blocked": {
+        "personal-photo": "Dieser Satz enthält Fotos und kann nicht geteilt werden.",
+        "insufficient-coverage": "Erst mehr Symbole für Standard-Aktivitäten anlegen.",
+        "unknown": "Dieser Satz ist noch nicht teilbar.",
+        "photo-style-not-shareable": "Foto-Themes bleiben privat – sie können echte Personen zeigen.",
+        "derived-from-shared": "Installierte Kopien können nicht erneut geteilt werden."
+      },
+      "curatorNote": "Wird als Offiziell veröffentlicht – geprüftes Elija-OS-Theme.",
+      "publishOfficial": "Als offizielles Theme veröffentlichen",
+      "promoteOfficial": "Als offiziell markieren",
+      "demoteOfficial": "Offiziell-Status entfernen",
+      "officialToast": "Offiziell-Status aktualisiert",
+      "officialFailed": "Status konnte nicht geändert werden",
+      "reasons": {
+        "personal-photo": "Private Fotos",
+        "not-canonical": "Eigene Aktivitäten",
+        "retired": "Zurückgenommene Standards"
+      },
+      "jump": "Anzeigen",
+      "show": "Anzeigen",
+      "reason": {
+        "personal-photo": "{{count}} privates Foto",
+        "personal-photo_plural": "{{count}} private Fotos",
+        "not-canonical": "{{count}} eigene Aktivität",
+        "not-canonical_plural": "{{count}} eigene Aktivitäten",
+        "retired": "{{count}} zurückgenommener Standard",
+        "retired_plural": "{{count}} zurückgenommene Standards"
+      }
+    },
+    "install": {
+      "explainer": "Installieren erstellt deine eigene bearbeitbare Kopie. Das Original bleibt unberührt.",
+      "cta": "Eigene Kopie anlegen",
+      "title": "Installieren",
+      "ctaSub": "Kopie ohne künftige Updates."
+    },
+    "report": {
+      "cta": "Satz melden",
+      "title": "Symbolsatz melden",
+      "description": "Was stimmt mit „{{name}}“ nicht? Jede Meldung wird geprüft.",
+      "placeholder": "Was stimmt mit diesem Satz nicht?",
+      "submit": "Meldung senden",
+      "success": "Meldung gesendet. Danke.",
+      "failed": "Meldung konnte nicht gesendet werden."
+    },
+    "moderation": {
+      "description_one": "{{count}} Meldung zu diesem Satz.",
+      "description_other": "{{count}} Meldungen zu diesem Satz.",
+      "archive": "Archivieren und aus dem Store entfernen",
+      "dismiss": "Alle Meldungen verwerfen",
+      "archived": "Satz archiviert.",
+      "dismissed": "Meldungen verworfen.",
+      "failed": "Moderation fehlgeschlagen."
+    },
+    "declaration": {
+      "title": "Was lädst du hoch?",
+      "description": "Wir müssen es wissen, bevor das Bild gespeichert wird.",
+      "descriptionWithFile": "Wir müssen es wissen, bevor „{{file}}“ gespeichert wird.",
+      "aiBased": "Generiertes oder gezeichnetes Bild",
+      "aiBasedHint": "Kann später mit der Community geteilt werden.",
+      "personalPhoto": "Ein persönliches Foto",
+      "personalPhotoHint": "Bleibt dauerhaft privat. Dieser Satz ist nie teilbar."
+    },
+    "toast": {
+      "saved": "Symbolsatz gespeichert.",
+      "saveFailed": "Symbolsatz konnte nicht gespeichert werden.",
+      "activated": "Symbolsatz aktiviert.",
+      "activateFailed": "Aktivieren fehlgeschlagen.",
+      "published": "Mit der Community geteilt.",
+      "publishFailed": "Teilen fehlgeschlagen.",
+      "unpublished": "Freigabe beendet.",
+      "unpublishFailed": "Beenden fehlgeschlagen.",
+      "installed": "Kopie installiert.",
+      "installedMapped": "{{count}} Symbole übernommen · aktiviert.",
+      "installedReused": "Bereits installiert – aktiviert.",
+      "installFailed": "Installieren fehlgeschlagen.",
+      "deleted": "Symbolsatz gelöscht.",
+      "deleteFailed": "Löschen fehlgeschlagen."
+    },
+    "proposals": {
+      "title": "Aktivitäts-Vorschläge",
+      "description": "{{count}} offene Vorschläge von Familien",
+      "empty": "Keine offenen Vorschläge.",
+      "open": "Aktivitäts-Vorschläge",
+      "propose": "Vorschlagen",
+      "submitted": "Vorschlag gesendet",
+      "approve": "Annehmen",
+      "reject": "Ablehnen",
+      "approved": "Aktivität ergänzt",
+      "rejected": "Vorschlag abgelehnt",
+      "failed": "Aktion fehlgeschlagen",
+      "kind": {
+        "promote": "Möchte Standard-Aktivität werden",
+        "retire": "Möchte kein Standard mehr sein"
+      }
+    },
+    "details": "Details",
+    "openMatrixCta_one": "{{count}} Symbol anzeigen / bearbeiten",
+    "openMatrixCta_other": "Alle {{count}} Symbole anzeigen / bearbeiten",
+    "preview": {
+      "title": "Vorschau",
+      "empty": "Noch keine Symbole in diesem Satz."
+    },
+    "matrix": {
+      "title": "{{name}} · Matrix",
+      "subtitle": "Jeder Aktivität ein Bild zuordnen.",
+      "upload": "Bild hochladen",
+      "replace": "Ersetzen",
+      "empty": "Keine Aktivitäten vorhanden.",
+      "uploading": "Wird geladen…",
+      "privacyAi": "KI-generiert",
+      "privacyPhoto": "Privates Foto",
+      "privacyToggleHint": "Tippen, um die Art des Bildes zu ändern",
+      "privacySaved": "Angabe aktualisiert.",
+      "privacyFailed": "Angabe konnte nicht geändert werden.",
+      "photoCount_one": "{{count}} privates Foto",
+      "photoCount_other": "{{count}} private Fotos",
+      "markAllAi": "Alle als KI-generiert markieren",
+      "filters": {
+        "all": "Alle",
+        "missing": "Ohne Bild",
+        "photo": "Privat",
+        "custom": "Eigene",
+        "standard": "Standard",
+        "steps": "Schritte",
+        "lowres": "Klein"
+      },
+      "allCategories": "Alle Kategorien",
+      "measureSizes": "Bildgrößen prüfen",
+      "measureDone": "{{count}} Bilder gemessen, {{remaining}} offen.",
+      "lowResCount_one": "{{count}} Bild klein",
+      "lowResCount_other": "{{count}} Bilder klein",
+      "filterEmpty": "Keine Aktivität passt zu diesem Filter.",
+      "customCount_one": "{{count}} eigene Aktivität",
+      "customCount_other": "{{count}} eigene Aktivitäten",
+      "conceptStandard": "Standard-Aktivität",
+      "conceptCustom": "Eigene Aktivität",
+      "conceptCustomHint": "Eigene Aktivitäten bleiben immer privat, auch beim Teilen.",
+      "uploadFailed": "Upload fehlgeschlagen.",
+      "uploadRetry": "Erneut versuchen",
+      "optimizing": "Bild wird optimiert…",
+      "uploadingOptimized": "Bild wird hochgeladen…",
+      "optimizedTo": "Auf {{kb}} KB optimiert.",
+      "generateMissing": "{{count}} fehlende generieren",
+      "filtersShow": "Filter",
+      "filtersHide": "Ausblenden",
+      "filtersActive": "gefiltert",
+      "queueRunning": "Noch {{count}}…",
+      "queueCancel": "Stopp",
+      "retryUpload": "Erneut versuchen",
+      "activityPromptMissing": "Aktivitäts-Prompt nötig für KI-Bilder.",
+      "searchPlaceholder": "Aktivität suchen…",
+      "alphabet": "Schnell zu Buchstabe springen",
+      "stepOf": "Schritt von {{parent}}",
+      "stepParentUnknown": "Aktivität",
+      "sourceCurated": "Aus dem Theme",
+      "sourceOverride": "Eigenes Bild",
+      "resetOverride": "Auf Theme-Bild zurücksetzen",
+      "resetOverrideDone": "Theme-Bild wieder aktiv.",
+      "resetOverrideFailed": "Zurücksetzen fehlgeschlagen.",
+      "uploadFailedReason": {
+        "type": "Dieses Bildformat kann nicht verarbeitet werden. Bitte als JPEG oder PNG speichern und erneut versuchen.",
+        "size": "Das Bild ist auch nach der Optimierung zu groß. Bitte ein kleineres Bild wählen.",
+        "empty": "Die Datei ist leer.",
+        "decode": "Das Bild konnte auf diesem Gerät nicht geöffnet werden (oft bei iPhone-/iPad-Fotos im HEIC-Format). Bitte als JPEG exportieren.",
+        "compress": "Das Bild konnte nicht optimiert werden. Bitte ein anderes Bild versuchen.",
+        "authorize": "Der Server hat den Upload abgelehnt. Bitte Seite neu laden und erneut versuchen.",
+        "upload": "Upload fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen."
+      },
+      "privacyLockedHint": "Gehört dem Theme — erst ersetzen, dann kennzeichnen."
+    },
+    "fromCommunity": "Community-Kopie",
+    "personalPhotos": "Eigene Fotos",
+    "browse": {
+      "cta_one": "Alle {{count}} Symbole ansehen",
+      "cta_other": "Alle {{count}} Symbole ansehen",
+      "subtitle_one": "{{count}} Symbol · nur ansehen",
+      "subtitle_other": "{{count}} Symbole · nur ansehen"
+    },
+    "style": {
+      "photo": "Foto",
+      "vector": "Illustration"
+    },
+    "provenance": {
+      "official": "ElijaOS Kopie",
+      "community": "Community-Kopie"
+    },
+    "subscribe": {
+      "cta": "Theme aktivieren",
+      "ctaSub": "Du bleibst verbunden und bekommst neue Bilder automatisch.",
+      "explainer": "Nichts wird kopiert. Änderst du ein Bild, gilt das nur für diese Aktivität."
+    },
+    "overrideHint": "Änderungen bleiben deine eigenen — das Abo und künftige Aktualisierungen bleiben erhalten.",
+    "lightbox": {
+      "title": "Bild groß ansehen",
+      "prev": "Vorheriges Bild",
+      "next": "Nächstes Bild"
     }
+  },
+  "concepts": {
+    "untagged": "Ohne Tag",
+    "noMatch": "Keine Aktivitäten passen zu den gewählten Tags.",
+    "duplicate": "Aktivität klonen",
+    "duplicateFailed": "Aktivität konnte nicht geklont werden.",
+    "duplicateNameHint": "Diesen Namen gibt es schon – das Kind kann zwei gleiche Kärtchen nicht unterscheiden.",
+    "staleImageHint": "Das Bild gehört noch zu „{{label}}“. Beim Speichern kannst du ein neues erzeugen.",
+    "discard": {
+      "title": "Änderungen verwerfen?",
+      "description": "Du hast etwas geändert und noch nicht gespeichert.",
+      "keep": "Weiter bearbeiten",
+      "confirm": "Verwerfen"
+    },
+    "shownCount": "{{shown}} von {{total}}",
+    "resetFilters": "Filter zurücksetzen",
+    "searchPlaceholder": "Aktivität suchen",
+    "alphabet": "Alphabet",
+    "scopeFilter": {
+      "title": "Umfang",
+      "all": "Alle",
+      "own": "Eigene",
+      "standard": "Standard"
+    },
+    "imageFilter": {
+      "missing": "Ohne Bild"
+    },
+    "duplicated": "Aktivität dupliziert"
+  },
+  "energyFilter": {
+    "title": "Energie",
+    "all": "Alle",
+    "charge": "Lädt auf",
+    "drain": "Zieht ab",
+    "neutral": "Neutral"
+  },
+  "scope": {
+    "title": "Standard oder eigene Aktivität?",
+    "openHint": "Zuordnung ändern – aktuell {{label}}",
+    "failed": "Zuordnung konnte nicht geändert werden.",
+    "energyNote": "Die Energie-Bewertung bleibt immer bei euch: Standard-Aktivitäten schlagen nur einen Startwert vor.",
+    "status": {
+      "standard": "Standard-Aktivität",
+      "private": "Eigene Aktivität",
+      "pending_promote": "Vorgeschlagen",
+      "pending_retire": "Rücknahme angefragt",
+      "retired": "Kein Standard mehr"
+    },
+    "explain": {
+      "standard": "Diese Aktivität gehört zum gemeinsamen Vokabular – ihre Bilder dürfen in Theme-Paketen geteilt werden.",
+      "private": "Diese Aktivität gibt es nur in deiner Familie. Bilder verlassen deinen Account nie.",
+      "pending_promote": "Du hast diese Aktivität als Standard vorgeschlagen. Wir prüfen sie und nehmen sie womöglich für die Community auf.",
+      "pending_retire": "Für diese Standard-Aktivität wurde eine Rücknahme angefragt.",
+      "retired": "Diese Aktivität war Standard. Familien behalten ihre Kopie, geteilt wird sie nicht mehr."
+    },
+    "noAction": {
+      "founder": "Hier gibt es nichts zu ändern.",
+      "family_admin": "Das ist eine Standard-Aktivität – das kann nur unser Team ändern.",
+      "member": "Nur Familien-Admins können das ändern."
+    },
+    "action": {
+      "make_standard": {
+        "label": "Als Standard-Aktivität festlegen",
+        "hint": "Nimmt den Schlüssel ins gemeinsame Vokabular für alle Familien auf."
+      },
+      "make_private": {
+        "label": "Auf privat stellen",
+        "hint": "Beendet das Teilen. Bestehende Familien behalten ihre Kopie."
+      },
+      "propose_standard": {
+        "label": "Als Standard-Aktivität für alle Familien vorschlagen",
+        "hint": "Wir prüfen deinen Vorschlag und nehmen ihn womöglich für die Community auf."
+      },
+      "withdraw_proposal": {
+        "label": "Vorschlag zurückziehen",
+        "hint": "Nimmt deinen Vorschlag zurück. Die Aktivität bleibt deine."
+      },
+      "request_retire": {
+        "label": "Rücknahme als Standard anfragen",
+        "hint": "Wir prüfen die Anfrage. Andere Familien behalten ihre Kopie."
+      }
+    },
+    "propagate": {
+      "title": "Änderung übernehmen für",
+      "mine": "Nur für meine Familie",
+      "all": "Für alle Familien übernehmen",
+      "hint": "Name, Prompt und Tags werden nur bei Familien nachgezogen, die diese Felder nie selbst geändert haben. Die Energie-Bewertung bleibt immer familieneigen.",
+      "result": "{{updated}} Familien aktualisiert, {{skipped}} mit eigenen Texten übersprungen.",
+      "failed": "Die Änderung wurde gespeichert, konnte aber nicht an alle Familien weitergegeben werden."
+    }
+  },
+  "childChoice": {
+    "sort": "Lieblinge des Kindes",
+    "released": "Kind darf wählen",
+    "locked": "Nicht zur Wahl",
+    "rank": "Kind-Platz {{rank}}",
+    "acceptProposal": "Vorschlag übernehmen",
+    "failed": "Freigabe konnte nicht gespeichert werden.",
+    "lastVeto": "Zuletzt vom Kind abgelehnt am {{date}}",
+    "editorTitle": "Mitbestimmung",
+    "editorHint": "Freigegeben darf dein Kind diese Aktivität wählen, wenn es die aktuelle Karte schließt.",
+    "inheritHint": "Aktivitäten, die du nicht selbst bearbeitest folgen dem Standard.",
+    "modeTitle": "Mitsprache",
+    "mode": {
+      "free_choice": "Darf tauschen",
+      "flexible": "Darf schieben oder Hilfe holen",
+      "fixed_anchor": "Bleibt im Plan, Hilfe bleibt offen"
+    },
+    "modeHint": {
+      "free_choice": "Das Kind darf eine freigegebene Aktivität wählen.",
+      "flexible": "Das Kind darf die Aktivität nach hinten schieben oder Hilfe holen.",
+      "fixed_anchor": "Die Aktivität bleibt stehen. Pause, Hilfe und Kommunikation bleiben offen."
+    },
+    "modeFilter": {
+      "all": "Alle",
+      "free_choice": "Tauschen",
+      "flexible": "Flexibel",
+      "fixed_anchor": "Fest"
+    }
+  },
+  "flowChoice": {
+    "label": "Für Flow freigeben",
+    "hint": "Diese regulierende Aktivität darf dein Kind jederzeit vor den aktuellen Plan setzen."
+  },
+  "tagCover": {
+    "pick": "Bild",
+    "title": "Kategoriebild: {{tag}}",
+    "subtitle": "Dieses Bild sieht dein Kind auf der Kategorie-Kachel. Ohne Auswahl wird automatisch das beliebteste Bild der Kategorie genutzt.",
+    "auto": "Automatisches Bild nutzen",
+    "failed": "Kategoriebild konnte nicht gespeichert werden.",
+    "collage": "Collage",
+    "single": "Ein Bild",
+    "upload": "Bild hochladen",
+    "uploading": "Wird geladen…"
+  },
+  "voice": {
+    "state": {
+      "ready": "Stimme fertig",
+      "stale": "Stimme veraltet",
+      "missing": "Keine Stimme"
+    },
+    "stateHint": "Der Bär spricht diesen Namen vor.",
+    "filter": {
+      "title": "Stimme",
+      "all": "Alle ({{count}})",
+      "ready": "aktuell ({{count}})",
+      "stale": "veraltet ({{count}})",
+      "missing": "fehlt ({{count}})"
+    },
+    "recordNow": "Stimme fehlt — jetzt aufnehmen",
+    "recordDone": "Stimme aufgenommen",
+    "backfillButton": "Alle fehlenden Stimmen aufnehmen ({{count}})",
+    "backfillDone": "Alle fehlenden Stimmen aufgenommen",
+    "backfillPartial": "{{recorded}} aufgenommen, {{failed}} nicht möglich",
+    "failedReason": {
+      "tts-failed": "Die Aufnahme hat nicht geklappt. Bitte in einer Minute erneut versuchen.",
+      "no-spoken-text": "Für diesen Namen gibt es nichts zu sprechen.",
+      "voice-disabled": "Das Vorlesen ist für dieses Konto ausgeschaltet.",
+      "sandbox-blocked": "Im Demo-Konto werden keine Aufnahmen erzeugt."
+    }
+  },
+  "founderBox": {
+    "title": "Founder-Werkzeuge",
+    "hint": "Nur du siehst diese Box. Familien sehen diese Schalter nie."
+  },
+  "microSteps": {
+    "title": "Micro-Schritte",
+    "hint": "Zerlege die Aktivität in wenige kleine Bilder — jeder Schritt ist selbst eine Aktivität mit Bild und Bärenstimme.",
+    "add": "Schritt",
+    "addFailed": "Schritt konnte nicht angelegt werden.",
+    "newStepLabel": "Schritt {{index}}",
+    "empty": "Noch keine Schritte. Lege den ersten an.",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "reorderFailed": "Reihenfolge konnte nicht gespeichert werden.",
+    "modeAria": "Wann sieht das Kind die Schritte?",
+    "mode": {
+      "off": "Aus",
+      "on_request": "Auf Wunsch",
+      "always": "Immer"
+    },
+    "modeHint": {
+      "off": "Das Kind sieht nur die Aktivität — keine Schritte.",
+      "on_request": "Auf der Karte erscheint „Zeig mir wie“. Das Kind entscheidet selbst.",
+      "always": "Die Schritte öffnen sich zusammen mit der Aktivität."
+    },
+    "timerLabel": "Ruhiger Timer pro Schritt",
+    "timerPlaceholder": "kein Timer",
+    "timerHint": "Optional: ein leiser Ring pro Schritt. Ohne Wert läuft nichts ab.",
+    "suggest": "Mit KI vorschlagen",
+    "suggestFailed": "Vorschlag hat nicht funktioniert. Bitte noch einmal.",
+    "draftTitle": "Vorgeschlagene Schritte",
+    "draftHint": "Ändere die Wörter, streiche was nicht passt. Erst „Übernehmen“ legt die Schritte an.",
+    "draftStepAria": "Schritt {{index}}",
+    "draftRemove": "Entfernen",
+    "draftApply": "Übernehmen",
+    "rowTimerOwn": "Eigener Timer · {{seconds}} s",
+    "rowTimerGeneral": "Allgemeiner Timer",
+    "rowNoImage": "Bild fehlt",
+    "handsOff": {
+      "title": "Ohne Hände weiterblättern",
+      "on": "Ist ein Timer gesetzt, blättert der Schritt von selbst weiter. Das Kind kann jederzeit früher tippen, zurückgehen oder schließen.",
+      "off": "Das Kind tippt selbst auf „Weiter“.",
+      "needsTimer": "Ohne Timer blättert nichts weiter — setz einen allgemeinen Timer oder eigene Timer je Schritt."
+    },
+    "stepEditor": {
+      "title": "Schritt {{index}}",
+      "of": "Mikro-Schritt von „{{parent}}“",
+      "nameTitle": "Name (Schritt {{index}})",
+      "nameHint": "Kurz und in der Sprache des Kindes.",
+      "timerTitle": "Timer für diesen Schritt",
+      "timerHint": "Entweder der allgemeine Timer der Aktivität oder ein eigener nur für diesen Schritt.",
+      "timerGeneral": "Allgemeiner Timer",
+      "timerOwn": "Eigener Timer",
+      "generalValue": "Es gilt der allgemeine Timer: {{seconds}} s.",
+      "generalNone": "Die Aktivität hat keinen Timer — dieser Schritt wartet auf das Kind.",
+      "save": "Schritt speichern",
+      "delete": "Schritt löschen",
+      "deleteConfirm": "Diesen Schritt wirklich löschen? Bild und Aufnahme des Schrittes gehen mit.",
+      "deleteYes": "Ja, löschen",
+      "deleteCancel": "Abbrechen"
+    },
+    "demoTheme": {
+      "line": "Schritte zeigen in der Demo immer Klar",
+      "title": "Schritte immer in Klar",
+      "body": "Schritte gehen oft sehr ins Detail, etwa beim Anziehen oder auf der Toilette. In der Demo zeigen wir sie deshalb immer in Klar, damit jedes Bild für alle passt. In deinem Familien-Account kannst du für Schritte jedes Theme nutzen."
+    }
+  },
+  "microStepFilter": {
+    "title": "Mikro-Schritte",
+    "all": "Alle",
+    "with": "Mit Schritten",
+    "without": "Ohne Schritte",
+    "badge": "{{count}} Mikro-Schritte"
+  },
+  "tagEditor": {
+    "reach": "{{reach}} von {{total}} Aktivitäten erreichen dein Kind",
+    "hidden": "für dein Kind verborgen",
+    "namesTitle": "Namen",
+    "namesHint": "Ein Name für dich, ein kurzes Wort für dein Kind.",
+    "parentName": "Name, den du siehst",
+    "kidName": "Wort, das dein Kind liest",
+    "kidNameHint": "Dein Kind sieht: {{label}}",
+    "lookTitle": "Symbol & Bild",
+    "lookHint": "Das Symbol markiert die Kategorie in deinen Listen, das Bild tippt dein Kind an.",
+    "noIcon": "Noch kein Symbol",
+    "coverTitle": "Bild auf der Kachel deines Kindes",
+    "visibleTitle": "Im Bildschirm deines Kindes zeigen",
+    "visibleHint": "Ausgeschaltet erscheint die Kategorie nie, wenn dein Kind etwas anderes möchte.",
+    "standardTitle": "Geteilter Standard",
+    "standardHint": "Diese Werte zusätzlich als Standard für alle Konten speichern.",
+    "standardToggle": "Für alle Konten übernehmen",
+    "save": "Kategorie speichern",
+    "saved": "Kategorie gespeichert.",
+    "saveFailed": "Kategorie konnte nicht gespeichert werden.",
+    "coverHint": "Standardmäßig zeigt die Kachel eine Collage aus bis zu vier Bildern dieser Kategorie. Du kannst stattdessen ein Bild wählen oder hochladen."
+  },
+  "imageDoors": {
+    "needPrompt": "Schreibe zuerst ein paar Worte zur Bild-Beschreibung.",
+    "noTheme": "Kein Theme geladen — bitte erst ein Theme öffnen.",
+    "saveFirst": "Speichere die Aktivität zuerst. Danach kannst du ihr Bild erstellen oder hochladen."
+  },
+  "talk": {
+    "title": "Talker",
+    "subtitle": "Sätze, Bilder und Stimmen für den Talker des Kindes",
+    "intro": "Jeder Platz im Talker hat einen Satz und kann ein eigenes Bild bekommen. Ohne Bild wird das Piktogramm gezeigt.",
+    "asStandard": "Als Standard für alle Familien speichern",
+    "scopeChoiceLabel": "Für wen gilt dieses Bild?",
+    "scopeChoiceFamily": "Nur für unsere Familie",
+    "scopeChoiceGlobal": "Standard für alle Familien",
+    "scopeChoiceFamilyHint": "Das Bild bleibt privat und ersetzt bei uns den Standard.",
+    "scopeChoiceGlobalHint": "Das Bild wird der Standard für alle Familien – auch in der öffentlichen Demo.",
+    "areaTile": "Bereichsbild",
+    "scopeFamily": "Eigenes Bild",
+    "scopeGlobal": "Standardbild",
+    "scopePictogram": "Piktogramm",
+    "descriptionLabel": "Bildbeschreibung",
+    "descriptionPlaceholder": "Was soll auf dem Bild zu sehen sein?",
+    "generate": "Mit KI erstellen",
+    "upload": "Bild hochladen",
+    "reset": "Zurücksetzen",
+    "saved": "Bild gespeichert",
+    "removed": "Bild entfernt",
+    "savedFamily": "Bild für unsere Familie gespeichert",
+    "savedGlobal": "Standardbild für alle Familien gespeichert",
+    "scopeEmptyShort": "leer",
+    "scopeEmpty": "Noch kein Bild",
+    "scopeStored": "Bild vorhanden",
+    "scopeShownToChild": "Das sieht das Kind",
+    "scopeFamilyWinsHint": "Für diesen Platz liegt ein eigenes Familienbild darüber. Das Kind sieht den Standard erst, wenn das eigene Bild entfernt ist.",
+    "removeFamilyPicture": "Eigenes Bild entfernen",
+    "familyRemoved": "Eigenes Bild entfernt – der Standard wirkt wieder.",
+    "searchPlaceholder": "Platz suchen",
+    "filterAll": "Alle Bereiche",
+    "filterMissing": "Ohne Bild",
+    "backToBoard": "Alle Bereiche",
+    "emptyResult": "Hier gibt es gerade keinen Platz. Andere Auswahl probieren.",
+    "editPicture": "Bild bearbeiten",
+    "styleFrom": "Look: {{style}}",
+    "styleDefault": "aktiver Bildstil",
+    "themeTitle": "Bild pro Bildwelt",
+    "themeHint": "Wähle die Bildwelt, für die du hier ein Bild hinterlegst. „Für alle Bildwelten“ gilt überall.",
+    "themeAll": "Für alle Bildwelten",
+    "themeActive": "gerade aktiv",
+    "talkerThemeTitle": "Bildwelt im Talker",
+    "talkerThemeHint": "Diese Auswahl gilt für den gesamten Talker und verändert das allgemeine App-Theme nicht.",
+    "followAppTheme": "Allgemeinem Theme folgen",
+    "talkerThemeFollowing": "Der Talker folgt gerade dem allgemeinen Theme „{{theme}}“.",
+    "talkerThemeSelected": "Der Talker zeigt für diese Familie standardmäßig „{{theme}}“.",
+    "themeActiveTalker": "im Talker aktiv",
+    "themeActiveApp": "allgemeines App-Theme",
+    "themeStoredInactive": "gespeichert, aktuell nicht sichtbar",
+    "themeOverrideHint": "Das Kind sieht im Talker derzeit „{{theme}}“. Bilder anderer Bildwelten bleiben gespeichert und bearbeitbar.",
+    "doorInAppTitle": "Hier erstellen",
+    "doorExternalTitle": "Woanders erstellen und hochladen",
+    "copied": "Kopiert",
+    "copyPrompt": "Text kopieren",
+    "voiceReady": "Stimme ist fertig und bereit zum Abspielen.",
+    "voiceMissing": "Stimme fehlt noch.",
+    "interestsTitle": "Themen des Kindes",
+    "interestsHint": "Diese Themen füllen die Themen-Kacheln im Talker. Stärke heißt: wie sehr das Thema das Kind gerade trägt.",
+    "interestsAdd": "Thema hinzufügen",
+    "interestsAdded": "Thema angelegt",
+    "interestsRename": "Thema umbenennen",
+    "interestsSaved": "Thema gespeichert",
+    "interestsStrength": "Stärke",
+    "interestsRemove": "Thema entfernen",
+    "interestsRemoved": "Thema entfernt",
+    "interestsEmpty": "Noch kein Thema. Das erste Thema oben hinzufügen.",
+    "voiceMissingOne": "Stimme fehlt noch für diesen Satz.",
+    "voiceRecordOne": "Aufnehmen",
+    "voiceRecordAgain": "Neu aufnehmen",
+    "voiceRecordedOne": "Stimme ist aufgenommen.",
+    "voiceTitle": "Stimme",
+    "voiceBuilding": "Stimme wird erstellt …",
+    "voiceRepair": "Fehlende Stimmen erstellen",
+    "voiceRepairDone": "Fehlende Stimmen wurden ergänzt.",
+    "wordingLabel": "Satz, den das Kind sagt",
+    "wordingHint": "Eigene Worte sind erlaubt. Nach dem Speichern wird der Satz aufgenommen.",
+    "wordingSave": "Speichern und aufnehmen",
+    "wordingReset": "Vorgabe verwenden",
+    "wordingSaved": "Satz gespeichert",
+    "wordingRecorded": "Satz gespeichert und aufgenommen",
+    "wordingVersions": "Frühere Fassungen",
+    "wordingHasClip": "aufgenommen",
+    "wordingNoClip": "noch ohne Stimme",
+    "wordingActive": "aktiv",
+    "wordingUse": "Wieder verwenden",
+    "wordingPlay": "Anhören",
+    "wordingStop": "Stoppen",
+    "hiddenBadge": "Ausgeblendet",
+    "guidedEdit": "Satz bearbeiten",
+    "hide": "Vom Talker ausblenden",
+    "show": "Im Talker zeigen",
+    "moveUp": "Nach vorne",
+    "moveDown": "Nach hinten",
+    "deletePhrase": "Talker-Satz löschen",
+    "addPhrase": "Talker-Satz hinzufügen",
+    "addPhraseHint": "Der Satz, den das Kind mit dieser Kachel sagt.",
+    "addPhraseLimit": "Ein Satz, höchstens 120 Zeichen.",
+    "addPhraseDone": "Talker-Satz angelegt",
+    "energyTitle": "Wirkung auf die Energie",
+    "energyHint": "So viel zieht dieser Satz ab oder gibt dazu, wenn das Kind ihn sagt.",
+    "energyNone": "nichts",
+    "energyCustom": "Eigene Einstellung dieser Familie.",
+    "energyDefault": "Standardwert von Elija OS.",
+    "energySaveFailed": "Die Wirkung konnte nicht gespeichert werden.",
+    "assignExisting": "Vorhandenes Bild übernehmen",
+    "assignHint": "Wähle ein Bild, das hier schon liegt. Es gilt dann auch für die gewählte Bildwelt — ohne neues Hochladen und ohne Guthaben.",
+    "assigned": "Bild übernommen",
+    "originFamily": "Eigenes Bild",
+    "originGlobal": "Standardbild",
+    "deleteTopic": "Thema entfernen",
+    "topicNameLabel": "Name des Themas",
+    "topicNameHint": "Das kurze Wort auf der Kachel. Der Platz bleibt beim Umbenennen gleich. Der gesprochene Satz und die Aufnahme bleiben erhalten – ändere sie oben, wenn sie zum neuen Namen passen sollen.",
+    "topicRename": "Name speichern",
+    "topicRenamed": "Name gespeichert.",
+    "topicExists": "Dieses Thema gibt es schon.",
+    "pauseAction": {
+      "flow": "Flow-Zeit",
+      "choice": "Etwas anderes machen",
+      "delay": "Später machen",
+      "steps": "Zeig mir wie",
+      "talk": "Etwas sagen",
+      "parents": "Mama oder Papa"
+    },
+    "pausePicturesHint": "Diese sechs Bilder erscheinen im Pause-Drawer. Sie steuern nur die Darstellung; Ablauf und Wirkung bleiben unverändert.",
+    "voiceUnknown": "Diesen Satz gibt es auf dem Talker gerade nicht. Bitte Fenster schließen und neu öffnen.",
+    "wishGridTitle": "Aktivitäten & Kategorien im Talker",
+    "compactTiles": "Kleine Kacheln"
+  },
+  "autologFilter": {
+    "title": "Fragt & merkt",
+    "all": "Alle",
+    "with": "Fragt nach",
+    "without": "Fragt nichts"
+  },
+  "autolog": {
+    "title": "Fragt & merkt",
+    "hint": "Beim Abhaken fragt der Bär genau eine Frage. Die Antwort erscheint als Pille am Kärtchen und im Protokoll des Tages.",
+    "previewNone": "Diese Aktivität fragt nichts.",
+    "preview": "Der Bär fragt: „{{question}}“",
+    "badge": "Fragt: {{kind}}",
+    "inherited": "Übernommen aus dem Standard: {{kind}}",
+    "pictureHint": "Bilder pflegen: Sprechen → Der Tag fragt",
+    "kind": {
+      "inherit": "Standard",
+      "none": "Fragt nichts",
+      "food": "Essen",
+      "weight": "Gewicht",
+      "medication": "Medizin",
+      "sleep": "Schlaf",
+      "bowel": "Toilette",
+      "note": "Notiz"
+    }
+  },
+  "guided": {
+    "freeMode": "Freier Modus",
+    "close": "Schließen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "skip": "Überspringen",
+    "later": "Später",
+    "stepOf": "Schritt {{n}} von {{total}}",
+    "name": {
+      "q": "Wie heißt die Aktivität?",
+      "hint": "Kurz und so, wie {{childName}} es sagt.",
+      "placeholder": "z. B. Zähne putzen",
+      "announce": "Der Bär sagt an:",
+      "listen": "Anhören"
+    },
+    "founder": {
+      "q": "Für wen ist diese Aktivität?",
+      "hint": "Nur du siehst diesen Schritt.",
+      "mine": "Nur für meine Familie",
+      "mineHint": "Eigene Aktivität. Andere Familien sehen sie nicht.",
+      "all": "Für alle Familien",
+      "allHint": "Wird Standard-Aktivität und erscheint in jeder Familie."
+    },
+    "categories": {
+      "q": "Wozu gehört sie?",
+      "hint": "Du kannst mehrere wählen."
+    },
+    "describe": {
+      "q": "Was sieht man auf dem Bild?",
+      "hint": "Beschreibe eine Szene: wer, was, wo.",
+      "example": "Beispiel: Ein Junge putzt sich am Waschbecken die Zähne.",
+      "placeholder": "Was passiert auf dem Bild?"
+    },
+    "picture": {
+      "q": "Welches Bild passt?",
+      "hint": "Das Bild gilt für das gewählte Theme.",
+      "needPrompt": "Ohne Beschreibung kein Bild. Geh einen Schritt zurück oder lade ein Foto hoch.",
+      "voice": "Der Bär spricht den Namen vor.",
+      "voiceReady": "Stimme ist fertig",
+      "voicePending": "Stimme wird aufgenommen …",
+      "voiceMissing": "Noch keine Stimme",
+      "preparing": "Wird vorbereitet …",
+      "camera": "Foto aufnehmen",
+      "library": "Aus Fotos wählen",
+      "upload": "Bild hochladen",
+      "replace": "Bild ersetzen",
+      "generate": "Mit KI erstellen",
+      "working": "Bild wird verarbeitet …",
+      "otherThemesTip": "Tipp: Wechsle das Theme, um gleich auch dort ein Bild anzulegen – oder mach das später."
+    },
+    "feel": {
+      "q": "Wie fühlt es sich an?"
+    },
+    "choice": {
+      "q": "Darf {{childName}} mitbestimmen?",
+      "hint": "So sieht {{childName}} den Pause-Bildschirm bei dieser Aktivität.",
+      "preview": "Vorschau für {{childName}}",
+      "free_choice": "Darf tauschen",
+      "free_choiceHint": "{{childName}} darf eine andere Aktivität wählen.",
+      "flexible": "Darf schieben",
+      "flexibleHint": "{{childName}} darf sie auf später verschieben oder Hilfe holen.",
+      "fixed_anchor": "Bleibt im Plan",
+      "fixed_anchorHint": "Tauschen geht nicht. Pause und Hilfe bleiben immer da."
+    },
+    "done": {
+      "q": "Fertig!",
+      "create": "Aktivität anlegen",
+      "createInsert": "Anlegen und einfügen",
+      "save": "Speichern",
+      "noPicture": "Noch kein Bild",
+      "short": "Anlegen"
+    },
+    "leave": {
+      "title": "Aktivität behalten?",
+      "desc": "Sie ist schon angelegt. Behalten oder wieder löschen?",
+      "keep": "Behalten",
+      "discard": "Löschen",
+      "stay": "Weiter bearbeiten"
+    },
+    "resume": {
+      "q": "Weitermachen?",
+      "hint": "Du hast „{{label}}“ angefangen.",
+      "continue": "Weitermachen",
+      "fresh": "Neu beginnen"
+    },
+    "draftSaved": "Entwurf gemerkt",
+    "theme": {
+      "active": "Aktives Theme",
+      "switch": "Wechseln",
+      "title": "Theme für dieses Bild",
+      "hint": "Gilt nur hier beim Anlegen. Das Theme der App bleibt gleich.",
+      "tagAppActive": "Aktiv in der App",
+      "tagOfficial": "Offiziell",
+      "tagOwn": "Eigenes",
+      "tagPhoto": "Fotos",
+      "tagAi": "KI",
+      "tagHasPicture": "Bild da"
+    },
+    "speechPreviewNote": "Nur eine Vorschau mit der Stimme deines Browsers. Der Bär klingt später anders – wärmer und ruhiger.",
+    "themeDrawerBack": "Zurück",
+    "multi": {
+      "title": "Für mehrere Themes",
+      "hint": "„{{label}}“ in mehreren Themes auf einmal zeichnen lassen. Wähle die Themes:",
+      "themes": "Themes",
+      "all": "Alle",
+      "none": "Keine",
+      "drawing": "Wird gezeichnet …",
+      "justDone": "Fertig gezeichnet",
+      "busy": "Anderer Stapel läuft",
+      "photoOnly": "Nur eigene Fotos",
+      "hasPicture": "Hat schon ein Bild",
+      "noPicture": "Noch kein Bild",
+      "eta": "Dauert etwa {{seconds}} Sekunden",
+      "start": "Für {{count}} Themes zeichnen",
+      "running": "Bilder werden gezeichnet",
+      "paused": "Pausiert",
+      "background": "Du kannst weitermachen – es läuft im Hintergrund weiter, auch wenn du schließt.",
+      "door": "Für mehrere Themes generieren",
+      "doorHint": "{{count}} Themes in deinem Konto",
+      "doorRunning": "{{done}} von {{total}} fertig",
+      "allDone": "Alle Bilder sind fertig!",
+      "finish": "Fertig – zurück zur Aktivität"
+    }
+  },
+  "nightRest": {
+    "label": "Nacht-Ruhe",
+    "hint": "Wenn {{childName}} das in der Kinderansicht abhakt, beginnt der Nachtmodus."
+  },
+  "talkNight": {
+    "label": "Nachts verfügbar",
+    "on": "Nachts sichtbar",
+    "off": "Nicht nachts"
+  },
+  "progress": {
+    "done": "Fertig – neues Bild ist aktiv",
+    "hint": "dauert ca. 30–60 s",
+    "generate": {
+      "prepare": "Bär liest die Bildbeschreibung…",
+      "style": "Theme-Stil wird angewendet…",
+      "drawing": "Bild wird gezeichnet – das dauert etwas…",
+      "details": "Details werden verfeinert…",
+      "saving": "Bild wird gespeichert…"
+    },
+    "upload": {
+      "optimize": "Bild wird verkleinert und optimiert…",
+      "uploading": "Bild wird hochgeladen…",
+      "saving": "Bild wird zugeordnet…"
+    }
+  },
+  "batch": {
+    "title": "Viele Bilder generieren",
+    "subtitle": "{{count}} Aktivitäten ohne Bild · {{set}}",
+    "perPicture": "Kostet {{count}} 🐟 pro Bild. Läuft im Hintergrund weiter.",
+    "howMany": "Wie viele Bilder?",
+    "all": "Alle {{count}}",
+    "calc": "{{count}} Bilder × {{price}} 🐟",
+    "total": "{{count}} 🐟",
+    "start": "{{count}} Bilder generieren",
+    "starting": "Startet…",
+    "stop": "Stopp",
+    "resume": "Weitermachen",
+    "close": "Schließen",
+    "newBatch": "Nächster Stapel",
+    "preparing": "Bär bereitet das nächste Bild vor…",
+    "drawing": "Bär zeichnet gerade „{{label}}“…",
+    "background": "Du kannst den Drawer oder die Seite schließen – es läuft weiter.",
+    "failedCount": "{{count}} übersprungen",
+    "summary": "{{done}} Bilder fertig, {{failed}} übersprungen · {{fish}} 🐟",
+    "pause": {
+      "fish": "Pausiert: Fische sind alle. Auffüllen und weitermachen.",
+      "gateway": "Pausiert: Der Bilddienst ist gerade überlastet. Später weitermachen."
+    },
+    "status": {
+      "running": "Bilder werden gezeichnet",
+      "paused": "Pausiert",
+      "done": "Fertig",
+      "cancelled": "Gestoppt"
+    },
+    "button": "{{count}} fehlende generieren",
+    "buttonRunning": "Bilder entstehen {{done}}/{{total}}"
+  },
+  "iconPicker": {
+    "title": "Symbol wählen",
+    "search": "Symbol suchen, z. B. Buch, Auto …",
+    "clearFilters": "Alle",
+    "none": "Kein",
+    "empty": "Kein passendes Symbol.",
+    "cat": {
+      "food": "Essen & Trinken",
+      "hygiene": "Körperpflege",
+      "school": "Schule & Lernen",
+      "play": "Spielen & Freizeit",
+      "move": "Unterwegs & Sport",
+      "animals": "Tiere & Natur",
+      "home": "Zuhause & Alltag",
+      "feelings": "Sprechen & Gefühle"
+    },
+    "focusLabel": "Fokus-Symbol",
+    "focusHint": "Erscheint im Fokusmodus als runder Knopf und öffnet den Talker. Ohne Symbol: Sprechblase."
+  },
+  "voiceCockpit": {
+    "title": "Stimmen & Aufnahmen",
+    "subtitle": "Prüfen, vorhören und fehlende Stimmen aufnehmen",
+    "loading": "Aufnahmen werden geladen…",
+    "empty": "Keine Einträge in dieser Ansicht.",
+    "loadError": "Aufnahmen konnten nicht geladen werden.",
+    "recordError": "Aufnahme fehlgeschlagen.",
+    "recordOne": "Aufnehmen",
+    "recordOneDone": "Stimme aufgenommen.",
+    "recordMissingBtn": "Fehlende Stimmen aufnehmen ({{count}})",
+    "batchDone": "{{count}} Stimmen aufgenommen.",
+    "translationLockToast": "Bitte zuerst übersetzen – ohne Übersetzung keine Fremdsprachen-Aufnahme.",
+    "foreignNotice": "Fremdsprachen werden nie automatisch erzeugt. Aktivitäten ohne Übersetzung sind für ElevenLabs gesperrt.",
+    "locked": "Übersetzung fehlt",
+    "allReady": "Alle Stimmen in dieser Sprache sind bereit.",
+    "playAria": "{{label}} anhören",
+    "lang": {
+      "de": "Deutsch",
+      "en": "Englisch"
+    },
+    "scope": {
+      "family": "Meine Aktivitäten",
+      "standard": "Standard-Wortschatz"
+    },
+    "filter": {
+      "all": "Alle ({{count}})",
+      "missing": "Fehlt ({{count}})",
+      "ready": "Bereit ({{count}})",
+      "translation_missing": "Ohne Übersetzung ({{count}})"
+    },
+    "status": {
+      "ready": "Aufgenommen & bereit",
+      "missing": "Stimme fehlt noch",
+      "translation_missing": "Übersetzung fehlt (gesperrt)"
+    }
+  },
+  "voiceReRecord": {
+    "title": "Stimme anhören & neu aufnehmen",
+    "subtitle": "Aufnahmen prüfen, Aussprache verbessern und bei Bedarf neu erstellen",
+    "openAria": "{{label}} anhören oder neu aufnehmen",
+    "loading": "Aufnahmen werden geladen…",
+    "loadError": "Aufnahmen konnten nicht geladen werden.",
+    "recordError": "Neuaufnahme fehlgeschlagen.",
+    "recordDone": "Neu aufgenommen – jetzt direkt anhören.",
+    "limitReachedToast": "Tageslimit für Neuaufnahmen erreicht. Morgen stehen wieder 10 zur Verfügung.",
+    "previewHeading": "Aktuelle Aufnahmen",
+    "speakerChild": "Kind-Stimme (Talker)",
+    "speakerBear": "Bären-Stimme",
+    "clipMissing": "Fehlt noch",
+    "noChildVoiceHint": "Keine Kind-Stimme eingerichtet – aktiviere sie in den Stimmen-Einstellungen, um vollständige „Ich möchte“-Talker-Sätze zu hören.",
+    "toolkitTitle": "Erste Hilfe für bessere Aussprache",
+    "tipHyphen": "Zusammengesetzte Wörter mit Bindestrich trennen (z. B. „Auto staub-saugen“).",
+    "tipPunctuation": "Ein Punkt oder Ausrufezeichen am Ende sorgt für eine ruhige, klare Betonung.",
+    "tipAbbrev": "Abkürzungen ausschreiben (z. B. „zum Beispiel“ statt „z. B.“).",
+    "pronunciationLabel": "Aussprachehilfe (optional)",
+    "pronunciationHint": "Ändert nur, wie die Stimme es ausspricht – der Name der Aktivität bleibt unverändert.",
+    "founderWarning": "Gründer-Modus: Unbegrenzte Neuaufnahmen aktiv. Jede Neuaufnahme verbraucht ElevenLabs-Guthaben.",
+    "fairUseRemaining": "Fair-Use-Schutz: Heute noch {{remaining}} von {{limit}} Neuaufnahmen frei.",
+    "fairUseExhausted": "Fair-Use-Schutz: Das Tageslimit von {{limit}} Neuaufnahmen ist erreicht. Morgen wieder verfügbar.",
+    "targetLabel": "Welche Stimme neu aufnehmen?",
+    "targetBoth": "Beide",
+    "targetChild": "Nur Kind",
+    "targetBear": "Nur Bär",
+    "reRecordBtn": "Jetzt neu aufnehmen",
+    "restoreBtn": "Vorherige Aufnahme wiederherstellen",
+    "restoreDone": "Vorherige Aufnahme wiederhergestellt.",
+    "restoreError": "Vorherige Aufnahme konnte nicht wiederhergestellt werden."
   }
 }

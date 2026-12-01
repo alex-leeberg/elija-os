@@ -22,6 +22,7 @@ const ListSchema = z.object({
   accessToken: z.string().min(1),
   includeCompleted: z.boolean().optional(),
   limit: z.number().int().min(1).max(200).optional(),
+  dueDate: Iso.optional(),
 });
 
 export const listFutureItemsFn = createServerFn({ method: "POST" })

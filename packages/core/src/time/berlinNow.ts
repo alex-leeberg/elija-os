@@ -54,6 +54,28 @@ export function berlinDateISO(at: Date = now()): string {
 
 export const berlinDayKey = berlinDateISO;
 
+/**
+ * THE day anchor for Elija OS: Berlin wall clock with a 03:00 rollover.
+ *
+ * Three definitions of "today" used to coexist (Berlin calendar date, a
+ * browser-local 03:00 rollover, and a raw UTC slice). Between 00:00 and
+ * 03:00 Berlin they disagreed, so the demo reset re-dated the curated day
+ * while the live view still queried the previous date — the day looked
+ * empty even though every row was there. Anything that asks "which day row
+ * is today?" MUST use this function; `berlinDateISO` stays for time-series
+ * bucketing, where calendar midnight is the right boundary.
+ */
+export const ELIJA_DAY_ROLLOVER_HOUR = 3;
+
+export function elijaDayKey(at: Date = now()): string {
+  // Shift the INSTANT back by the rollover, then read the Berlin date. DST
+  // safe: the shift happens in absolute time, the read in Berlin time.
+  const shifted = new Date(at.getTime() - ELIJA_DAY_ROLLOVER_HOUR * 3_600_000);
+  return berlinDateISO(shifted);
+}
+
+
+
 /** Parse a "HH:MM" (or "HH:MM:SS") string into minutes since midnight. */
 export function hhmmToMinutes(hhmm: string | null | undefined): number | null {
   if (!hhmm) return null;

@@ -1,1 +1,0 @@
-REVOKE EXECUTE ON FUNCTION public.brain_rule_numeric(uuid, text, numeric) FROM PUBLIC, anon, authenticated;

@@ -2,7 +2,12 @@ import { createHash } from "crypto";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-import { getVerifiedAdminFamily, normalizeAdminEmail, ROOT_ADMIN_EMAIL } from "./plannerSync.server";
+import {
+  getVerifiedAdminFamily,
+  normalizeAdminEmail,
+  ROOT_ADMIN_EMAIL,
+} from "./plannerSync.server";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
 
 type AppRole = "admin" | "caregiver";
 
@@ -48,6 +53,8 @@ async function logSettingsAudit(
 }
 
 export async function verifyAdminAccess(accessToken: string) {
+  // Gate check only — the read-only demo viewer must pass so the public
+  // surface can render the real shell. Writes stay on the strict path.
   const admin = await getVerifiedAdminFamily(accessToken);
   return {
     ok: true,
@@ -57,6 +64,8 @@ export async function verifyAdminAccess(accessToken: string) {
       displayName: admin.displayName,
       role: admin.role,
       isSuperAdmin: admin.isSuperAdmin,
+      isFounder: admin.isFounder,
+      tier: admin.tier,
     },
     familyId: admin.familyId,
   };
@@ -108,6 +117,8 @@ export async function getAdminSettingsState(accessToken: string) {
       displayName: admin.displayName,
       role: admin.role,
       isSuperAdmin: admin.isSuperAdmin,
+      isFounder: admin.isFounder,
+      tier: admin.tier,
     },
     family: { id: admin.familyId, name: family?.name ?? "Elija Familie" },
     aiName: (aiCore?.name as string | undefined) ?? "ElijaOS AI",
@@ -156,6 +167,7 @@ export async function updateElijaDevicePin(accessToken: string, pin: string) {
 
 export async function addFamilyInvite(accessToken: string, input: { email: string; role: AppRole }) {
   const admin = await getVerifiedAdminFamily(accessToken);
+  assertSandboxAllowed(admin.familyId, "family-invite");
   const inviteClient = supabaseAdmin as any;
   if (!admin.isSuperAdmin) throw new Error("super-admin-required");
   const email = normalizeAdminEmail(input.email);
@@ -199,6 +211,7 @@ export async function addFamilyInvite(accessToken: string, input: { email: strin
 
 export async function removeFamilyInvite(accessToken: string, inviteId: string) {
   const admin = await getVerifiedAdminFamily(accessToken);
+  assertSandboxAllowed(admin.familyId, "family-invite");
   const inviteClient = supabaseAdmin as any;
   if (!admin.isSuperAdmin) throw new Error("super-admin-required");
 

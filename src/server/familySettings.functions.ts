@@ -67,6 +67,12 @@ type FamilySettings = {
   regionCode: string;
   aiAutofillEnabled: boolean;
   autoHolidayDayType: "holiday_home" | "holiday_trip" | "holiday_transit";
+  /** Does the day ask a short question when an activity is ticked off? */
+  autoLog: {
+    enabled: boolean;
+    voiceDefault: boolean;
+    idleCloseSeconds: number;
+  };
   nightMode: {
     enabled: boolean;
     enabledType: "amber-lava" | "sand-pendulum";
@@ -79,7 +85,7 @@ async function fetchSettings(familyId: string): Promise<FamilySettings> {
   const client = supabaseAdmin as any;
   const { data } = await client
     .from("family_settings")
-    .select("drive_inbox_folder_id, drive_processed_folder_id, calendar_mode, brand_logo_url, proactive_prep_enabled, nightly_hr_watchdog_enabled, kid_view_routine_display, backfill_threshold_months, night_mode_enabled, night_mode_type, wake_up_time, region_code, ai_autofill_enabled, auto_holiday_day_type")
+    .select("drive_inbox_folder_id, drive_processed_folder_id, calendar_mode, brand_logo_url, proactive_prep_enabled, nightly_hr_watchdog_enabled, kid_view_routine_display, backfill_threshold_months, night_mode_enabled, night_mode_type, wake_up_time, autolog_enabled, autolog_voice_default, autolog_idle_close_seconds, region_code, ai_autofill_enabled, auto_holiday_day_type")
     .eq("family_id", familyId)
     .eq("is_deleted", false)
     .maybeSingle();
@@ -90,6 +96,11 @@ async function fetchSettings(familyId: string): Promise<FamilySettings> {
     brandLogoUrl: data?.brand_logo_url ?? null,
     proactiveHorizonEnabled: data?.proactive_prep_enabled ?? true,
     nightlyHrWatchdogEnabled: Boolean(data?.nightly_hr_watchdog_enabled),
+    autoLog: {
+      enabled: data?.autolog_enabled ?? true,
+      voiceDefault: data?.autolog_voice_default ?? false,
+      idleCloseSeconds: Number(data?.autolog_idle_close_seconds ?? 18) || 18,
+    },
     kidViewRoutineDisplay:
       (data?.kid_view_routine_display as "unpack" | "card") ?? "unpack",
     backfillThresholdMonths:
@@ -323,5 +334,32 @@ export const saveFamilyAutomationSettings = createServerFn({ method: "POST" })
     await client
       .from("family_settings")
       .upsert(patch, { onConflict: "family_id" });
+    return fetchSettings(admin.familyId);
+  });
+
+const AutoLogSchema = z.object({
+  accessToken: z.string().min(1),
+  enabled: z.boolean(),
+  voiceDefault: z.boolean(),
+});
+
+/** "Does the day ask along?" — one family switch, plus the voice default. */
+export const saveAutoLogSettings = createServerFn({ method: "POST" })
+  .inputValidator((data) => AutoLogSchema.parse(data))
+  .handler(async ({ data }) => {
+    const admin = await getVerifiedAdminFamily(data.accessToken);
+    if (admin.role !== "admin") throw new Error("admin-role-required");
+    const client = supabaseAdmin as any;
+    await client.from("family_settings").upsert(
+      {
+        family_id: admin.familyId,
+        autolog_enabled: data.enabled,
+        autolog_voice_default: data.voiceDefault,
+        updated_by: admin.userId,
+        created_by: admin.userId,
+        is_deleted: false,
+      },
+      { onConflict: "family_id" },
+    );
     return fetchSettings(admin.familyId);
   });

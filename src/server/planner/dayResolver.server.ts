@@ -18,6 +18,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { DayType, DayTemplate } from "@/server/dayTemplates.server";
+import { elijaDayKey } from "@/lib/time/berlinNow";
+import { addDaysIso } from "@/lib/planner/today";
+import {
+  parseWeekdays,
+  rankTemplatesForDay,
+  weekdayOf,
+  type PickCandidate,
+  type TemplatePick,
+} from "@elija-os/core/planner/templateLearning";
 
 export const DAY_TYPES = [
   "standard",
@@ -91,13 +100,9 @@ export function computeAutoDayType(
 /**
  * Pick the matching template for `(weekday, dayType)` from a candidate list.
  *
- * Rules:
- *   1. Prefer an active template whose `dayType` matches AND whose
- *      `defaultWeekdays` contains the weekday key (`mon|tue|...`).
- *   2. If none, fall back to any active template of the same `dayType`.
- *   3. Else return null — the cron will then leave the day empty (or invoke
- *      the AI fallback iff `ai_autofill_enabled`).
- *
+ * Ranking lives in `rankTemplatesForDay` (core, tested): exact weekday >
+ * same part of the week > same day type; inside a tier the more specific
+ * template wins, then the parent's own over a learned one, then the name.
  * Returning null is a first-class outcome, not an error.
  */
 export function pickTemplateForWeekdayAndType(
@@ -105,15 +110,20 @@ export function pickTemplateForWeekdayAndType(
   weekday: WeekdayKey,
   dayType: DayType,
 ): DayTemplate | null {
-  const ofType = templates.filter((t) => t.isActive && t.dayType === dayType);
-  const exact = ofType.find((t) =>
-    t.defaultWeekdays
-      .split(",")
-      .map((s) => s.trim().toLowerCase())
-      .includes(weekday),
+  const active = templates.filter((t) => t.isActive);
+  const pick = rankTemplatesForDay(
+    active.map((t) => ({
+      id: t.id,
+      name: t.name,
+      dayType: t.dayType,
+      weekdays: parseWeekdays(t.defaultWeekdays),
+      learned: false,
+      parentChoices: 0,
+    })),
+    weekday,
+    dayType,
   );
-  if (exact) return exact;
-  return ofType[0] ?? null;
+  return pick ? (active.find((t) => t.id === pick.templateId) ?? null) : null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -206,6 +216,73 @@ export async function resolveDayTypeForDate(
   };
 }
 
+/** A ranked template choice plus where a learned template came from. */
+export type ResolvedTemplatePick = TemplatePick & { learnedFromDate: string | null };
+
+/** Parent choices count this far back — older habits fade. */
+const PARENT_CHOICE_WINDOW_DAYS = 120;
+
+/**
+ * Candidates for `(weekday, dayType)` with how often a parent picked each one
+ * on that kind of day. Only parent picks count: the bear's own defaults must
+ * never reinforce themselves.
+ */
+export async function loadTemplatePickCandidates(
+  familyId: string,
+  dayType: DayType,
+  weekday: WeekdayKey,
+): Promise<Array<PickCandidate & { learnedFromDate: string | null }>> {
+  const client = supabaseAdmin as any;
+  const [{ data }, { data: choices }] = await Promise.all([
+    client
+      .from("day_templates")
+      .select("id, name, default_weekdays, day_type, is_active, metadata")
+      .eq("family_id", familyId)
+      .eq("is_deleted", false)
+      .eq("is_active", true)
+      .eq("day_type", dayType),
+    client
+      .from("planned_days")
+      .select("plan_date, template_id")
+      .eq("family_id", familyId)
+      .eq("is_deleted", false)
+      .eq("day_type", dayType)
+      .eq("metadata->template_pick->>by", "parent")
+      .gte("plan_date", addDaysIso(elijaDayKey(), -PARENT_CHOICE_WINDOW_DAYS)),
+  ]);
+  const counts = new Map<string, number>();
+  for (const c of (choices ?? []) as Array<{ plan_date: string; template_id: string | null }>) {
+    if (!c.template_id || weekdayOf(c.plan_date) !== weekday) continue;
+    counts.set(c.template_id, (counts.get(c.template_id) ?? 0) + 1);
+  }
+  return ((data ?? []) as any[]).map((r) => {
+    const learned = r.metadata?.learned;
+    return {
+      id: r.id as string,
+      name: (r.name as string) ?? "",
+      dayType: r.day_type as string,
+      weekdays: parseWeekdays(r.default_weekdays),
+      learned: Boolean(learned),
+      parentChoices: counts.get(r.id) ?? 0,
+      learnedFromDate: typeof learned?.from_date === "string" ? learned.from_date : null,
+    };
+  });
+}
+
+/** Which template should shape `(familyId, isoDate, dayType)` — and why. */
+export async function resolveTemplatePickForDate(
+  familyId: string,
+  isoDate: string,
+  dayType: DayType,
+): Promise<ResolvedTemplatePick | null> {
+  const weekday = weekdayKeyForIsoDate(isoDate);
+  const candidates = await loadTemplatePickCandidates(familyId, dayType, weekday);
+  const pick = rankTemplatesForDay(candidates, weekday, dayType);
+  if (!pick) return null;
+  const chosen = candidates.find((c) => c.id === pick.templateId);
+  return { ...pick, learnedFromDate: chosen?.learnedFromDate ?? null };
+}
+
 /**
  * Resolve `(familyId, isoDate, dayType)` → the templateId we should apply, or
  * null if no template fits.
@@ -215,35 +292,7 @@ export async function resolveTemplateIdForDate(
   isoDate: string,
   dayType: DayType,
 ): Promise<string | null> {
-  const client = supabaseAdmin as any;
-  const { data } = await client
-    .from("day_templates")
-    .select("id, family_id, name, description, default_weekdays, day_type, is_active")
-    .eq("family_id", familyId)
-    .eq("is_deleted", false)
-    .eq("is_active", true)
-    .eq("day_type", dayType);
-  const rows = (data ?? []) as Array<{
-    id: string;
-    family_id: string;
-    name: string;
-    description: string | null;
-    default_weekdays: string | null;
-    day_type: string;
-    is_active: boolean;
-  }>;
-  const templates: DayTemplate[] = rows.map((r) => ({
-    id: r.id,
-    familyId: r.family_id,
-    name: r.name,
-    description: r.description ?? null,
-    defaultWeekdays: r.default_weekdays ?? "",
-    dayType: r.day_type as DayType,
-    isActive: r.is_active,
-    blocks: [],
-  }));
-  const wd = weekdayKeyForIsoDate(isoDate);
-  return pickTemplateForWeekdayAndType(templates, wd, dayType)?.id ?? null;
+  return (await resolveTemplatePickForDate(familyId, isoDate, dayType))?.templateId ?? null;
 }
 
 /**

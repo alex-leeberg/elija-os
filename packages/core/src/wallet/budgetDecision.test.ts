@@ -5,17 +5,17 @@ const base = {
   enabled: true,
   pausedByBudget: false,
   isDeleted: false,
-  monthlyBudgetCents: 100,
+  monthlyBudgetCents: 200,
   spentCentsCurrentMonth: 0,
-  estimatedCents: 5,
-  walletFishBalance: 10_000,
-  moduleSlug: "bear_chat",
+  walletFishBalance: 100,
+  moduleSlug: "symbol_generation",
 };
 
 describe("evaluateBudgetPreflight", () => {
   it("passes under budget with wallet balance", () => {
     const out = evaluateBudgetPreflight(base);
     expect(out.ok).toBe(true);
+    expect(out.estimatedFish).toBe(1);
   });
 
   it("rejects when module disabled", () => {
@@ -33,12 +33,8 @@ describe("evaluateBudgetPreflight", () => {
     if (!out.ok) expect(out.reason).toBe("module-disabled");
   });
 
-  it("rejects when spend+estimate exceeds budget and flags auto-pause", () => {
-    const out = evaluateBudgetPreflight({
-      ...base,
-      spentCentsCurrentMonth: 99,
-      estimatedCents: 5,
-    });
+  it("rejects when the fixed price exceeds the remaining budget", () => {
+    const out = evaluateBudgetPreflight({ ...base, spentCentsCurrentMonth: 200 });
     expect(out.ok).toBe(false);
     if (!out.ok) {
       expect(out.reason).toBe("over-budget");
@@ -55,42 +51,54 @@ describe("evaluateBudgetPreflight", () => {
     expect(out.ok).toBe(true);
   });
 
-  it("rejects when wallet fish balance is below estimate", () => {
+  it("rejects a premium action when the wallet is empty", () => {
     const out = evaluateBudgetPreflight({ ...base, walletFishBalance: 0 });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("empty-wallet");
   });
+
+  it("lets free actions through on an empty wallet", () => {
+    const out = evaluateBudgetPreflight({
+      ...base,
+      moduleSlug: "bear_chat",
+      walletFishBalance: 0,
+    });
+    expect(out.ok).toBe(true);
+    expect(out.estimatedFish).toBe(0);
+  });
 });
 
 describe("computePostSpend", () => {
-  it("adds charge and flips willPause at budget", () => {
+  it("charges the fixed fish price in 10-cent units", () => {
     const out = computePostSpend({
-      spentCentsCurrentMonth: 95,
-      monthlyBudgetCents: 100,
-      chargeCents: 5,
+      spentCentsCurrentMonth: 190,
+      monthlyBudgetCents: 200,
+      chargeFish: 1,
     });
-    expect(out.newSpentCents).toBe(100);
+    expect(out.chargedFish).toBe(1);
+    expect(out.chargeCents).toBe(10);
+    expect(out.newSpentCents).toBe(200);
     expect(out.willPause).toBe(true);
-    expect(out.chargedFish).toBe(5);
   });
 
   it("never pauses when budget is 0 (unlimited)", () => {
     const out = computePostSpend({
       spentCentsCurrentMonth: 10_000,
       monthlyBudgetCents: 0,
-      chargeCents: 5,
+      chargeFish: 5,
     });
     expect(out.willPause).toBe(false);
-    expect(out.newSpentCents).toBe(10_005);
+    expect(out.newSpentCents).toBe(10_050);
   });
 
-  it("clamps negatives and rounds charges", () => {
+  it("charges nothing for a free action", () => {
     const out = computePostSpend({
-      spentCentsCurrentMonth: -10,
-      monthlyBudgetCents: 100,
-      chargeCents: 2.6,
+      spentCentsCurrentMonth: 0,
+      monthlyBudgetCents: 200,
+      chargeFish: 0,
     });
-    expect(out.newSpentCents).toBe(3);
-    expect(out.chargeCents).toBe(3);
+    expect(out.chargedFish).toBe(0);
+    expect(out.chargeCents).toBe(0);
+    expect(out.newSpentCents).toBe(0);
   });
 });

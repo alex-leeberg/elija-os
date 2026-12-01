@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminNutritionLogger, saveAdminNutritionLogger } from "@/server/adminDaily.functions";
+import { MedicalDisclaimer } from "@/components/support/MedicalDisclaimer";
 
 export const Route = createFileRoute("/admin/nutrition")({ component: AdminNutrition });
 
@@ -85,7 +86,7 @@ function AdminNutrition() {
   }, {});
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 text-card-foreground shadow-sm">
+    <section className="rounded-[28px] border border-border glass-slate p-6 text-card-foreground shadow-sm">
       <div className="flex flex-col gap-2 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-semibold tracking-normal">Nutrition</h2>
@@ -147,6 +148,7 @@ function AdminNutrition() {
         </button>
       </div>
       <AuditFooter audit={audit} />
+      <MedicalDisclaimer className="mt-4 px-0 pb-0 text-left" />
     </section>
   );
 }
@@ -154,7 +156,7 @@ function AdminNutrition() {
 function AuditFooter({ audit }: { audit: { updatedAt: string | null; updatedByName: string | null } | null }) {
   if (!audit?.updatedAt) return null;
   return (
-    <p className="mt-5 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+    <p className="mt-5 border-t border-border/70 pt-4 text-sm text-muted-foreground">
       Last updated by {audit.updatedByName || "Unknown parent"} at{" "}
       {new Date(audit.updatedAt).toLocaleString()}
     </p>

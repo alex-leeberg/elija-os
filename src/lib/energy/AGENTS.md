@@ -1,0 +1,3 @@
+- Energy wave visuals use `src/lib/energy/waveVisual.ts` across editors, review and the shared public article so each computed level keeps one image and semantic tone.
+- Tide example imagery uses `src/lib/energy/tideExampleVisual.ts` across the public article and A4 whitepaper so editorial activity pictures cannot drift.
+- Activity energy review reuses the editor's `ActivityEnergyHeader` and `TwoAxisEnergyEditor`; never fork its artwork crop, scales, result wave, or afterglow controls.

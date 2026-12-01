@@ -60,8 +60,8 @@ self.addEventListener("activate", (event) => {
 // imported) because service workers don't share modules with the React app.
 // ---------------------------------------------------------------------------
 self.addEventListener("push", (event) => {
-  let title = "🐻 Medo erinnert dich";
-  let body = "Tagesimpuls: Wie war Elija heute?";
+  let title = null;
+  let body = null;
   let url = "/admin";
   if (event.data) {
     try {
@@ -73,16 +73,29 @@ self.addEventListener("push", (event) => {
       // payload-less or non-JSON → keep defaults
     }
   }
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
+  // Language = the app's chosen language (written by the page into the
+  // "elija-prefs" cache); German when unknown — never the browser language.
+  const show = async () => {
+    let lang = "de";
+    try {
+      const res = await (await caches.open("elija-prefs")).match("/__elija-locale");
+      if (res) lang = (await res.text()).slice(0, 2) === "en" ? "en" : "de";
+    } catch {
+      /* keep German */
+    }
+    const t = lang === "en"
+      ? { title: "Elija OS", body: "Daily check-in: how was today?" }
+      : { title: "Elija OS", body: "Tagesimpuls: Wie war der Tag heute?" };
+    return self.registration.showNotification(title ?? t.title, {
+      body: body ?? t.body,
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       tag: "elija-daily-reminder",
       renotify: true,
       data: { url },
-    }),
-  );
+    });
+  };
+  event.waitUntil(show());
 });
 
 self.addEventListener("notificationclick", (event) => {

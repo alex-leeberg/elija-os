@@ -2,10 +2,12 @@
   "header": {
     "title": "Settings",
     "logout": "Logout",
+    "roleFounder": "Founder",
     "roleSuperAdmin": "Super Admin",
     "roleAdmin": "Admin",
     "roleCaregiver": "Caregiver",
-    "fallbackParent": "Parent"
+    "fallbackParent": "Parent",
+    "demoIdentity": "Elija OS Demo"
   },
   "tabs": {
     "family": "Family & Team",
@@ -15,8 +17,8 @@
     "couldNotSync": "Could not sync"
   },
   "baseline": {
-    "title": "Elija's baseline",
-    "description": "The \"Norm\" the Bear-Brother uses when reasoning about Elija.",
+    "title": "{{childNamePossessive}} baseline",
+    "description": "The \"Norm\" the Bear uses when reasoning about {{childName}}.",
     "openProfile": "Open child profile"
   },
   "brainRules": {
@@ -25,7 +27,7 @@
     "open": "Brain rules & live cost estimate"
   },
   "devicePin": {
-    "title": "Elija Device PIN",
+    "title": "{{childName}} Device PIN",
     "description": "Used only on the child iPad to unlock the kiosk planner.",
     "newPin": "New PIN",
     "confirmPin": "Confirm PIN",
@@ -35,22 +37,37 @@
     "updateFailed": "Could not update PIN.",
     "lastChanged": "Last changed {{date}}"
   },
-  "masterPin": {
-    "title": "Master Admin PIN",
-    "description": "6-digit fallback to sign in to /admin without Google.",
-    "loading": "Loading status…",
-    "active": "Active · grants access to {{email}}",
-    "activeWithDate": "Active · grants access to {{email}} · last rotated {{date}}",
-    "fallbackEmail": "the master admin",
-    "bootstrap": "Bootstrap PIN active. Rotate it now to move the hash into the database.",
-    "notConfigured": "Not configured yet. Set the first PIN below.",
-    "newPin": "New 6-digit PIN",
-    "confirmPin": "Confirm PIN",
-    "save": "Save Master PIN",
-    "mismatch": "Enter matching 6-digit PINs.",
-    "updated": "Master PIN updated.",
-    "adminOnly": "Only family admins can rotate the Master PIN.",
-    "updateFailed": "Could not update Master PIN."
+  "signInMethods": {
+    "title": "Sign-in methods",
+    "description": "Google and password as backups for each other.",
+    "intro": "Keep at least two ways into your account. If Google is unavailable you can still sign in with your password — and the other way round.",
+    "loading": "Loading sign-in methods…",
+    "google": "Google account",
+    "password": "Email & password",
+    "onlyMethod": "Only method",
+    "unlink": "Remove",
+    "unlinked": "Sign-in method removed.",
+    "confirmUnlink": "Remove this sign-in method from your account?",
+    "addPasswordTitle": "Add a password",
+    "addPasswordHint": "At least {{min}} characters. You can then sign in with your email address as well.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "addPassword": "Save password",
+    "passwordAdded": "Password added.",
+    "linkGoogleTitle": "Link your Google account",
+    "linkGoogleHint": "One tap sign-in, and a fallback if you ever forget your password.",
+    "linkGoogle": "Link Google account",
+    "errors": {
+      "tooShort": "Use at least {{min}} characters.",
+      "mismatch": "The two passwords do not match.",
+      "saveFailed": "Could not save the password.",
+      "linkFailed": "Could not link the Google account.",
+      "alreadyLinked": "That Google account is already connected to another Elija OS account.",
+      "unlinkFailed": "Could not remove that sign-in method.",
+      "lastMethod": "This is your only way in — add another method first.",
+      "loadFailed": "Could not load your sign-in methods."
+    },
+    "sandboxNotice": "Sign-in methods belong to your own account. This is the shared demo sandbox, so there is nothing to change here."
   },
   "resync": {
     "title": "Resync Symbols",
@@ -63,16 +80,34 @@
   },
   "nightMode": {
     "title": "Night Mode",
-    "description": "Low-stimulation completion screen.",
+    "description": "A calm screen after bedtime – until you release the morning.",
     "toggleLabel": "Enable Night Mode",
     "amberLava": "Amber Lava",
     "amberLavaSub": "Slow amber bubbles",
     "sandPendulum": "Sand Pendulum",
     "sandPendulumSub": "Slow symmetrical line pattern",
-    "wakeUpTime": "Wake-up time"
+    "wakeUpTime": "Wake-up time",
+    "preview": "Preview",
+    "previewClose": "Close preview",
+    "previewTitle": "Night mode preview",
+    "previewCard": "Sleep in bed",
+    "previewTalk": "Say something",
+    "previewOnly": "Preview only – close with X",
+    "explain": {
+      "startTitle": "When does it start?",
+      "start": "As soon as {{childName}} checks off “Sleep in bed” in Kid View (or the day’s last card).",
+      "quietTitle": "No questions in bed",
+      "quiet": "The card is saved quietly. The bear does not ask “How was it?” – you add the note in your view.",
+      "cardTitle": "Familiar anchor",
+      "card": "The “Sleep in bed” card stays visible. Check-off, pause, Flow and the rail are hidden.",
+      "talkerTitle": "Night talker",
+      "talker": "With the moon button {{childName}} can quietly say: thirsty, tired, toilet, pain, scared, Mum/Dad, book, TV, iPad, cuddle. It reaches your phone.",
+      "morningTitle": "The morning",
+      "morning": "At 3 a.m. only your view moves to the new day. Kid View stays in the night until you tap “Start the day” in Live."
+    }
   },
   "drawers": {
-    "childTitle": "Child profile · Elija",
+    "childTitle": "Child profile · {{childName}}",
     "brainTitle": "Brain rules & thresholds",
     "brainDescription": "All thresholds the AI and DB triggers use, plus a live cost estimator."
   },
@@ -80,7 +115,7 @@
     "required": "Sign in required."
   },
   "ai": {
-    "title": "AI Core (Bear-Brother)",
+    "title": "AI Core (Bear)",
     "description": "The persona and core directive injected into every ElijaOS AI decision — extraction, SMS replies, planning. Versions are append-only so the AI's soul has a true history.",
     "publishing": "Publishing…",
     "activeVersion": "Active version · {{date}}",
@@ -90,7 +125,7 @@
     "directivePlaceholder": "Tell the AI who it is, what it protects, and how it should think…",
     "changeNote": "Why this change?",
     "optional": "(optional)",
-    "changeNotePlaceholder": "e.g. Added explicit rule about Elija's safe-space.",
+    "changeNotePlaceholder": "e.g. Added explicit rule about {{childNamePossessive}} safe-space.",
     "publish": "Publish new version",
     "noChanges": "No changes vs active version.",
     "readOnly": "Read-only — only family admins can publish.",
@@ -103,11 +138,34 @@
     "active": "Active",
     "viewDirective": "View directive",
     "hideDirective": "Hide directive",
-    "noVersions": "No versions yet."
+    "noVersions": "No versions yet.",
+    "protect": {
+      "question": "Your instruction contains words that look like names: {{words}}. Protect them from the AI?",
+      "yes": "Protect",
+      "no": "Not needed",
+      "done": "Protected. The AI now only sees placeholders.",
+      "failed": "Protecting failed. Please try again."
+    },
+    "intro": "This is the heart of Elija OS. Name and core directive flow into every decision: bear chat, day planning, every agent on the Brainboard, messages and insights.",
+    "appliesTo": "Applies to",
+    "applies": [
+      "Bear",
+      "Day plan",
+      "Agents",
+      "Messages"
+    ],
+    "nameTitle": "Your bear's name",
+    "nameLead": "A bear stays a bear, but the name is yours.",
+    "directiveWhy": "Your bear's highest rule. It stands above everything he does — no agent may contradict it.",
+    "readMore": "Read all",
+    "readLess": "Less",
+    "edit": "Edit core directive",
+    "empty": "No core directive yet.",
+    "historyTitle": "Versions"
   },
   "heartbeat": {
     "title": "Pause AI heartbeat",
-    "description": "When paused, the proactive Bear-Brother stops thinking on its own. Chat still works.",
+    "description": "When paused, the proactive Bear stops thinking on its own. Chat still works.",
     "ariaLabel": "Pause heartbeat"
   },
   "nightlyHrWatchdog": {
@@ -123,34 +181,38 @@
   },
   "apple": {
     "banner": {
-      "openBrainBoard": "Open Brain Board",
-      "openBrainBoardSub": "{{count}} cognitive modules — status, cost, toggles",
-      "pauseTitle": "Pause AI",
-      "resumeTitle": "Resume AI",
-      "pauseActiveSub": "Every agent is actively thinking with you.",
-      "pauseTimedSub": "Paused until {{until}}",
-      "pauseIndefiniteSub": "Paused indefinitely"
+      "openBrainBoard": "AI Agents: Brainboard",
+      "openBrainBoardSub": "{{count}} agents at a glance",
+      "openBrainBoardSubShort": "{{count}} agents",
+      "pauseTitle": "Hibernation",
+      "resumeTitle": "End hibernation",
+      "pauseActiveSub": "The bear is awake and thinking with you.",
+      "pauseTimedSub": "The bear sleeps until {{until}}",
+      "pauseIndefiniteSub": "The bear sleeps indefinitely"
     },
     "groups": {
       "familyDevices": "Family & Devices",
       "dataSources": "Data sources",
-      "appearance": "Appearance"
+      "appearance": "Appearance",
+      "privacyAi": "Privacy & AI"
     },
     "rows": {
       "familyMembers": "Family members",
       "childProfile": "Child profile",
       "devicePin": "Device PIN",
-      "masterPin": "Master PIN",
+      "signInMethods": "Sign-in methods",
       "appleHealth": "Apple Health",
       "drive": "Google Drive inbox",
       "reminders": "Daily reminders",
       "nightlyHr": "Nightly HR watchdog",
       "nightMode": "Night mode",
-      "aiCore": "AI Core (persona & directive)",
+      "aiCore": "AI core: the bear's soul",
       "locale": "Language",
       "branding": "Branding",
       "resync": "Resync symbols",
-      "livePulse": "Live pulse"
+      "livePulse": "Live pulse",
+      "autoLog": "The day asks along",
+      "privacyShield": "AI privacy shield"
     },
     "identity": {
       "logout": "Log out"
@@ -158,7 +220,7 @@
   },
   "drive": {
     "title": "Document Inbox · Google Drive",
-    "description": "Drop PDFs into the Inbox folder; the Bear-Brother OCR will read them, file them under the right date, extract follow-up todos/appointments, and move the file to the Processed folder. Paste the two Drive folder IDs (the long string in the URL after /folders/).",
+    "description": "Drop PDFs into the Inbox folder; the Bear OCR will read them, file them under the right date, extract follow-up todos/appointments, and move the file to the Processed folder. Paste the two Drive folder IDs (the long string in the URL after /folders/).",
     "inboxLabel": "Inbox folder ID",
     "processedLabel": "Processed folder ID",
     "save": "Save folders",
@@ -204,7 +266,10 @@
     "retryFailedMovesSuccess": "Moved {{succeeded}} of {{attempted}} stuck file(s).",
     "retryFailedMovesError": "Retry failed.",
     "retryFailedMovesNoneMoved": "No files could be moved yet. Re-check the Drive scope.",
-    "retryFailedMovesSomeStuck": "Moved {{succeeded}}, {{stillFailing}} still failing."
+    "retryFailedMovesSomeStuck": "Moved {{succeeded}}, {{stillFailing}} still failing.",
+    "howStep1": "Create two folders in Google Drive: an inbox and one for processed files.",
+    "howStep2": "Open each folder and copy the ID from the address bar (the long part after “folders/”).",
+    "howStep3": "Paste both IDs below and save. Elija OS then reads new files in the inbox automatically."
   },
   "reminders": {
     "title": "Daily reminders",
@@ -247,7 +312,7 @@
     "drawer": {
       "description": "All identity, role, and AI context for this person.",
       "displayName": "Display name",
-      "relationship": "Relationship to Elija",
+      "relationship": "Relationship to {{childName}}",
       "relationshipPlaceholder": "e.g. Father, Mother, Brother",
       "role": "Role",
       "channel": "Channel",
@@ -261,7 +326,7 @@
       "commStyle": "Communication style",
       "commPlaceholder": "e.g. Direct, no fluff. Prefers checklists.",
       "goals": "Personal goals",
-      "goalsPlaceholder": "What this person is working toward with Elija.",
+      "goalsPlaceholder": "What this person is working toward with {{childName}}.",
       "responsibilities": "Responsibilities (comma-separated)",
       "phoneVerify": {
         "unverified": "Not verified — won't receive escalations yet",
@@ -279,7 +344,12 @@
         "forbidden": "Only the family super-admin can send verification SMS.",
         "rationale": "Verification proves this SIM can receive Medo's emergency escalations."
       }
-    }
+    },
+    "avatarUploadFailed": "Photo upload failed. Please try again.",
+    "avatarCompressing": "Optimising photo…",
+    "avatarUploading": "Uploading photo…",
+    "roleFather": "Father",
+    "roleMother": "Mother"
   },
   "branding": {
     "title": "Design & Branding",
@@ -290,7 +360,7 @@
     "alt": "Elija OS logo"
   },
   "child": {
-    "intro": "The single source of truth the Bear-Brother uses to understand Elija. Injected into every prompt as <CHILD_PROFILE>.",
+    "intro": "The single source of truth the Bear uses to understand {{childName}}. Injected into every prompt as <CHILD_PROFILE>.",
     "displayName": "Display name",
     "pronouns": "Pronouns",
     "biologicalSex": "Biological sex (for medical curves)",
@@ -299,7 +369,7 @@
     "biologicalSexFemale": "Female",
     "biologicalSexMale": "Male",
     "biologicalSexNudge": {
-      "body": "Set Elija's biological sex in the profile to unlock KiGGS growth curves and Bear-Brain medical analysis.",
+      "body": "Set {{childNamePossessive}} biological sex in the profile to unlock KiGGS growth curves and Bear-Brain medical analysis.",
       "cta": "Open profile",
       "dismiss": "Dismiss"
     },
@@ -319,16 +389,22 @@
     "rules": "Rules of engagement",
     "rulesPlaceholder": "Transitions need a 2-minute warning. No sudden touch.",
     "notes": "Notes",
-    "notesPlaceholder": "Anything else the Bear-Brother should always remember.",
+    "notesPlaceholder": "Anything else the Bear should always remember.",
     "save": "Save profile",
-    "saved": "Saved. The Bear-Brother will use this on the next thought.",
+    "saved": "Saved. The Bear will use this on the next thought.",
     "saveFailed": "Could not save.",
     "copy": "Copy profile",
     "copied": "Profile copied to clipboard",
-    "copyFailed": "Copy failed"
+    "copyFailed": "Copy failed",
+    "photoTitle": "Child photo",
+    "photoHint": "Shown with every message from your child.",
+    "photoChange": "Choose photo",
+    "photoBusy": "Uploading …",
+    "photoSaved": "Photo saved",
+    "photoFailed": "Could not save the photo"
   },
   "brain": {
-    "intro": "Every threshold the Bear-Brother and database triggers use. Edits apply immediately to future heartbeats and event triggers.",
+    "intro": "Every threshold the Bear and database triggers use. Edits apply immediately to future heartbeats and event triggers.",
     "fields": {
       "heartbeat": {
         "label": "Heartbeat interval",
@@ -360,13 +436,6 @@
       "bpm": "bpm",
       "pct": "%",
       "mood": "/5"
-    },
-    "cost": {
-      "title": "Live cost estimate",
-      "perDay": " / day",
-      "perMonth": "≈ {{cost}} / month",
-      "runs": "{{scheduled}} scheduled + ~{{events}} event runs/day · ~{{inTokens}} in / {{outTokens}} out tokens",
-      "pricing": "${{inCost}}/1M in · ${{outCost}}/1M out · pricing snapshot {{date}}. Estimate only — real cost depends on context size."
     },
     "save": "Save thresholds",
     "saved": "Saved.",
@@ -416,14 +485,14 @@
     },
     "retro": {
       "title": "Yesterday's lesson for tomorrow",
-      "subtitle": "Each night Medo looks back at the day and quietly learns what would have made it easier for Elija.",
+      "subtitle": "Each night Medo looks back at the day and quietly learns what would have made it easier for {{childName}}.",
       "empty": "No retro yet — Medo will write the first one after midnight.",
-      "whatHelped": "What helped Elija",
+      "whatHelped": "What helped {{childName}}",
       "tryTomorrow": "What to try tomorrow"
     },
     "proposals": {
       "title": "Bear's ideas",
-      "subtitle": "After last night's review, Medo has a small idea to make tomorrow softer for Elija.",
+      "subtitle": "After last night's review, Medo has a small idea to make tomorrow softer for {{childName}}.",
       "empty": "No new ideas — Medo is still listening.",
       "loading": "Looking for new ideas…",
       "apply": "Apply",
@@ -435,7 +504,7 @@
     },
     "medicalAlerts": {
       "title": "Medical alerts",
-      "subtitle": "Bear flagged a significant change in Elija's growth percentiles. Please review with your pediatrician.",
+      "subtitle": "Bear flagged a significant change in {{childNamePossessive}} growth percentiles. Please review with your pediatrician.",
       "loading": "Checking for medical alerts…",
       "fallbackBody": "A significant percentile change was detected.",
       "acknowledge": "Acknowledge",
@@ -513,7 +582,7 @@
       },
       "executive_scaffolding": {
         "title": "Executive scaffolding",
-        "why": "Breaks big tasks into tiny next steps so Elija never gets stuck staring at a wall."
+        "why": "Breaks big tasks into tiny next steps so {{childName}} never gets stuck staring at a wall."
       },
       "sensory_protection": {
         "title": "Sensory & context shield",
@@ -549,11 +618,11 @@
       },
       "counterfactual_review": {
         "title": "Nightly day review",
-        "why": "Looks back at yesterday's plan, mood and biometrics and learns what would have helped — so tomorrow lands a little softer for Elija."
+        "why": "Looks back at yesterday's plan, mood and biometrics and learns what would have helped — so tomorrow lands a little softer for {{childName}}."
       },
       "brain_rule_learner": {
         "title": "Brain-rule learner",
-        "why": "Turns last night's lesson into a small, 1-tap proposal — so Medo's thresholds keep growing with Elija."
+        "why": "Turns last night's lesson into a small, 1-tap proposal — so Medo's thresholds keep growing with {{childName}}."
       },
       "agent_rca": {
         "title": "Self-healing brain",
@@ -561,11 +630,11 @@
       },
       "social_graph_memory": {
         "title": "Social graph memory",
-        "why": "Each night the bear learns who Elija saw and how it went — so he remembers people, not just events."
+        "why": "Each night the bear learns who {{childName}} saw and how it went — so he remembers people, not just events."
       },
       "special_interest_infusion": {
         "title": "Special interest bridge",
-        "why": "Before something hard, the bear quietly slips in 3 minutes of what Elija loves — so a wall becomes a doorway."
+        "why": "Before something hard, the bear quietly slips in 3 minutes of what {{childName}} loves — so a wall becomes a doorway."
       }
     },
     "sleepRibbon": {
@@ -580,8 +649,8 @@
       "softStartProposed": "Soft start added to this morning"
     },
     "people": {
-      "title": "People around Elija",
-      "subtitle": "Who Elija saw recently and how each visit landed — so the bear can support the supporters.",
+      "title": "People around {{childName}}",
+      "subtitle": "Who {{childName}} saw recently and how each visit landed — so the bear can support the supporters.",
       "empty": "No people noted yet — the bear will learn from tomorrow's day onward.",
       "outcome": {
         "positive": "Lifted him up",
@@ -647,6 +716,423 @@
     "totalRows": "Total rows",
     "piiHeader": "PII scan",
     "piiSummary": "The scrubber found {{total}} likely PII hits ({{names}} names, {{emails}} emails, {{phones}} phone numbers) and replaced them with placeholders.",
-    "exportButton": "Download bundle"
+    "exportButton": "Download bundle",
+    "tenantHeader": "Public demo tenant",
+    "tenantSummary": "{{concepts}} activities, {{items}} plan rows. Plan for {{date}}: {{plan}}.",
+    "tenantPlanYes": "ready",
+    "tenantPlanNo": "missing",
+    "provisionButton": "Publish into public demo",
+    "provisionDone": "Public demo rebuilt from the scrubbed snapshot.",
+    "errorHeader": "Publish failed",
+    "planDateLabel": "Source plan date",
+    "planDateAuto": "Latest day",
+    "planDateItems": "{{count}} rows"
+  },
+  "privacy": {
+    "groupTitle": "Data & privacy",
+    "rowTitle": "Your data",
+    "rowSubtitle": "Export everything or delete the account",
+    "drawerTitle": "Data & privacy",
+    "drawerDescription": "Download a machine-readable copy of your family data, or request permanent deletion.",
+    "export": {
+      "title": "Export all data (GDPR Art. 15)",
+      "description": "Creates a ZIP with one JSON file per table — plans, routines, notes, health records. Only your family's rows are included.",
+      "button": "Export data",
+      "readyTitle": "Export ready",
+      "readySummary": "{{rows}} rows from {{tables}} tables · {{size}}",
+      "expiry": "Download link valid until {{date}}.",
+      "demoDisabled": "Demo data is synthetic and cannot be exported. In your own Elija OS you can download every record at any time."
+    },
+    "erase": {
+      "protectedTitle": "Founder account: permanently protected",
+      "protectedBody": "This account cannot be deleted or scheduled for deletion. Data export stays available.",
+      "title": "Delete family account (GDPR Art. 17)",
+      "description": "All data is deactivated immediately and permanently deleted after 30 days. Export your data first if you want to keep a copy.",
+      "confirmLabel": "Type DELETE to confirm",
+      "button": "Delete account permanently",
+      "superAdminOnly": "Only the family owner can delete the account.",
+      "doneTitle": "Deletion requested",
+      "doneSummary": "{{rows}} records deactivated. Permanent deletion on {{date}}.",
+      "pendingTitle": "Deletion pending",
+      "pendingSummary": "Permanent deletion on {{date}} — {{days}} days left. You can undo this until then.",
+      "cancelButton": "Undo deletion"
+    }
+  },
+  "about": {
+    "groupTitle": "ABOUT ELIJA OS",
+    "securityRowTitle": "Security & privacy",
+    "securityRowSubtitle": "How your family's data is protected"
+  },
+  "cms": {
+    "groupTitle": "Content",
+    "rowTitle": "Content pages (CMS)",
+    "rowSubtitle": "Founder's letter, science hub, demo notices",
+    "drawerTitle": "Content pages",
+    "description": "Author public pages rendered at /p/<slug>. Drafts stay invisible to visitors.",
+    "superAdminOnly": "Only super admins can edit content pages.",
+    "newPage": "New page",
+    "savePage": "Save page",
+    "deletePage": "Delete page",
+    "backToList": "Back to pages",
+    "preview": "Preview",
+    "blocks": "Content blocks",
+    "addBlock": "Add block",
+    "blockActive": "Block visible",
+    "empty": "No content pages yet.",
+    "status": {
+      "draft": "Draft",
+      "published": "Live"
+    },
+    "collections": {
+      "page": "Pages",
+      "science": "Science hub",
+      "system": "System notices"
+    },
+    "templates": {
+      "founders-letter": "Seed: founder's letter",
+      "demo-health-notice": "Seed: health notice"
+    },
+    "fields": {
+      "title": "Title",
+      "slug": "Slug",
+      "published": "Published",
+      "heroActive": "Show hero",
+      "heroHeadline": "Hero headline",
+      "heroSubheadline": "Hero subheadline",
+      "heroImage": "Hero image",
+      "body": "Body (Markdown)",
+      "hubMarkdownHint": "Formatting: blank line = paragraph · ## heading · **bold** · - bullet",
+      "heroImageUpload": "Upload image",
+      "heroImageReplace": "Replace image",
+      "heroImageRemove": "Remove image",
+      "heroImageTooLarge": "Image is too large (max 2 MB).",
+      "heroImageInvalidType": "Please choose a PNG, JPEG, WebP or AVIF image.",
+      "heroImageFailed": "Image could not be saved.",
+      "heroImageWorking": "Optimising…",
+      "heroImage.compressing": "Optimising image…",
+      "heroImage.uploading": "Uploading…",
+      "heroImageSaveFirst": "Save the page first, then you can add a hero image.",
+      "founderAvatar": "Founder portrait",
+      "founderAvatarHint": "Shown in the pricing drawer's founder letter. Not used as a page banner.",
+      "founderAvatarUpload": "Upload portrait",
+      "founderAvatarReplace": "Replace portrait",
+      "founderAvatarRemove": "Remove portrait",
+      "founderAvatarFailed": "Portrait could not be saved.",
+      "blockLabel": "Marketing headline",
+      "blockEyebrow": "Section label"
+    },
+    "social": {
+      "title": "Sharing & search preview",
+      "hint": "Leave fields empty to keep the title, description and image connected to the visible content.",
+      "seoTitle": "Custom preview title",
+      "seoDescription": "Custom preview description",
+      "preview": "Preview",
+      "descriptionFallback": "The description will be taken from the page automatically.",
+      "automatic": "Automatically connected to the page content.",
+      "custom": "Custom preview saved.",
+      "reviewNeeded": "The page content has changed. Please review the custom preview.",
+      "imageUpload": "Custom preview image",
+      "imageReplace": "Replace preview image",
+      "imageAutomatic": "Choose image automatically",
+      "imageFailed": "The preview image could not be saved."
+    },
+    "exchange": {
+      "title": "Feature copy as JSON",
+      "hint": "Export, review and import German and English together, or restore an earlier version.",
+      "open": "Open JSON",
+      "file": "Choose file",
+      "export": "Export",
+      "exportOnline": "Download live JSON",
+      "json": "Bilingual JSON",
+      "importJson": "JSON for review and import",
+      "preview": "Review changes",
+      "import": "Import reviewed version",
+      "diff": "{{count}} changes",
+      "diffDetail": "Hero: {{heroChanges}} · Sections: {{sectionChanges}} · Cards: {{featureChanges}} · Captions: {{captionChanges}}",
+      "errors": {
+        "stale": "Something else was saved in the meantime. Export again, paste your copy back in and review once more.",
+        "structure": "Rejected: structure, photos or studies were changed. Only copy may be edited.",
+        "archived": "Rejected: a card in the JSON is archived. Restore the card first, or remove it from the JSON.",
+        "media": "Rejected: a caption belongs to a photo that does not exist in this language. Please export again.",
+        "tone": "Rejected: “{{word}}” is not our wording ({{where}}).",
+        "intro": "Rejected: one area has no page or no introduction text. Please export again and re-check."
+      },
+      "copy": "Copy",
+      "copied": "JSON copied to the clipboard.",
+      "copyOnline": "Copy current JSON",
+      "copyingOnline": "Loading live version…",
+      "copiedOnline": "Current live version copied."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "hint": "Images first, then automatically curated features, with the research at the end.",
+      "imagesTitle": "Images",
+      "featuresTitle": "Feature cards",
+      "featuresHint": "Added automatically from this area. Edit the copy directly on the card.",
+      "studiesTitle": "The research behind it",
+      "addImage": "Add photo",
+      "replace": "Replace image",
+      "replaced": "The image was replaced everywhere.",
+      "replaceFailed": "The image could not be replaced.",
+      "addStudy": "Link a study",
+      "pickStudy": "Pick a study",
+      "noStudies": "No published studies yet.",
+      "cancel": "Cancel",
+      "caption": "Caption",
+      "imageItem": "Photo",
+      "studyMissing": "Study not found: {{slug}}",
+      "moveUp": "Move earlier",
+      "moveDown": "Move later",
+      "remove": "Remove"
+    },
+    "history": {
+      "open": "History",
+      "title": "Earlier versions",
+      "empty": "No earlier version yet.",
+      "restore": "Restore",
+      "restored": "The earlier version is live again."
+    },
+    "search": {
+      "label": "Search content",
+      "placeholder": "Search a page or feature…",
+      "pages": "Pages",
+      "none": "Nothing found."
+    },
+    "localeMissing": "Add {{locale}}"
+  },
+  "billing": {
+    "groupTitle": "Billing",
+    "pricingRowTitle": "Pricing & setup",
+    "pricingRowSubtitle": "What Elija OS costs — explained transparently"
+  },
+  "tenant": {
+    "groupTitle": "Tenant",
+    "rowTitle": "Active tenant",
+    "rowSubtitle": "Switch which family you are working in",
+    "drawerTitle": "Switch tenant"
+  },
+  "stripeLive": {
+    "rowTitle": "Stripe Live",
+    "rowSubtitle": "Switch from test mode to real payments",
+    "drawerTitle": "Stripe Live",
+    "description": "Everything needed for real payments: key mode, webhook secrets, both catalogues, provisioning, the 1 € rehearsal and the rollback.",
+    "mode": {
+      "live": "Live key active — real cards are charged.",
+      "test": "Test key active — no real money moves.",
+      "missing": "No Stripe key installed."
+    },
+    "readyBody": "Live mode is ready. Checkout charges real cards.",
+    "notReadyBody": "Live mode is not ready yet. Clear the points below first.",
+    "blockers": {
+      "secret-key-missing": "Install STRIPE_SECRET_KEY.",
+      "secret-key-is-test": "Replace the test key with the live secret key (sk_live_…).",
+      "catalogue-incomplete": "The live catalogue has no price for every product yet — run the provisioning.",
+      "prod-webhook-secret-missing": "Add STRIPE_WEBHOOK_SECRET_PROD from the live webhook endpoint."
+    },
+    "webhookTitle": "Webhook endpoint",
+    "copyUrl": "Copy URL",
+    "previewSecret": "Preview secret",
+    "prodSecret": "Live secret",
+    "present": "present",
+    "missing": "missing",
+    "testProductsTitle": "Test catalogue (source)",
+    "liveProductsTitle": "Live catalogue",
+    "noPrice": "no price",
+    "emptyCatalogue": "No entries yet.",
+    "reportTitle": "Last provisioning run",
+    "actions": {
+      "reuse_row": "already linked",
+      "relink_existing_price": "re-linked",
+      "create": "newly created"
+    },
+    "provisionCta": "Create live prices",
+    "provisionDone": "Live catalogue updated ({{count}} products).",
+    "probeCta": "1 € live rehearsal",
+    "probeHelp": "Charges 1 € on your own card so you can verify the live flow end to end. Refund it in Stripe afterwards.",
+    "descriptorCta": "Fix bank statement text",
+    "descriptorHelp": "Writes \"ELIJA OS\" onto every live product so card statements never show the other product's name.",
+    "descriptorDone": "Bank statement text updated on {{count}} product(s).",
+    "archiveProbeCta": "Archive 1 € rehearsal price",
+    "archiveProbeHelp": "Removes the rehearsal price from the live Stripe catalogue once you are done testing.",
+    "archiveProbeDone": "{{count}} rehearsal price(s) archived.",
+    "rollbackCta": "Deactivate live catalogue",
+    "rollbackHelp": "Fail-safe: hides every live product so no checkout can start. Price IDs are kept.",
+    "rollbackDone": "{{count}} live products deactivated."
+  },
+  "onboardingFunnel": {
+    "rowTitle": "Onboarding funnel",
+    "rowSubtitle": "Buyer progress and a safe preview",
+    "drawerTitle": "Onboarding funnel",
+    "description": "Who bought, how far they got, and a dry-run of the guided setup that writes nothing.",
+    "previewHint": "The preview runs the whole funnel against in-memory state. Nothing is saved and no family data is touched.",
+    "previewGuided": "Preview guided setup",
+    "previewParked": "Preview parked state",
+    "reset": "Reset my own setup",
+    "resetDone": "Your setup was reset — /welcome starts over.",
+    "failed": "The funnel could not be loaded.",
+    "paid": "Paid",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "stalled": "Stalled",
+    "empty": "No paid families yet."
+  },
+  "analytics": {
+    "rowTitle": "Analytics (founder)",
+    "rowSubtitle": "Visits, cities, hours and demo journeys",
+    "drawerTitle": "Analytics (founder)",
+    "description": "Cookieless measurement: no cookies, nothing stored on the device, no banner.",
+    "privacyNote": "Visitors are derived server-side as a daily rotating hash. No IP address is stored, and everything is deleted after 90 days.",
+    "range": {
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "visitors": "Visitors",
+    "pageviews": "Pageviews",
+    "demoSessions": "Demo starts",
+    "events": "Events",
+    "funnel": "Funnel",
+    "hours": "Hour of day (Berlin)",
+    "pages": "Pages",
+    "cities": "Cities",
+    "countries": "Countries",
+    "devices": "Devices",
+    "referrers": "Referrers",
+    "campaigns": "Campaigns",
+    "eventCounts": "Events in detail",
+    "journeys": "Demo journeys",
+    "visitorLabel": "Visitor {{number}}",
+    "unknownPlace": "Location unknown",
+    "loading": "Loading …",
+    "failed": "Analytics could not be loaded.",
+    "empty": "No data yet.",
+    "truncated": "Only the most recent events are shown.",
+    "event": {
+      "pageview": "Pageview",
+      "demo_session_started": "Demo started",
+      "view_switched_kid": "Switched to kid view",
+      "view_switched_parent": "Switched to parent view",
+      "kid_activity_tapped": "Activity tapped",
+      "kid_micro_steps_opened": "Micro steps opened",
+      "kid_micro_steps_completed": "Micro steps completed",
+      "kid_veto_used": "Veto used",
+      "kid_pause_used": "Pause opened",
+      "kid_play_used": "Continued",
+      "kid_skip_used": "Marked done",
+      "kid_delay_used": "Moved later",
+      "bear_spoke": "Bear spoke",
+      "founder_letter_opened": "Letter opened",
+      "founder_letter_paged": "Paged the letter",
+      "science_hub_opened": "Science hub opened",
+      "pricing_opened": "Pricing opened",
+      "checkout_started": "Checkout started",
+      "signup_started": "Signup started",
+      "signup_completed": "Signup completed"
+    }
+  },
+  "standardRollout": {
+    "rowTitle": "Roll out standard activities",
+    "rowSubtitle": "Deliver newly curated activities to existing families",
+    "drawerTitle": "Roll out standard activities",
+    "description": "Delivers new standard activities with their micro-steps to every existing family. Additive only: local edits stay untouched and deleted activities never come back.",
+    "founderOnly": "Only the founder can roll out standard activities.",
+    "errorHeader": "Roll-out failed",
+    "previewHeader": "Preview",
+    "previewSummary": "{{families}} families · {{standard}} standard activities · {{missing}} still missing",
+    "familyCounts": "{{activities}} act. · {{steps}} steps",
+    "skippedEmpty": "{{count}} empty accounts without a starter set are skipped.",
+    "nothingPending": "Every family is up to date.",
+    "lastRun": "Last roll-out: {{count}} entries.",
+    "runButton": "Sync now",
+    "runDone": "Standard activities rolled out."
+  },
+  "featureCatalog": {
+    "rowTitle": "Feature cards",
+    "rowSubtitle": "Copy, order, hide and bring back",
+    "drawerTitle": "Feature cards",
+    "description": "Every feature card explained in the Founder's Hub and on /features."
+  },
+  "autoLog": {
+    "title": "The day asks along",
+    "description": "When something is ticked off the bear asks one short question (food, weight, medicine, sleep) and files the answer in the day.",
+    "voiceTitle": "Talker voice on by default",
+    "voiceDescription": "In the parent view the speaker starts switched on. The button in the drawer still decides.",
+    "row": "The day asks along"
+  },
+  "appleHealth": {
+    "title": "Apple Health ingest",
+    "description": "Send heart rate, oxygen, heart rate variability and sleep from iPhone or Apple Watch to Elija OS automatically. Very unusual values (heart rate above 140 and oxygen below 92 %) wake the Bear.",
+    "disclaimerTitle": "iOS background limits — why we run two streams",
+    "disclaimer": "Apple does not expose a background \"new health sample\" trigger for Shortcuts, and even native background delivery is throttled by iOS. We therefore run TWO independent pipelines into the same endpoint: a continuous app stream (Health Auto Export, ~5 min) and a redundant Shortcut net (hourly + behavioral). If one is throttled, the other still feeds the Bear.",
+    "tokenLabel": "Token",
+    "notConfigured": "— not configured —",
+    "lastRotated": "Last rotated {{date}}",
+    "generate": "Generate token",
+    "rotate": "Rotate token",
+    "rotated": "New token generated. Paste it into BOTH Health Auto Export and the iOS Shortcut.",
+    "rotateFailed": "Could not rotate token.",
+    "recipe": "Setup guide (dual-stream)",
+    "primaryTitle": "Primary stream — Health Auto Export (continuous, ~5 min)",
+    "primaryIntro": "A small App-Store app on the Hub iPhone that runs a background HealthKit observer and POSTs samples to our endpoint. This is the workhorse.",
+    "primaryStep1": "On the Hub iPhone, open the App Store and install \"Health Auto Export — JSON + CSV\" by Lybron Sobers. If the Apple ID on the device is a Child account, the purchase will trigger Ask to Buy — approve it on the parent's iPhone.",
+    "primaryStep2": "Buy the in-app \"Premium\" / \"Automations\" upgrade (one-time, ~€25/yr) — required for REST API automations.",
+    "primaryStep3": "In the app: Automations → + → REST API. Name it \"ElijaOS Stream\".",
+    "primaryStep4": "URL: paste the endpoint URL below. Method: POST. Headers: add the two custom headers below (secret + family token). Content-Type: application/json.",
+    "primaryStep5": "Data Type: Health Metrics. Select: Heart Rate, Heart Rate Variability, Oxygen Saturation, Respiratory Rate, Sleep Analysis. Export Format: JSON. Aggregation: per-sample (NOT summarized).",
+    "primaryStep6": "Sync Cadence: every 5 minutes. Batch Requests: ON. Save. Run \"Manual Test\" — you should see HTTP 200 with `{ ok: true, schema: \"health_auto_export\", inserted: N }`.",
+    "primaryStep7": "Grant the app HealthKit read permission for every metric (Settings → Health → Data Access & Devices → Health Auto Export → turn all on). Leave the app open in the background and keep the Hub iPhone on the charger.",
+    "backupTitle": "Backup stream — iOS Shortcuts (redundancy net)",
+    "backupIntro": "Same endpoint, different transport. If iOS throttles the Health Auto Export background task, these Shortcuts still trigger and keep data flowing. Do NOT remove them.",
+    "shortcutPushTitle": "Shortcut A — Hourly sweep (baseline coverage)",
+    "shortcutPushSteps": "Build one Shortcut that fetches the latest HR, SpO2, HRV, Sleep Score, Sleep Analysis and POSTs them to the URL below. Then create 24 Personal Automations (Shortcuts → Automation → + → Personal Automation → Time of Day), one per hour, each set to \"Run Immediately\" with notifications OFF. Gives 24 ingests/day, ~0–60 min stale.",
+    "shortcutHourlyTitle": "Shortcut B — Behavioral triggers (transition coverage)",
+    "shortcutHourlySteps": "Add Personal Automations that run the same Shortcut on: (1) Focus Mode changes, (2) Charger connected/disconnected, (3) Workout started/ended, (4) App opened (Elija OS, Mail, WhatsApp), (5) optional NFC tag tapped. Each event = one extra ingest, captured exactly at the moments most likely to precede a meltdown.",
+    "url": "URL (same for both streams)",
+    "method": "Method",
+    "headers": "Headers (same for both streams)",
+    "secretHint": "Your family admin gives you the transfer key. Never share it publicly.",
+    "bodyTemplate": "Shortcut JSON body template (Health Auto Export builds its own body automatically)",
+    "supportedKeys": "Supported keys: heart_rate, spo2, hrv, sleep_phase, sleep_score, respiratory_rate, glucose.",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "apiCredentials": "API credentials",
+    "setupHaeButton": "Set up Health Auto Export",
+    "setupShortcutsButton": "Set up iOS Shortcuts",
+    "copyHeaderName": "Copy header name",
+    "secretNotConfiguredTitle": "Ingest secret not configured",
+    "secretNotConfiguredBody": "The shared transfer key isn't set up on the server yet. Please reach out via the contact form and we'll set it up.",
+    "secretLoading": "Loading secret…",
+    "whatTitle": "What happens here?",
+    "whatBody": "Your iPhone regularly sends health values to Elija OS. You set up an app once and add a personal key. After that it runs on its own.",
+    "step1Title": "Step 1: Create a key",
+    "step1Body": "The key connects your iPhone securely to your family. Never share it.",
+    "step2Title": "Step 2: Set up the transfer",
+    "step2Body": "Start with the main app. The Shortcuts are a safety net in case iOS slows the app down in the background.",
+    "primaryBadge": "Recommended",
+    "backupBadge": "Extra",
+    "techTitle": "Technical details",
+    "techBody": "Copy these values into the app or the Shortcut."
+  },
+  "beta": {
+    "label": "Beta",
+    "info": "What does beta mean?",
+    "title": "Beta",
+    "kicker": "You're in early.",
+    "intro": "We're building this feature right now together with a small group of beta testers. You get to see it before everyone else.",
+    "meaningTitle": "What this means for you",
+    "meaningBody": "You can use it today. It isn't 100 % polished yet: some things may change, stumble or get nicer later.",
+    "feedbackTitle": "Your feedback shapes it",
+    "feedbackBody": "What works, what bugs you, what's missing? Write to us. We read every message personally – and it often lands straight in the next version.",
+    "feedbackCta": "Give feedback",
+    "thanks": "Thanks for exploring new ground with us."
+  },
+  "translationStatus": {
+    "rowTitle": "Translation status",
+    "rowSubtitle": "English: translated, outdated, missing",
+    "drawerTitle": "Translation status",
+    "description": "Activity names per family in English.",
+    "loading": "Loading …",
+    "error": "Not available right now.",
+    "counts": "{{translated}} of {{total}} translated · {{stale}} outdated · {{missing}} missing"
   }
 }

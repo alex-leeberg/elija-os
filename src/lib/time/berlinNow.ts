@@ -25,6 +25,8 @@ export {
   berlinHHMM,
   berlinMinutesOfDay,
   berlinMinutesSinceMidnight,
+  elijaDayKey,
+  ELIJA_DAY_ROLLOVER_HOUR,
   hhmmToMinutes,
   now,
 } from "@elija-os/core/time/berlinNow";

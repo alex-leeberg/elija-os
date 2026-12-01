@@ -1,45 +1,111 @@
 /**
- * "Fische" — the Elija OS pay-as-you-go currency.
+ * "Fische" — the Elija OS premium AI currency.
  *
- * 1 🐟 = €0.01 of AI spend (a "penny-fish"). The Wallet/Ledger system
- * gates every LLM call: an empty wallet forces the manual planner
- * fallback instead of running the Agentic Heart.
+ * ## The 10-cent rule
  *
- * Placeholder Stripe integration will drop in later via cross-project
- * knowledge transfer (see PO note in the epic).
+ * 1 🐟 = 10 Euro-cents. A €10 package therefore grants exactly 100 🐟.
+ * This is deliberately NOT the raw API cost: the gap between what a fish
+ * costs us and what a fish costs the family is the product margin.
+ *
+ * ## Fixed prices, never fractions
+ *
+ * Features cost a fixed, integer number of fish. We never show measured
+ * token spend, fractional cents, or Euro amounts on a feature — only 🐟.
+ * Real currency appears exclusively on the purchase packages in the
+ * Reward Center drawer.
+ *
+ * Free (rule-based or engagement-critical) actions are priced at 0 🐟 and
+ * bypass the wallet gate entirely — talking to the bear must never cost.
  */
 
-export const EUR_PER_FISH = 0.01;
+/** Cents backing a single fish. The margin lever. */
+export const CENTS_PER_FISH = 10;
 
-/** Convert a cents delta into a fish delta (1:1 today). */
-export function centsToFish(cents: number): number {
-  return Math.max(0, Math.round(cents));
+/** Euro value of one fish (0.10 €). */
+export const EUR_PER_FISH = CENTS_PER_FISH / 100;
+
+/** Fish → cents (bookkeeping mirror for the ledger). */
+export function fishToCents(fish: number): number {
+  return Math.max(0, Math.round(fish)) * CENTS_PER_FISH;
 }
 
-/** Convert a whole-euro amount into fish. */
+/** Cents → fish, rounded up so a partial fish is never given away. */
+export function centsToFish(cents: number): number {
+  if (!Number.isFinite(cents) || cents <= 0) return 0;
+  return Math.ceil(cents / CENTS_PER_FISH);
+}
+
+/** Whole euros → fish (€10 → 100 🐟). */
 export function eurosToFish(eur: number): number {
-  return Math.max(0, Math.round(eur / EUR_PER_FISH));
+  if (!Number.isFinite(eur) || eur <= 0) return 0;
+  return Math.round(eur / EUR_PER_FISH);
 }
 
 /**
- * Rough per-invocation fish estimate per module slug.
- * Used for preflight wallet gating (`withWalletGate`) BEFORE the LLM
- * actually runs. Real spend is charged post-hoc in cents via the ledger.
- *
- * Keep numbers conservative — better to bounce a call than to overdraw.
+ * Fixed monthly price of one ACTIVE premium AI module, in fish.
+ * Stored budgets live in cents, so 20 🐟 == 200 cents — the existing
+ * `agent_goals.monthly_budget_cents` values map over without a migration.
  */
-export const MODULE_FISH_ESTIMATES: Record<string, number> = {
-  memory_consolidation: 40,
-  daily_retro: 30,
-  routine_suggestions: 25,
-  bear_chat: 15,
-  medical_alerts: 20,
-  planning_autofill: 35,
-  symbol_generation: 60,
-  ocr_extract: 25,
+export const MODULE_MONTHLY_FISH = 20;
+
+/** Default per-invocation price of a premium AI module run. */
+export const MODULE_RUN_FISH = 1;
+
+/**
+ * Fixed price per action slug, in fish. `0` means free.
+ *
+ * PO pricing (2026-08): chat is the engagement hook and stays free;
+ * heavy generative work (symbols, OCR) costs 1 🐟.
+ */
+export const FISH_PRICES: Record<string, number> = {
+  // Free — engagement, rule-based, or safety-critical.
+  bear_chat: 0,
+  daily_retro: 0,
+  medical_alerts: 0,
+  routine_suggestions: 0,
+  planning_autofill: 0,
+
+  // Premium — heavy generative work.
+  symbol_generation: 1,
+  ocr_extract: 1,
+  ocr_extraction: 1,
+  /**
+   * Producing every spoken line of ONE activity, once. Free: it costs us only
+   * on first recording and hearing your own plan is participation, not a
+   * premium generative extra. The cloned child voice stays priced.
+   */
+  voice_clip_pack: 0,
+  /**
+   * Premium: voicing every child sentence with the child's OWN cloned voice.
+   * Consent, samples, cloning and the preview stay free — only this one
+   * production run is charged, once per generated voice.
+   */
+  child_voice_clone_pack: 15,
+
+  /** Activating a premium AI module for one month. */
+  ai_module_month: MODULE_MONTHLY_FISH,
+  memory_consolidation: MODULE_RUN_FISH,
 };
 
-/** Fish preflight estimate; falls back to a safe default. */
-export function estimatedFishFor(slug: string, fallback = 20): number {
-  return MODULE_FISH_ESTIMATES[slug] ?? fallback;
+/** Fixed fish price for an action/module slug. */
+export function fixedFishFor(slug: string, fallback = MODULE_RUN_FISH): number {
+  const price = FISH_PRICES[slug];
+  if (price === undefined) return Math.max(0, Math.round(fallback));
+  return Math.max(0, Math.round(price));
+}
+
+/** True when the action costs nothing and must bypass the wallet gate. */
+export function isFreeAction(slug: string): boolean {
+  return fixedFishFor(slug) === 0;
+}
+
+/** Canonical 🐟 label — never a Euro string. */
+export function formatFish(fish: number, locale = "de-DE"): string {
+  const n = Math.max(0, Math.round(fish));
+  return `${n.toLocaleString(locale)} 🐟`;
+}
+
+/** Monthly module budget stored in cents, rendered as fish. */
+export function budgetCentsToFish(cents: number): number {
+  return centsToFish(cents);
 }

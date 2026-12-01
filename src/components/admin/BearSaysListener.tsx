@@ -5,13 +5,16 @@
  * Surfaces a sonner toast with deeplink + "Mark read" action.
  * Mounted once inside the admin shell.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { stripLeadingBearIdentity } from "@/lib/branding/normalizeBearIdentity";
 import { acknowledgeAgentNotificationFn } from "@/server/agentNotifications.functions";
+import { ParentTalkBannerShell } from "@/components/kid/ParentTalkBannerShell";
 
 type NotifRow = {
   id: string;
@@ -24,12 +27,21 @@ type NotifRow = {
   status: string;
   acknowledged_at: string | null;
   created_at: string;
+  metadata: { source?: string; kind?: string; sender_avatar_url?: string } | null;
 };
 
 export function BearSaysListener() {
   const navigate = useNavigate();
   const ackFn = useServerFn(acknowledgeAgentNotificationFn);
   const seen = useRef<Set<string>>(new Set());
+  const { t } = useTranslation(["live"]);
+  const [notice, setNotice] = useState<NotifRow | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     let channelRef: ReturnType<typeof supabase.channel> | null = null;
@@ -70,8 +82,19 @@ export function BearSaysListener() {
         (payload) => {
           const row = payload.new as NotifRow;
           if (!row || row.channel !== "web") return;
+          // Messages the child sent from the Kid View are owned by the
+          // 60-minute pill above the live timeline. A toast would flash the
+          // message away — and on a device that is currently showing the Kid
+          // View it would put a parent toast on the child's screen.
+          if (row.metadata?.source === "kid_talker") return;
           if (seen.current.has(row.id)) return;
           seen.current.add(row.id);
+          // Parent→Kid messages never toast. The Kid View shows its own banner;
+          // a parent screen gets the same banner design as a confirmation.
+          if (row.metadata?.source === "parent_talker") {
+            if (!document.querySelector("[data-kid-control-rail]")) setNotice(row);
+            return;
+          }
 
           const isUrgent = row.urgency === "high" || row.urgency === "critical";
 
@@ -93,8 +116,8 @@ export function BearSaysListener() {
           };
 
           const fn = isUrgent ? toast.error : toast;
-          fn(`🐻 ${row.title}`, {
-            description: row.body,
+          fn(stripLeadingBearIdentity(row.title), {
+            description: stripLeadingBearIdentity(row.body),
             duration: isUrgent ? 12_000 : 7_000,
             action: row.deeplink
               ? { label: "Open", onClick: () => void handleOpen() }
@@ -123,5 +146,17 @@ export function BearSaysListener() {
     };
   }, [ackFn, navigate]);
 
-  return null;
+  if (!notice) return null;
+  const fromBear = notice.metadata?.kind !== "audio";
+  return (
+    <ParentTalkBannerShell
+      fromBear={fromBear}
+      avatarUrl={notice.metadata?.sender_avatar_url ?? null}
+      title={fromBear ? t("live:parentTalk.notice.bear") : t("live:parentTalk.notice.audio")}
+      onDismiss={() => setNotice(null)}
+      dismissLabel={t("live:parentTalk.kid.dismiss")}
+    >
+      {fromBear ? `„${notice.body}“` : t("live:parentTalk.notice.audioBody")}
+    </ParentTalkBannerShell>
+  );
 }

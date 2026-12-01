@@ -436,7 +436,7 @@ export async function logHealthObservationForAgent(params: {
       observedAt,
       valueNumeric: params.valueNumeric,
       unit,
-      originLabel: params.originLabel ?? "Bear-Brother",
+      originLabel: params.originLabel ?? "Bear",
       metadata: params.notes ? { notes: params.notes } : {},
       createdBy: params.userId,
       updatedBy: params.userId,

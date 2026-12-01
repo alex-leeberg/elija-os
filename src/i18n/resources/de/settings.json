@@ -2,10 +2,12 @@
   "header": {
     "title": "Einstellungen",
     "logout": "Abmelden",
+    "roleFounder": "Founder",
     "roleSuperAdmin": "Super-Admin",
     "roleAdmin": "Admin",
     "roleCaregiver": "Betreuer:in",
-    "fallbackParent": "Elternteil"
+    "fallbackParent": "Elternteil",
+    "demoIdentity": "Elija OS Demo"
   },
   "tabs": {
     "family": "Familie & Team",
@@ -15,8 +17,8 @@
     "couldNotSync": "Sync fehlgeschlagen"
   },
   "baseline": {
-    "title": "Elijas Basisprofil",
-    "description": "Die „Norm“, die der Bär-Bruder bei Überlegungen zu Elija nutzt.",
+    "title": "{{childNamePossessive}} Basisprofil",
+    "description": "Die „Norm“, die der Bär bei Überlegungen zu {{childName}} nutzt.",
     "openProfile": "Kinderprofil öffnen"
   },
   "brainRules": {
@@ -25,7 +27,7 @@
     "open": "Brain-Regeln & Live-Kosten"
   },
   "devicePin": {
-    "title": "Elija Geräte-PIN",
+    "title": "{{childName}} Geräte-PIN",
     "description": "Nur am Kinder-iPad nötig, um den Kiosk-Planer zu entsperren.",
     "newPin": "Neue PIN",
     "confirmPin": "PIN bestätigen",
@@ -35,22 +37,37 @@
     "updateFailed": "PIN konnte nicht geändert werden.",
     "lastChanged": "Zuletzt geändert {{date}}"
   },
-  "masterPin": {
-    "title": "Master-Admin-PIN",
-    "description": "6-stellige Notfall-Anmeldung für /admin ohne Google.",
-    "loading": "Status wird geladen…",
-    "active": "Aktiv · Zugang für {{email}}",
-    "activeWithDate": "Aktiv · Zugang für {{email}} · zuletzt geändert {{date}}",
-    "fallbackEmail": "den Master-Admin",
-    "bootstrap": "Bootstrap-PIN aktiv. Jetzt rotieren, um den Hash in die DB zu verschieben.",
-    "notConfigured": "Noch nicht eingerichtet. Erste PIN unten setzen.",
-    "newPin": "Neue 6-stellige PIN",
-    "confirmPin": "PIN bestätigen",
-    "save": "Master-PIN speichern",
-    "mismatch": "Bitte zwei gleiche 6-stellige PINs eingeben.",
-    "updated": "Master-PIN aktualisiert.",
-    "adminOnly": "Nur Familien-Admins dürfen die Master-PIN ändern.",
-    "updateFailed": "Master-PIN konnte nicht geändert werden."
+  "signInMethods": {
+    "title": "Anmelde-Methoden",
+    "description": "Google und Passwort als Absicherung füreinander.",
+    "intro": "Halte mindestens zwei Wege in dein Konto offen. Fällt Google aus, kommst du per Passwort rein – und umgekehrt.",
+    "loading": "Anmelde-Methoden werden geladen…",
+    "google": "Google-Konto",
+    "password": "E-Mail & Passwort",
+    "onlyMethod": "Einzige Methode",
+    "unlink": "Entfernen",
+    "unlinked": "Anmelde-Methode entfernt.",
+    "confirmUnlink": "Diese Anmelde-Methode aus deinem Konto entfernen?",
+    "addPasswordTitle": "Passwort hinzufügen",
+    "addPasswordHint": "Mindestens {{min}} Zeichen. Danach geht die Anmeldung auch per E-Mail.",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "addPassword": "Passwort speichern",
+    "passwordAdded": "Passwort hinzugefügt.",
+    "linkGoogleTitle": "Google-Konto verknüpfen",
+    "linkGoogleHint": "Anmeldung mit einem Tipp – und ein Rückweg, falls du dein Passwort vergisst.",
+    "linkGoogle": "Google-Konto verknüpfen",
+    "errors": {
+      "tooShort": "Bitte mindestens {{min}} Zeichen.",
+      "mismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "saveFailed": "Passwort konnte nicht gespeichert werden.",
+      "linkFailed": "Google-Konto konnte nicht verknüpft werden.",
+      "alreadyLinked": "Dieses Google-Konto gehört schon zu einem anderen Elija-OS-Konto.",
+      "unlinkFailed": "Diese Anmelde-Methode konnte nicht entfernt werden.",
+      "lastMethod": "Das ist dein einziger Zugang – füge zuerst eine zweite Methode hinzu.",
+      "loadFailed": "Anmelde-Methoden konnten nicht geladen werden."
+    },
+    "sandboxNotice": "Anmelde-Methoden gehören zu deinem eigenen Konto. Dies ist die geteilte Demo-Sandbox – hier gibt es nichts zu ändern."
   },
   "resync": {
     "title": "Symbole neu laden",
@@ -63,16 +80,34 @@
   },
   "nightMode": {
     "title": "Nachtmodus",
-    "description": "Reizarmer Abschluss-Screen.",
+    "description": "Ruhiger Bildschirm nach dem Zubettgehen – bis ihr den Morgen freigebt.",
     "toggleLabel": "Nachtmodus aktivieren",
     "amberLava": "Bernstein-Lava",
     "amberLavaSub": "Langsame Bernstein-Blasen",
     "sandPendulum": "Sand-Pendel",
     "sandPendulumSub": "Langsames symmetrisches Linienmuster",
-    "wakeUpTime": "Aufwachzeit"
+    "wakeUpTime": "Aufwachzeit",
+    "preview": "Vorschau",
+    "previewClose": "Vorschau schließen",
+    "previewTitle": "Vorschau Nachtmodus",
+    "previewCard": "Schlafen im Bett",
+    "previewTalk": "Etwas sagen",
+    "previewOnly": "Nur Vorschau – mit X beenden",
+    "explain": {
+      "startTitle": "Wann startet er?",
+      "start": "Sobald {{childName}} „Schlafen im Bett“ in der Kinderansicht abhakt (oder die letzte Karte des Tages).",
+      "quietTitle": "Keine Fragen im Bett",
+      "quiet": "Die Karte wird still gespeichert. Der Bär fragt nicht „Wie war es?“ – die Notiz machst du in deiner Ansicht.",
+      "cardTitle": "Vertrauter Anker",
+      "card": "Die Karte „Schlafen im Bett“ bleibt sichtbar. Abhaken, Pause, Flow und die Leiste sind ausgeblendet.",
+      "talkerTitle": "Nacht-Talker",
+      "talker": "Über den Mond-Knopf kann {{childName}} leise sagen: Durst, müde, Klo, Schmerzen, Angst, Mama/Papa, Buch, Fernsehen, iPad, Kuscheln. Du bekommst es aufs Handy.",
+      "morningTitle": "Der Morgen",
+      "morning": "Um 3 Uhr springt nur deine Ansicht auf den neuen Tag. Die Kinderansicht bleibt in der Nacht, bis du in Live „Tag starten“ tippst."
+    }
   },
   "drawers": {
-    "childTitle": "Kinderprofil · Elija",
+    "childTitle": "Kinderprofil · {{childName}}",
     "brainTitle": "Brain-Regeln & Schwellen",
     "brainDescription": "Alle Schwellen für KI und DB-Trigger, inklusive Live-Kostenschätzer."
   },
@@ -80,7 +115,7 @@
     "required": "Anmeldung erforderlich."
   },
   "ai": {
-    "title": "KI-Kern (Bär-Bruder)",
+    "title": "KI-Kern (Bär)",
     "description": "Persona und Kerndirektive, die in jede KI-Entscheidung von ElijaOS einfließt — Extraktion, SMS-Antworten, Planung. Versionen sind nur anfügbar, damit die Seele der KI eine echte Historie hat.",
     "publishing": "Wird veröffentlicht…",
     "activeVersion": "Aktive Version · {{date}}",
@@ -90,7 +125,7 @@
     "directivePlaceholder": "Sag der KI, wer sie ist, was sie schützt und wie sie denken soll…",
     "changeNote": "Warum diese Änderung?",
     "optional": "(optional)",
-    "changeNotePlaceholder": "z. B. Klare Regel zu Elijas Safe-Space ergänzt.",
+    "changeNotePlaceholder": "z. B. Klare Regel zu {{childNamePossessive}} Safe-Space ergänzt.",
     "publish": "Neue Version veröffentlichen",
     "noChanges": "Keine Änderungen zur aktiven Version.",
     "readOnly": "Schreibgeschützt — nur Familien-Admins veröffentlichen.",
@@ -103,11 +138,34 @@
     "active": "Aktiv",
     "viewDirective": "Direktive anzeigen",
     "hideDirective": "Direktive ausblenden",
-    "noVersions": "Noch keine Versionen."
+    "noVersions": "Noch keine Versionen.",
+    "protect": {
+      "question": "In deiner Anweisung stehen Wörter, die wie Namen aussehen: {{words}}. Sollen sie vor der KI geschützt werden?",
+      "yes": "Schützen",
+      "no": "Nicht nötig",
+      "done": "Geschützt. Die KI sieht nur noch Platzhalter.",
+      "failed": "Schützen hat nicht geklappt. Bitte erneut versuchen."
+    },
+    "intro": "Das ist das Herz von Elija OS. Name und Kerndirektive fließen in jede Entscheidung: Bär-Chat, Tagesplanung, alle Agenten im Brainboard, Nachrichten und Auswertungen.",
+    "appliesTo": "Gilt für",
+    "applies": [
+      "Bär",
+      "Tagesplan",
+      "Agenten",
+      "Nachrichten"
+    ],
+    "nameTitle": "Name des Bären",
+    "nameLead": "Ein Bär bleibt ein Bär, aber der Name gehört euch.",
+    "directiveWhy": "Die höchste Regel deines Bären. Sie steht über allem, was er tut — kein Agent darf ihr widersprechen.",
+    "readMore": "Ganz lesen",
+    "readLess": "Weniger",
+    "edit": "Kerndirektive bearbeiten",
+    "empty": "Noch keine Kerndirektive.",
+    "historyTitle": "Versionen"
   },
   "heartbeat": {
     "title": "KI-Heartbeat pausieren",
-    "description": "Pausiert denkt der Bär-Bruder nicht mehr von selbst. Der Chat funktioniert weiter.",
+    "description": "Pausiert denkt der Bär nicht mehr von selbst. Der Chat funktioniert weiter.",
     "ariaLabel": "Heartbeat pausieren"
   },
   "nightlyHrWatchdog": {
@@ -123,34 +181,38 @@
   },
   "apple": {
     "banner": {
-      "openBrainBoard": "Brain Board öffnen",
-      "openBrainBoardSub": "{{count}} kognitive Module — Status, Kosten, Schalter",
-      "pauseTitle": "KI pausieren",
-      "resumeTitle": "KI fortsetzen",
-      "pauseActiveSub": "Alle Agenten denken aktiv für dich mit.",
-      "pauseTimedSub": "Pausiert bis {{until}}",
-      "pauseIndefiniteSub": "Bis auf weiteres pausiert"
+      "openBrainBoard": "KI-Agenten: Brainboard",
+      "openBrainBoardSub": "{{count}} Agenten im Überblick",
+      "openBrainBoardSubShort": "{{count}} Agenten",
+      "pauseTitle": "Winterschlaf",
+      "resumeTitle": "Winterschlaf beenden",
+      "pauseActiveSub": "Der Bär ist wach und denkt für dich mit.",
+      "pauseTimedSub": "Der Bär schläft bis {{until}}",
+      "pauseIndefiniteSub": "Der Bär schläft bis auf weiteres"
     },
     "groups": {
       "familyDevices": "Familie & Geräte",
       "dataSources": "Datenquellen",
-      "appearance": "Erscheinungsbild"
+      "appearance": "Erscheinungsbild",
+      "privacyAi": "Datenschutz & KI"
     },
     "rows": {
       "familyMembers": "Familienmitglieder",
       "childProfile": "Kinderprofil",
       "devicePin": "Geräte-PIN",
-      "masterPin": "Master-PIN",
+      "signInMethods": "Anmelde-Methoden",
       "appleHealth": "Apple Health",
       "drive": "Google-Drive-Inbox",
       "reminders": "Tägliche Erinnerungen",
       "nightlyHr": "Puls-Wachhund nachts",
       "nightMode": "Nachtmodus",
-      "aiCore": "KI-Kern (Persona & Direktive)",
+      "aiCore": "KI-Kern: Seele des Bären",
       "locale": "Sprache",
       "branding": "Branding",
       "resync": "Symbole neu laden",
-      "livePulse": "Live-Puls"
+      "livePulse": "Live-Puls",
+      "autoLog": "Der Tag fragt mit",
+      "privacyShield": "KI-Datenschutzschild"
     },
     "identity": {
       "logout": "Abmelden"
@@ -158,7 +220,7 @@
   },
   "drive": {
     "title": "Dokumenten-Inbox · Google Drive",
-    "description": "PDFs in den Inbox-Ordner legen; die Bär-Bruder-OCR liest sie, ordnet sie nach Datum ein, extrahiert Todos/Termine und verschiebt die Datei in den „Verarbeitet“-Ordner. Beide Drive-Ordner-IDs einfügen (die lange Zeichenfolge nach /folders/).",
+    "description": "PDFs in den Inbox-Ordner legen; die Bär-OCR liest sie, ordnet sie nach Datum ein, extrahiert Todos/Termine und verschiebt die Datei in den „Verarbeitet“-Ordner. Beide Drive-Ordner-IDs einfügen (die lange Zeichenfolge nach /folders/).",
     "inboxLabel": "Inbox-Ordner-ID",
     "processedLabel": "Verarbeitet-Ordner-ID",
     "save": "Ordner speichern",
@@ -204,7 +266,10 @@
     "retryFailedMovesSuccess": "{{succeeded}} von {{attempted}} festhängenden Datei(en) verschoben.",
     "retryFailedMovesError": "Wiederholung fehlgeschlagen.",
     "retryFailedMovesNoneMoved": "Noch keine Datei verschoben. Drive-Scope prüfen.",
-    "retryFailedMovesSomeStuck": "Verschoben: {{succeeded}}, weiterhin fehlerhaft: {{stillFailing}}."
+    "retryFailedMovesSomeStuck": "Verschoben: {{succeeded}}, weiterhin fehlerhaft: {{stillFailing}}.",
+    "howStep1": "Lege in Google Drive zwei Ordner an: einen Eingang und einen für Erledigtes.",
+    "howStep2": "Öffne jeden Ordner und kopiere die Kennung aus der Adresszeile (der lange Teil nach „folders/“).",
+    "howStep3": "Füge beide Kennungen unten ein und speichere. Neue Dateien im Eingang liest Elija OS dann automatisch ein."
   },
   "reminders": {
     "title": "Tägliche Erinnerungen",
@@ -247,7 +312,7 @@
     "drawer": {
       "description": "Identität, Rolle und KI-Kontext dieser Person.",
       "displayName": "Anzeigename",
-      "relationship": "Beziehung zu Elija",
+      "relationship": "Beziehung zu {{childName}}",
       "relationshipPlaceholder": "z. B. Vater, Mutter, Bruder",
       "role": "Rolle",
       "channel": "Kanal",
@@ -261,7 +326,7 @@
       "commStyle": "Kommunikationsstil",
       "commPlaceholder": "z. B. Direkt, ohne Floskeln. Mag Checklisten.",
       "goals": "Persönliche Ziele",
-      "goalsPlaceholder": "Worauf diese Person mit Elija hinarbeitet.",
+      "goalsPlaceholder": "Worauf diese Person mit {{childName}} hinarbeitet.",
       "responsibilities": "Aufgaben (kommagetrennt)",
       "phoneVerify": {
         "unverified": "Noch nicht verifiziert – keine Eskalationen",
@@ -279,7 +344,12 @@
         "forbidden": "Nur der Familien-Admin darf Codes senden.",
         "rationale": "Die Verifizierung bestätigt, dass diese SIM Medos Notfall-SMS empfangen kann."
       }
-    }
+    },
+    "avatarUploadFailed": "Foto-Upload fehlgeschlagen. Bitte erneut versuchen.",
+    "avatarCompressing": "Foto wird optimiert…",
+    "avatarUploading": "Foto wird geladen…",
+    "roleFather": "Vater",
+    "roleMother": "Mutter"
   },
   "branding": {
     "title": "Design & Branding",
@@ -290,7 +360,7 @@
     "alt": "Elija OS Logo"
   },
   "child": {
-    "intro": "Die zentrale Wahrheitsquelle, mit der der Bär-Bruder Elija versteht. Wird in jeden Prompt als <CHILD_PROFILE> eingefügt.",
+    "intro": "Die zentrale Wahrheitsquelle, mit der der Bär {{childName}} versteht. Wird in jeden Prompt als <CHILD_PROFILE> eingefügt.",
     "displayName": "Anzeigename",
     "pronouns": "Pronomen",
     "biologicalSex": "Biologisches Geschlecht (für medizinische Kurven)",
@@ -299,7 +369,7 @@
     "biologicalSexFemale": "Weiblich",
     "biologicalSexMale": "Männlich",
     "biologicalSexNudge": {
-      "body": "Lege Elijas biologisches Geschlecht im Profil fest, um KiGGS-Wachstumskurven und die medizinische KI-Analyse zu aktivieren.",
+      "body": "Lege {{childNamePossessive}} biologisches Geschlecht im Profil fest, um KiGGS-Wachstumskurven und die medizinische KI-Analyse zu aktivieren.",
       "cta": "Profil öffnen",
       "dismiss": "Verbergen"
     },
@@ -319,16 +389,22 @@
     "rules": "Umgangsregeln",
     "rulesPlaceholder": "Übergänge brauchen 2 Min. Vorwarnung. Keine plötzliche Berührung.",
     "notes": "Notizen",
-    "notesPlaceholder": "Alles Weitere, was sich der Bär-Bruder merken soll.",
+    "notesPlaceholder": "Alles Weitere, was sich der Bär merken soll.",
     "save": "Profil speichern",
-    "saved": "Gespeichert. Der Bär-Bruder nutzt das ab dem nächsten Gedanken.",
+    "saved": "Gespeichert. Der Bär nutzt das ab dem nächsten Gedanken.",
     "saveFailed": "Konnte nicht gespeichert werden.",
     "copy": "Profil kopieren",
     "copied": "Profil in die Zwischenablage kopiert",
-    "copyFailed": "Kopieren fehlgeschlagen"
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "photoTitle": "Foto vom Kind",
+    "photoHint": "Erscheint bei jeder Nachricht deines Kindes.",
+    "photoChange": "Foto wählen",
+    "photoBusy": "Lädt …",
+    "photoSaved": "Foto gespeichert",
+    "photoFailed": "Foto konnte nicht gespeichert werden"
   },
   "brain": {
-    "intro": "Alle Schwellen, die der Bär-Bruder und DB-Trigger nutzen. Änderungen wirken sofort auf zukünftige Heartbeats und Trigger.",
+    "intro": "Alle Schwellen, die der Bär und DB-Trigger nutzen. Änderungen wirken sofort auf zukünftige Heartbeats und Trigger.",
     "fields": {
       "heartbeat": {
         "label": "Heartbeat-Intervall",
@@ -360,13 +436,6 @@
       "bpm": "bpm",
       "pct": "%",
       "mood": "/5"
-    },
-    "cost": {
-      "title": "Live-Kostenschätzung",
-      "perDay": " / Tag",
-      "perMonth": "≈ {{cost}} / Monat",
-      "runs": "{{scheduled}} geplant + ~{{events}} Event-Runs/Tag · ~{{inTokens}} in / {{outTokens}} out Tokens",
-      "pricing": "${{inCost}}/1M in · ${{outCost}}/1M out · Preisstand {{date}}. Schätzung — echte Kosten hängen vom Kontext ab."
     },
     "save": "Schwellen speichern",
     "saved": "Gespeichert.",
@@ -415,15 +484,15 @@
       "liveSpo2": "SpO₂"
     },
     "retro": {
-      "title": "Was Elija gestern geholfen hätte",
-      "subtitle": "Jede Nacht schaut Medo zurück und lernt leise, was den Tag für Elija leichter gemacht hätte.",
+      "title": "Was {{childName}} gestern geholfen hätte",
+      "subtitle": "Jede Nacht schaut Medo zurück und lernt leise, was den Tag für {{childName}} leichter gemacht hätte.",
       "empty": "Noch kein Rückblick — Medo schreibt den ersten nach Mitternacht.",
-      "whatHelped": "Was Elija geholfen hat",
+      "whatHelped": "Was {{childName}} geholfen hat",
       "tryTomorrow": "Morgen ausprobieren"
     },
     "proposals": {
       "title": "Bären-Ideen",
-      "subtitle": "Medo hat aus dem letzten Rückblick eine kleine Idee, um Elijas Morgen sanfter zu machen.",
+      "subtitle": "Medo hat aus dem letzten Rückblick eine kleine Idee, um {{childNamePossessive}} Morgen sanfter zu machen.",
       "empty": "Noch keine neuen Ideen — Medo hört weiter zu.",
       "loading": "Suche nach neuen Ideen…",
       "apply": "Übernehmen",
@@ -435,7 +504,7 @@
     },
     "medicalAlerts": {
       "title": "Medizinische Warnungen",
-      "subtitle": "Der Bär hat eine deutliche Veränderung in Elijas Perzentilen erkannt. Bitte mit Kinderarzt besprechen.",
+      "subtitle": "Der Bär hat eine deutliche Veränderung in {{childNamePossessive}} Perzentilen erkannt. Bitte mit Kinderarzt besprechen.",
       "loading": "Suche medizinische Warnungen…",
       "fallbackBody": "Eine deutliche Perzentilen-Veränderung wurde erkannt.",
       "acknowledge": "Gesehen",
@@ -513,7 +582,7 @@
       },
       "executive_scaffolding": {
         "title": "Schritt-für-Schritt-Hilfe",
-        "why": "Zerlegt große Aufgaben in winzige Schritte, damit Elija nie vor einer Wand steht."
+        "why": "Zerlegt große Aufgaben in winzige Schritte, damit {{childName}} nie vor einer Wand steht."
       },
       "sensory_protection": {
         "title": "Reiz- & Kontextschutz",
@@ -549,11 +618,11 @@
       },
       "counterfactual_review": {
         "title": "Nächtlicher Tagesrückblick",
-        "why": "Schaut auf gestern — Plan, Stimmung, Biosignale — und lernt, was geholfen hätte. So wird morgen ein Stück sanfter für Elija."
+        "why": "Schaut auf gestern — Plan, Stimmung, Biosignale — und lernt, was geholfen hätte. So wird morgen ein Stück sanfter für {{childName}}."
       },
       "brain_rule_learner": {
         "title": "Gehirnregel-Lerner",
-        "why": "Macht aus dem Rückblick eine kleine 1-Tipp-Idee — so wachsen Medos Schwellen mit Elija mit."
+        "why": "Macht aus dem Rückblick eine kleine 1-Tipp-Idee — so wachsen Medos Schwellen mit {{childName}} mit."
       },
       "agent_rca": {
         "title": "Selbstheilender Verstand",
@@ -561,11 +630,11 @@
       },
       "social_graph_memory": {
         "title": "Soziales Gedächtnis",
-        "why": "Jede Nacht merkt sich der Bär, wen Elija gesehen hat und wie es war — er erinnert sich an Menschen, nicht nur an Termine."
+        "why": "Jede Nacht merkt sich der Bär, wen {{childName}} gesehen hat und wie es war — er erinnert sich an Menschen, nicht nur an Termine."
       },
       "special_interest_infusion": {
         "title": "Brücke aus Spezialinteressen",
-        "why": "Vor etwas Schwerem schiebt der Bär still 3 Minuten von dem ein, was Elija liebt — aus einer Wand wird eine Tür."
+        "why": "Vor etwas Schwerem schiebt der Bär still 3 Minuten von dem ein, was {{childName}} liebt — aus einer Wand wird eine Tür."
       }
     },
     "sleepRibbon": {
@@ -580,8 +649,8 @@
       "softStartProposed": "Sanfter Start für heute Morgen ergänzt"
     },
     "people": {
-      "title": "Menschen um Elija",
-      "subtitle": "Wen Elija zuletzt gesehen hat und wie der Besuch gelandet ist — damit der Bär die Helfer:innen unterstützt.",
+      "title": "Menschen um {{childName}}",
+      "subtitle": "Wen {{childName}} zuletzt gesehen hat und wie der Besuch gelandet ist — damit der Bär die Helfer:innen unterstützt.",
       "empty": "Noch keine Personen erfasst — der Bär lernt ab morgen mit.",
       "outcome": {
         "positive": "Hat ihn gestärkt",
@@ -647,6 +716,423 @@
     "totalRows": "Zeilen gesamt",
     "piiHeader": "PII-Prüfung",
     "piiSummary": "Der Scrubber hat {{total}} mögliche PII-Treffer gefunden ({{names}} Namen, {{emails}} E-Mails, {{phones}} Telefonnummern) und durch Platzhalter ersetzt.",
-    "exportButton": "Bündel herunterladen"
+    "exportButton": "Bündel herunterladen",
+    "tenantHeader": "Öffentlicher Demo-Mandant",
+    "tenantSummary": "{{concepts}} Aktivitäten, {{items}} Planzeilen. Plan für {{date}}: {{plan}}.",
+    "tenantPlanYes": "vorhanden",
+    "tenantPlanNo": "fehlt",
+    "provisionButton": "In öffentliche Demo veröffentlichen",
+    "provisionDone": "Öffentliche Demo aus dem anonymisierten Snapshot neu aufgebaut.",
+    "errorHeader": "Veröffentlichung fehlgeschlagen",
+    "planDateLabel": "Quell-Tag",
+    "planDateAuto": "Neuester Tag",
+    "planDateItems": "{{count}} Einträge"
+  },
+  "privacy": {
+    "groupTitle": "Daten & Datenschutz",
+    "rowTitle": "Deine Daten",
+    "rowSubtitle": "Alles exportieren oder Konto löschen",
+    "drawerTitle": "Daten & Datenschutz",
+    "drawerDescription": "Lade eine maschinenlesbare Kopie deiner Familiendaten herunter oder beantrage die endgültige Löschung.",
+    "export": {
+      "title": "Alle Daten exportieren (DSGVO Art. 15)",
+      "description": "Erstellt eine ZIP mit einer JSON-Datei pro Tabelle — Pläne, Routinen, Notizen, Gesundheitsdaten. Nur Daten deiner Familie.",
+      "button": "Daten exportieren",
+      "readyTitle": "Export fertig",
+      "readySummary": "{{rows}} Zeilen aus {{tables}} Tabellen · {{size}}",
+      "expiry": "Download-Link gültig bis {{date}}.",
+      "demoDisabled": "Demo-Daten sind synthetisch und können nicht exportiert werden. In deinem eigenen Elija OS lädst du jederzeit alle Daten herunter."
+    },
+    "erase": {
+      "protectedTitle": "Gründer-Konto: dauerhaft geschützt",
+      "protectedBody": "Dieses Konto kann nicht gelöscht oder zur Löschung vorgemerkt werden. Der Datenexport bleibt verfügbar.",
+      "title": "Familienkonto löschen (DSGVO Art. 17)",
+      "description": "Alle Daten werden sofort deaktiviert und nach 30 Tagen endgültig gelöscht. Exportiere vorher, wenn du eine Kopie behalten willst.",
+      "confirmLabel": "Tippe DELETE zum Bestätigen",
+      "button": "Konto endgültig löschen",
+      "superAdminOnly": "Nur die Familienleitung kann das Konto löschen.",
+      "doneTitle": "Löschung beantragt",
+      "doneSummary": "{{rows}} Datensätze deaktiviert. Endgültige Löschung am {{date}}.",
+      "pendingTitle": "Löschung läuft",
+      "pendingSummary": "Endgültige Löschung am {{date}} – noch {{days}} Tage. Bis dahin widerrufbar.",
+      "cancelButton": "Löschung widerrufen"
+    }
+  },
+  "about": {
+    "groupTitle": "ÜBER ELIJA OS",
+    "securityRowTitle": "Sicherheit & Datenschutz",
+    "securityRowSubtitle": "Wie die Daten deiner Familie geschützt sind"
+  },
+  "cms": {
+    "groupTitle": "Inhalte",
+    "rowTitle": "Inhaltsseiten (CMS)",
+    "rowSubtitle": "Gründerbrief, Wissen, Demo-Hinweise",
+    "drawerTitle": "Inhaltsseiten",
+    "description": "Öffentliche Seiten unter /p/<slug> pflegen. Entwürfe bleiben für Besucher unsichtbar.",
+    "superAdminOnly": "Nur Super-Admins können Inhaltsseiten bearbeiten.",
+    "newPage": "Neue Seite",
+    "savePage": "Seite speichern",
+    "deletePage": "Seite löschen",
+    "backToList": "Zurück zur Liste",
+    "preview": "Vorschau",
+    "blocks": "Inhaltsblöcke",
+    "addBlock": "Block hinzufügen",
+    "blockActive": "Block sichtbar",
+    "empty": "Noch keine Inhaltsseiten.",
+    "status": {
+      "draft": "Entwurf",
+      "published": "Live"
+    },
+    "collections": {
+      "page": "Seiten",
+      "science": "Wissen",
+      "system": "Systemhinweise"
+    },
+    "templates": {
+      "founders-letter": "Vorlage: Gründerbrief",
+      "demo-health-notice": "Vorlage: Gesundheitshinweis"
+    },
+    "fields": {
+      "title": "Titel",
+      "slug": "Slug",
+      "published": "Veröffentlicht",
+      "heroActive": "Hero zeigen",
+      "heroHeadline": "Hero-Headline",
+      "heroSubheadline": "Hero-Unterzeile",
+      "heroImage": "Hero-Bild",
+      "body": "Text (Markdown)",
+      "hubMarkdownHint": "Formatierung: Leerzeile = Absatz · ## Überschrift · **fett** · - Spiegelstrich",
+      "heroImageUpload": "Bild hochladen",
+      "heroImageReplace": "Bild ersetzen",
+      "heroImageRemove": "Bild entfernen",
+      "heroImageTooLarge": "Bild ist zu groß (max. 2 MB).",
+      "heroImageInvalidType": "Bitte ein PNG-, JPEG-, WebP- oder AVIF-Bild wählen.",
+      "heroImageFailed": "Bild konnte nicht gespeichert werden.",
+      "heroImageWorking": "Wird optimiert…",
+      "heroImage.compressing": "Bild wird optimiert…",
+      "heroImage.uploading": "Wird hochgeladen…",
+      "heroImageSaveFirst": "Seite zuerst speichern, dann kannst du ein Hero-Bild hinzufügen.",
+      "founderAvatar": "Gründer-Porträt",
+      "founderAvatarHint": "Erscheint im Gründerbrief der Preis-Ansicht. Kein Seiten-Banner.",
+      "founderAvatarUpload": "Porträt hochladen",
+      "founderAvatarReplace": "Porträt ersetzen",
+      "founderAvatarRemove": "Porträt entfernen",
+      "founderAvatarFailed": "Porträt konnte nicht gespeichert werden.",
+      "blockLabel": "Marketingheadline",
+      "blockEyebrow": "Bereichsbezeichnung"
+    },
+    "social": {
+      "title": "Teilen & Suchvorschau",
+      "hint": "Leer lassen, damit Titel, Beschreibung und Bild automatisch dem sichtbaren Inhalt folgen.",
+      "seoTitle": "Eigener Vorschautitel",
+      "seoDescription": "Eigene Vorschau-Beschreibung",
+      "preview": "Vorschau",
+      "descriptionFallback": "Die Beschreibung wird automatisch aus der Seite übernommen.",
+      "automatic": "Automatisch mit dem Seiteninhalt verbunden.",
+      "custom": "Eigene Vorschau gespeichert.",
+      "reviewNeeded": "Der Seiteninhalt hat sich geändert. Bitte die eigene Vorschau prüfen.",
+      "imageUpload": "Eigenes Vorschaubild",
+      "imageReplace": "Vorschaubild ersetzen",
+      "imageAutomatic": "Bild automatisch wählen",
+      "imageFailed": "Das Vorschaubild konnte nicht gespeichert werden."
+    },
+    "exchange": {
+      "title": "Feature-Texte als JSON",
+      "hint": "DE und EN gemeinsam exportieren, prüfen, importieren und auf frühere Fassungen zurücksetzen.",
+      "open": "JSON öffnen",
+      "file": "Datei wählen",
+      "export": "Exportieren",
+      "exportOnline": "Online-JSON laden",
+      "json": "Zweisprachiges JSON",
+      "importJson": "JSON für Prüfung und Import",
+      "preview": "Änderungen prüfen",
+      "import": "Geprüfte Fassung importieren",
+      "diff": "{{count}} Änderungen",
+      "diffDetail": "Hero: {{heroChanges}} · Abschnitte: {{sectionChanges}} · Karten: {{featureChanges}} · Bildtexte: {{captionChanges}}",
+      "errors": {
+        "stale": "Inzwischen wurde etwas anderes gespeichert. Bitte neu exportieren, Texte erneut einsetzen und wieder prüfen.",
+        "structure": "Abgelehnt: Aufbau, Fotos oder Studien wurden verändert. Es dürfen nur Texte geändert werden.",
+        "archived": "Abgelehnt: Eine Karte im JSON ist archiviert. Karte zuerst wiederherstellen oder aus dem JSON entfernen.",
+        "media": "Abgelehnt: Ein Bildtext gehört zu einem Foto, das es in dieser Sprache nicht gibt. Bitte neu exportieren.",
+        "tone": "Abgelehnt: „{{word}}“ passt nicht zu unserer Sprache ({{where}}).",
+        "intro": "Abgelehnt: Zu einem Bereich fehlt die Seite oder der Einleitungstext. Bitte neu exportieren und erneut prüfen."
+      },
+      "copy": "Kopieren",
+      "copied": "JSON in die Zwischenablage kopiert.",
+      "copyOnline": "Aktuelles JSON kopieren",
+      "copyingOnline": "Online-Stand wird geladen…",
+      "copiedOnline": "Aktueller Online-Stand kopiert."
+    },
+    "gallery": {
+      "title": "Galerie",
+      "hint": "Bilder zuerst, danach die automatisch kuratierten Features und zum Schluss die Forschung.",
+      "imagesTitle": "Bilder",
+      "featuresTitle": "Feature-Karten",
+      "featuresHint": "Werden automatisch aus dem Bereich übernommen. Die Texte bearbeitest du direkt an der Karte.",
+      "studiesTitle": "Die Forschung dahinter",
+      "addImage": "Foto hinzufügen",
+      "replace": "Bild ersetzen",
+      "replaced": "Das Bild ist überall ersetzt.",
+      "replaceFailed": "Das Bild konnte nicht ersetzt werden.",
+      "addStudy": "Studie verlinken",
+      "pickStudy": "Studie auswählen",
+      "noStudies": "Noch keine veröffentlichten Studien.",
+      "cancel": "Abbrechen",
+      "caption": "Bildtext",
+      "imageItem": "Foto",
+      "studyMissing": "Studie fehlt: {{slug}}",
+      "moveUp": "Nach vorn",
+      "moveDown": "Nach hinten",
+      "remove": "Entfernen"
+    },
+    "history": {
+      "open": "Verlauf",
+      "title": "Frühere Fassungen",
+      "empty": "Noch keine frühere Fassung.",
+      "restore": "Zurückholen",
+      "restored": "Frühere Fassung ist wieder live."
+    },
+    "search": {
+      "label": "Inhalte durchsuchen",
+      "placeholder": "Seite oder Feature suchen…",
+      "pages": "Seiten",
+      "none": "Nichts gefunden."
+    },
+    "localeMissing": "{{locale}} anlegen"
+  },
+  "billing": {
+    "groupTitle": "Bezahlung",
+    "pricingRowTitle": "Preise & Einrichtung",
+    "pricingRowSubtitle": "Was Elija OS kostet — transparent erklärt"
+  },
+  "tenant": {
+    "groupTitle": "Mandant",
+    "rowTitle": "Aktiver Mandant",
+    "rowSubtitle": "Familie wechseln, in der du arbeitest",
+    "drawerTitle": "Mandant wechseln"
+  },
+  "stripeLive": {
+    "rowTitle": "Stripe Live",
+    "rowSubtitle": "Vom Testmodus auf echte Zahlungen umstellen",
+    "drawerTitle": "Stripe Live",
+    "description": "Alles für echte Zahlungen: Key-Modus, Webhook-Secrets, beide Kataloge, Anlegen, 1-€-Probe und Rückfall.",
+    "mode": {
+      "live": "Live-Key aktiv — echte Karten werden belastet.",
+      "test": "Test-Key aktiv — es fließt kein echtes Geld.",
+      "missing": "Kein Stripe-Key hinterlegt."
+    },
+    "readyBody": "Live-Modus ist bereit. Der Checkout belastet echte Karten.",
+    "notReadyBody": "Live-Modus ist noch nicht bereit. Bitte zuerst die Punkte unten klären.",
+    "blockers": {
+      "secret-key-missing": "STRIPE_SECRET_KEY hinterlegen.",
+      "secret-key-is-test": "Test-Key durch den Live-Key (sk_live_…) ersetzen.",
+      "catalogue-incomplete": "Im Live-Katalog fehlen noch Preise — Anlegen starten.",
+      "prod-webhook-secret-missing": "STRIPE_WEBHOOK_SECRET_PROD aus dem Live-Webhook hinterlegen."
+    },
+    "webhookTitle": "Webhook-Adresse",
+    "copyUrl": "Adresse kopieren",
+    "previewSecret": "Preview-Secret",
+    "prodSecret": "Live-Secret",
+    "present": "vorhanden",
+    "missing": "fehlt",
+    "testProductsTitle": "Test-Katalog (Quelle)",
+    "liveProductsTitle": "Live-Katalog",
+    "noPrice": "kein Preis",
+    "emptyCatalogue": "Noch keine Einträge.",
+    "reportTitle": "Letzter Lauf",
+    "actions": {
+      "reuse_row": "schon verknüpft",
+      "relink_existing_price": "neu verknüpft",
+      "create": "neu angelegt"
+    },
+    "provisionCta": "Live-Preise anlegen",
+    "provisionDone": "Live-Katalog aktualisiert ({{count}} Produkte).",
+    "probeCta": "1-€-Live-Probe",
+    "probeHelp": "Belastet 1 € auf deiner eigenen Karte, damit du den Live-Weg komplett prüfen kannst. Danach in Stripe erstatten.",
+    "descriptorCta": "Kontoauszug-Text korrigieren",
+    "descriptorHelp": "Schreibt \"ELIJA OS\" auf jedes Live-Produkt, damit auf dem Kontoauszug nie das andere Produkt steht.",
+    "descriptorDone": "Kontoauszug-Text auf {{count}} Produkt(en) aktualisiert.",
+    "archiveProbeCta": "1-€-Probe archivieren",
+    "archiveProbeHelp": "Entfernt den Probe-Preis aus dem Live-Katalog, sobald du fertig getestet hast.",
+    "archiveProbeDone": "{{count}} Probe-Preis(e) archiviert.",
+    "rollbackCta": "Live-Katalog deaktivieren",
+    "rollbackHelp": "Notbremse: blendet alle Live-Produkte aus, kein Checkout startet mehr. Preis-IDs bleiben erhalten.",
+    "rollbackDone": "{{count}} Live-Produkte deaktiviert."
+  },
+  "onboardingFunnel": {
+    "rowTitle": "Onboarding-Funnel",
+    "rowSubtitle": "Fortschritt der Käufer und sichere Vorschau",
+    "drawerTitle": "Onboarding-Funnel",
+    "description": "Wer gekauft hat, wie weit er gekommen ist, und ein Probelauf der geführten Einrichtung, der nichts schreibt.",
+    "previewHint": "Die Vorschau läuft komplett im Speicher. Es wird nichts gespeichert und keine Familiendaten berührt.",
+    "previewGuided": "Geführte Einrichtung ansehen",
+    "previewParked": "Stellplatz ansehen",
+    "reset": "Meine Einrichtung zurücksetzen",
+    "resetDone": "Deine Einrichtung ist zurückgesetzt — /welcome startet neu.",
+    "failed": "Der Funnel konnte nicht geladen werden.",
+    "paid": "Bezahlt",
+    "completed": "Fertig",
+    "inProgress": "Läuft",
+    "stalled": "Hängt",
+    "empty": "Noch keine bezahlten Familien."
+  },
+  "analytics": {
+    "rowTitle": "Analytics (Founder)",
+    "rowSubtitle": "Besuche, Städte, Uhrzeiten und Demo-Wege",
+    "drawerTitle": "Analytics (Founder)",
+    "description": "Cookiefreie Messung: keine Cookies, kein Speicher auf dem Gerät, kein Banner.",
+    "privacyNote": "Besucher werden serverseitig als täglich wechselnder Hash gebildet. Es werden keine IP-Adressen gespeichert, und nach 90 Tagen wird alles gelöscht.",
+    "range": {
+      "24h": "24 Stunden",
+      "7d": "7 Tage",
+      "30d": "30 Tage"
+    },
+    "visitors": "Besucher",
+    "pageviews": "Seitenaufrufe",
+    "demoSessions": "Demo-Starts",
+    "events": "Ereignisse",
+    "funnel": "Funnel",
+    "hours": "Uhrzeit (Berlin)",
+    "pages": "Seiten",
+    "cities": "Städte",
+    "countries": "Länder",
+    "devices": "Geräte",
+    "referrers": "Herkunft",
+    "campaigns": "Kampagnen",
+    "eventCounts": "Ereignisse im Detail",
+    "journeys": "Demo-Wege",
+    "visitorLabel": "Besucher {{number}}",
+    "unknownPlace": "Ort unbekannt",
+    "loading": "Wird geladen …",
+    "failed": "Die Analytics konnten nicht geladen werden.",
+    "empty": "Noch keine Daten.",
+    "truncated": "Nur die neuesten Ereignisse werden gezeigt.",
+    "event": {
+      "pageview": "Seitenaufruf",
+      "demo_session_started": "Demo gestartet",
+      "view_switched_kid": "Zur Kinderansicht",
+      "view_switched_parent": "Zur Elternansicht",
+      "kid_activity_tapped": "Aktivität getippt",
+      "kid_micro_steps_opened": "Mikro-Schritte geöffnet",
+      "kid_micro_steps_completed": "Mikro-Schritte abgeschlossen",
+      "kid_veto_used": "Veto genutzt",
+      "kid_pause_used": "Pause geöffnet",
+      "kid_play_used": "Weitergemacht",
+      "kid_skip_used": "Als erledigt markiert",
+      "kid_delay_used": "Auf später verschoben",
+      "bear_spoke": "Bär hat gesprochen",
+      "founder_letter_opened": "Brief geöffnet",
+      "founder_letter_paged": "Im Brief geblättert",
+      "science_hub_opened": "Wissens-Hub geöffnet",
+      "pricing_opened": "Preise geöffnet",
+      "checkout_started": "Kasse gestartet",
+      "signup_started": "Registrierung gestartet",
+      "signup_completed": "Registrierung abgeschlossen"
+    }
+  },
+  "standardRollout": {
+    "rowTitle": "Standard-Aktivitäten verteilen",
+    "rowSubtitle": "Neue kuratierte Aktivitäten an bestehende Familien ausliefern",
+    "drawerTitle": "Standard-Aktivitäten verteilen",
+    "description": "Liefert neue Standard-Aktivitäten samt Mikroschritten an alle bestehenden Familien. Es wird nur ergänzt: eigene Änderungen bleiben unberührt, gelöschte Aktivitäten kommen nicht zurück.",
+    "founderOnly": "Nur der Founder kann Standard-Aktivitäten verteilen.",
+    "errorHeader": "Verteilen fehlgeschlagen",
+    "previewHeader": "Vorschau",
+    "previewSummary": "{{families}} Familien · {{standard}} Standard-Aktivitäten · {{missing}} fehlen noch",
+    "familyCounts": "{{activities}} Akt. · {{steps}} Schritte",
+    "skippedEmpty": "{{count}} leere Konten ohne Erstausstattung werden übersprungen.",
+    "nothingPending": "Alle Familien sind aktuell.",
+    "lastRun": "Zuletzt verteilt: {{count}} Einträge.",
+    "runButton": "Jetzt abgleichen",
+    "runDone": "Standard-Aktivitäten verteilt."
+  },
+  "featureCatalog": {
+    "rowTitle": "Feature-Karten",
+    "rowSubtitle": "Texte, Reihenfolge, ausblenden und zurückholen",
+    "drawerTitle": "Feature-Karten",
+    "description": "Jede Feature-Karte, die im Founders Hub und unter /features erklärt wird."
+  },
+  "autoLog": {
+    "title": "Der Tag fragt mit",
+    "description": "Beim Abhaken stellt der Bär eine kurze Frage (Essen, Gewicht, Medizin, Schlaf) und legt die Antwort im Tag ab.",
+    "voiceTitle": "Talker-Stimme voreingestellt",
+    "voiceDescription": "In der Elternansicht ist der Lautsprecher gleich an. Der Knopf im Drawer entscheidet weiter selbst.",
+    "row": "Der Tag fragt mit"
+  },
+  "appleHealth": {
+    "title": "Apple-Health-Import",
+    "description": "Puls, Sauerstoff, Herzratenvariabilität und Schlaf vom iPhone oder der Apple Watch automatisch an Elija OS senden. Sehr auffällige Werte (Puls über 140 und Sauerstoff unter 92 %) wecken den Bären.",
+    "disclaimerTitle": "iOS-Hintergrundlimits — darum zwei parallele Streams",
+    "disclaimer": "Apple bietet weder für Kurzbefehle einen Hintergrund-Trigger „neue Gesundheitsprobe“ noch garantierte Hintergrundlieferung für Drittanbieter-Apps. Wir betreiben daher ZWEI unabhängige Pipelines auf denselben Endpoint: einen kontinuierlichen App-Stream (Health Auto Export, ~5 Min) und ein redundantes Kurzbefehl-Netz (stündlich + verhaltensbasiert). Drosselt iOS das eine, füttert das andere weiter den Bären.",
+    "tokenLabel": "Token",
+    "notConfigured": "— nicht eingerichtet —",
+    "lastRotated": "Zuletzt rotiert {{date}}",
+    "generate": "Token generieren",
+    "rotate": "Token rotieren",
+    "rotated": "Neues Token erzeugt. Bitte in BEIDE Systeme (Health Auto Export + Kurzbefehl) einfügen.",
+    "rotateFailed": "Token konnte nicht rotiert werden.",
+    "recipe": "Einrichtung (Dual-Stream)",
+    "primaryTitle": "Primärer Stream — Health Auto Export (kontinuierlich, ~5 Min)",
+    "primaryIntro": "Eine App-Store-App auf dem Hub-iPhone, die einen HealthKit-Hintergrund-Observer betreibt und Werte an unseren Endpoint POSTet. Das Arbeitspferd.",
+    "primaryStep1": "Auf dem Hub-iPhone den App Store öffnen und „Health Auto Export — JSON + CSV“ von Lybron Sobers installieren. Ist auf dem Gerät eine Kinder-Apple-ID, löst der Kauf „Kaufanfrage“ aus — auf dem Eltern-iPhone freigeben.",
+    "primaryStep2": "Den In-App-Upgrade „Premium“ / „Automationen“ kaufen (einmalig, ~25 €/Jahr) — Pflicht für REST-API-Automationen.",
+    "primaryStep3": "In der App: Automations → + → REST API. Name: „ElijaOS Stream“.",
+    "primaryStep4": "URL: Endpoint unten einfügen. Methode: POST. Headers: die beiden Custom-Header unten setzen (Secret + Family-Token). Content-Type: application/json.",
+    "primaryStep5": "Data Type: Health Metrics. Auswählen: Heart Rate, Heart Rate Variability, Oxygen Saturation, Respiratory Rate, Sleep Analysis. Export Format: JSON. Aggregation: per-sample (NICHT summarized).",
+    "primaryStep6": "Sync Cadence: alle 5 Minuten. Batch Requests: AN. Speichern. „Manual Test“ ausführen — Antwort sollte HTTP 200 mit `{ ok: true, schema: \"health_auto_export\", inserted: N }` sein.",
+    "primaryStep7": "Der App in iOS die HealthKit-Lesefreigabe für alle Metriken erteilen (Einstellungen → Health → Datenzugriff & Geräte → Health Auto Export → alles aktivieren). App im Hintergrund laufen lassen, Hub-iPhone am Ladegerät.",
+    "backupTitle": "Backup-Stream — iOS-Kurzbefehle (Redundanz-Netz)",
+    "backupIntro": "Gleicher Endpoint, anderer Transportweg. Drosselt iOS den Health-Auto-Export-Hintergrundtask, halten diese Kurzbefehle den Datenfluss aufrecht. Bitte NICHT entfernen.",
+    "shortcutPushTitle": "Kurzbefehl A — Stündlicher Sweep (Grundabdeckung)",
+    "shortcutPushSteps": "Einen Kurzbefehl bauen, der die letzten Werte für Puls, SpO2, HRV, Sleep Score und Schlafanalyse holt und an die URL unten POSTet. Dann 24 persönliche Automationen anlegen (Kurzbefehle → Automation → + → Persönliche Automation → Tageszeit) — eine pro Stunde — jeweils „Sofort ausführen“, Mitteilungen AUS. Ergibt 24 Übertragungen/Tag, ~0–60 Min alt.",
+    "shortcutHourlyTitle": "Kurzbefehl B — Verhaltens-Trigger (Übergangs-Abdeckung)",
+    "shortcutHourlySteps": "Persönliche Automationen anlegen, die denselben Kurzbefehl starten bei: (1) Fokus-Wechsel, (2) Ladegerät verbunden/getrennt, (3) Workout gestartet/beendet, (4) App geöffnet (Elija OS, Mail, WhatsApp), (5) optional NFC-Tag berührt. Jedes Ereignis = eine extra Übertragung, genau in den Übergangsmomenten vor möglichen Meltdowns.",
+    "url": "URL (für beide Streams identisch)",
+    "method": "Methode",
+    "headers": "Header (für beide Streams identisch)",
+    "secretHint": "Den Übertragungsschlüssel gibt dir der Familien-Admin. Bitte nie öffentlich teilen.",
+    "bodyTemplate": "JSON-Body-Vorlage für den Kurzbefehl (Health Auto Export baut seinen Body selbst)",
+    "supportedKeys": "Unterstützte Schlüssel: heart_rate, spo2, hrv, sleep_phase, sleep_score, respiratory_rate, glucose.",
+    "copy": "Kopieren",
+    "copied": "Kopiert!",
+    "apiCredentials": "API-Zugangsdaten",
+    "setupHaeButton": "Health Auto Export einrichten",
+    "setupShortcutsButton": "iOS-Kurzbefehle einrichten",
+    "copyHeaderName": "Header-Name kopieren",
+    "secretNotConfiguredTitle": "Ingest-Secret fehlt",
+    "secretNotConfiguredBody": "Der gemeinsame Übertragungsschlüssel ist auf dem Server noch nicht hinterlegt. Bitte melde dich bei uns über das Kontaktformular – wir richten ihn ein.",
+    "secretLoading": "Lade Secret…",
+    "whatTitle": "Was passiert hier?",
+    "whatBody": "Dein iPhone schickt Gesundheitswerte regelmäßig an Elija OS. Dafür richtest du einmal eine App ein und hinterlegst einen persönlichen Schlüssel. Danach läuft alles von allein.",
+    "step1Title": "Schritt 1: Schlüssel erzeugen",
+    "step1Body": "Der Schlüssel verbindet dein iPhone sicher mit eurer Familie. Teile ihn mit niemandem.",
+    "step2Title": "Schritt 2: Übertragung einrichten",
+    "step2Body": "Wähle zuerst die Haupt-App. Die Kurzbefehle sind ein Sicherheitsnetz, falls iOS die App im Hintergrund bremst.",
+    "primaryBadge": "Empfohlen",
+    "backupBadge": "Zusätzlich",
+    "techTitle": "Technische Angaben",
+    "techBody": "Diese Werte kopierst du in die App bzw. in den Kurzbefehl."
+  },
+  "beta": {
+    "label": "Beta",
+    "info": "Was bedeutet Beta?",
+    "title": "Beta",
+    "kicker": "Du bist früh dabei.",
+    "intro": "Diese Funktion entwickeln wir gerade gemeinsam mit einer kleinen Gruppe von Beta-Testerinnen und Beta-Testern. Du siehst sie vor allen anderen.",
+    "meaningTitle": "Was das für dich heißt",
+    "meaningBody": "Du kannst sie schon jetzt nutzen. Sie ist aber noch nicht zu 100 % ausgereift: Manches kann sich ändern, holpern oder später schöner werden.",
+    "feedbackTitle": "Deine Rückmeldung formt sie mit",
+    "feedbackBody": "Was klappt, was nervt, was fehlt? Schreib uns. Jede Nachricht lesen wir persönlich – und oft landet sie direkt in der nächsten Version.",
+    "feedbackCta": "Feedback geben",
+    "thanks": "Danke, dass du mit uns Neuland betrittst."
+  },
+  "translationStatus": {
+    "rowTitle": "Übersetzungsstand",
+    "rowSubtitle": "Englisch: übersetzt, veraltet, fehlt",
+    "drawerTitle": "Übersetzungsstand",
+    "description": "Aktivitätsnamen je Familie auf Englisch.",
+    "loading": "Lädt …",
+    "error": "Gerade nicht verfügbar.",
+    "counts": "{{translated}} von {{total}} übersetzt · {{stale}} veraltet · {{missing}} fehlen"
   }
 }

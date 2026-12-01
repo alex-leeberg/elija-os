@@ -38,5 +38,10 @@ export const getMyLocale = createServerFn({ method: "POST" })
       .eq("id", userData.user.id)
       .maybeSingle();
 
-    return { locale: (profile?.locale as "en" | "de" | undefined) ?? "en" };
+    // German-speaking launch market: a profile without a stored locale is NOT
+    // an English user. `null` means "never chose", so the client keeps its own
+    // resolved language instead of being force-flipped.
+    const stored = profile?.locale as "en" | "de" | null | undefined;
+    return { locale: stored ?? null };
   });
+

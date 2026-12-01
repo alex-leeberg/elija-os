@@ -29,7 +29,9 @@
     "pickValue": "Wert wählen",
     "pickMeasurement": "Messwert wählen",
     "minTimeError": "Start nicht vor {{time}} möglich.",
-    "editText": "Text bearbeiten"
+    "editText": "Text bearbeiten",
+    "typeInstead": "Wert eintippen",
+    "useWheel": "Rad benutzen"
   },
   "units": {
     "kg": "kg",
@@ -44,5 +46,36 @@
     "title": "{{name}} macht gerade Winterschlaf.",
     "body": "Füttere {{name}} mit einem Fisch (1 Credit), um ihn aufzuwecken.",
     "cta": "Fisch einwerfen"
-  }
+  },
+  "wallet": {
+    "badgeAria": "Fisch-Guthaben: {{fish}}. Fisch-Zentrale öffnen",
+    "badgeAriaEmpty": "Fisch-Guthaben leer — der Bär schläft. Fisch-Zentrale öffnen"
+  },
+  "chat": {
+    "open": "Chat mit dem Bären öffnen",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "year": "Jahr",
+    "loading": "Unterhaltung wird geladen…",
+    "loadFailed": "Die Unterhaltung konnte nicht geladen werden.",
+    "empty": "Noch keine Nachrichten in {{year}}. Schreib unten Hallo.",
+    "placeholder": "Nachricht an den Bären…",
+    "send": "Nachricht senden",
+    "sending": "Wird gesendet…",
+    "scrollLatest": "Zur neuesten Nachricht",
+    "showWatchdog": "Systemmeldungen zeigen",
+    "hideWatchdog": "Systemmeldungen ausblenden",
+    "bearName": "Bär",
+    "caregiver": "Bezugsperson",
+    "sendFailed": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen."
+  },
+  "languageHint": "Elija OS läuft auf Deutsch. Du kannst die Sprache jederzeit wechseln.",
+  "languageHintAria": "Sprache ändern",
+  "languageSwitchTo": "Auf {{language}} umstellen",
+  "dismiss": "Ausblenden",
+  "copied": "Kopiert",
+  "languageActiveAria": "Sprache: {{language}} — ändern",
+  "languageActive": "Du liest auf {{language}}. Tippe, um die Sprache zu wechseln.",
+  "languageDrawerHint": "Wähle, in welcher Sprache du Elija OS liest. Deine Wahl gilt auf diesem Gerät.",
+  "languageMoreSoon": "Weitere Sprachen folgen."
 }

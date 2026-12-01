@@ -17,7 +17,7 @@ export function renderErrorPage(): string {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d254d" />
+    <meta name="theme-color" content="#0A192F" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Elija OS</title>
@@ -27,7 +27,7 @@ export function renderErrorPage(): string {
         margin: 0;
         padding: 0;
         height: 100%;
-        background: #0d254d;
+        background: #0A192F;
         color: #ffffff;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
@@ -77,7 +77,7 @@ export function renderErrorPage(): string {
       }
       .primary {
         background: #ffffff;
-        color: #0d254d;
+        color: #0A192F;
       }
       .secondary {
         background: rgba(255, 255, 255, 0.12);

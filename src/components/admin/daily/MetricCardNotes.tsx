@@ -43,7 +43,7 @@ export function MetricCardNotes({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        "rounded-2xl border border-border glass-slate p-4 text-card-foreground shadow-sm",
         className,
       )}
     >
@@ -51,7 +51,7 @@ export function MetricCardNotes({
         <h3 className="flex items-center gap-2 text-sm font-semibold tracking-normal">
           <NotebookPen className="h-4 w-4" aria-hidden /> Notes
         </h3>
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+        <span className="text-sm uppercase tracking-wide text-muted-foreground">
           {otherEntries.length + (ownValue?.trim() ? 1 : 0)} entries
         </span>
       </header>
@@ -63,7 +63,7 @@ export function MetricCardNotes({
           className="mt-3 flex w-full items-start justify-between gap-2 rounded-2xl border border-border bg-background px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="block text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Your entry
             </span>
             <span className="line-clamp-2 text-foreground">{ownValue}</span>
@@ -137,7 +137,7 @@ export function MetricCardNotes({
 
       {otherEntries.length > 0 ? (
         <div className="mt-3 border-t border-border/60 pt-3">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Other admins
           </p>
           <EntryStackList entries={otherEntries} />

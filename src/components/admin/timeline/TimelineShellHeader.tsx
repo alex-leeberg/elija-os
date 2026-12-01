@@ -1,14 +1,33 @@
 /**
- * Epic UI Refactor — shared header rendered by both /admin/timeline and
+ * Epic UI Refactor — shared header rendered by both the Life Timeline board and
  * /admin/somatogram so switching the 3-way slider feels like a continuous SPA
- * shell. The page title, info-glow disc, and primary action row stay identical.
+ * shell.
+ *
+ * Exoskeleton Brain pass: the header now follows the Apple Health benchmark —
+ * only the view switcher and the primary "log" action stay visible; every
+ * secondary action lives behind a single polished dropdown.
  */
 import type { ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { AlarmClock, Eye, EyeOff, Info, Plus } from "lucide-react";
+import {
+  AlarmClock,
+  Download,
+  Eye,
+  EyeOff,
+  Info,
+  MoreHorizontal,
+  Plus,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ViewSwitcher, type ShellView } from "./ViewSwitcher";
 
 export type ShellRiskBand = "low" | "moderate" | "elevated" | "high" | null;
@@ -34,70 +53,84 @@ export function TimelineShellHeader({
   showEmptyToggle,
   onCreateDay,
   exportSlot,
+  onOpenExport,
   syncSlot,
   interactionModeSlot,
+  filterSlot,
+  hideTitle = false,
+  timelineTo = "/admin/timeline",
 }: {
   activeView: ShellView;
   riskBand: ShellRiskBand;
   onOpenInfo: () => void;
   onOpenReminders: () => void;
-  /** Only rendered on /admin/timeline. */
+  /** Only rendered on the timeline view. */
   showEmptyToggle?: { value: boolean; onToggle: () => void };
-  /** Only rendered on /admin/timeline. */
+  /** Only rendered on the timeline view. */
   onCreateDay?: () => void;
-  /** Pre-rendered export menu (timeline only — needs day data). */
+  /**
+   * Headless export surface (the export drawer itself). It renders no trigger;
+   * the trigger lives inside the "more actions" dropdown via `onOpenExport`.
+   */
   exportSlot?: ReactNode;
-  /** Phase 1.4 — Sync indicator badge (rendered inline with the H1). */
+  /** Opens the export drawer from the dropdown. */
+  onOpenExport?: () => void;
+  /** Phase 1.4 — Sync indicator badge. */
   syncSlot?: ReactNode;
-  /** Somatogram-only Pan/Inspect segmented toggle. Rendered inline with the
-   *  Info / Sync icons so the toggle doesn't consume any vertical space in
-   *  the chart body (PO mandate). */
+  /** Somatogram-only Pan/Inspect segmented toggle. */
   interactionModeSlot?: ReactNode;
+  /** Brain-only filter controls, visually joined to this command bar. */
+  filterSlot?: ReactNode;
+  /** Hidden when a host (Brain dashboard hero) already renders the title. */
+  hideTitle?: boolean;
+  /**
+   * Where Timeline/Calendar switching navigates. The Brain dashboard passes
+   * `/admin/brain` so switching views never leaves the dashboard.
+   */
+  timelineTo?: "/admin/timeline" | "/admin/brain";
 }) {
-
   const { t } = useTranslation(["history"]);
   const navigate = useNavigate();
 
   function handleViewSelect(v: ShellView) {
     if (v === activeView) return;
-    if (v === "somatogram") {
+    if (v === "somatogram" && timelineTo !== "/admin/brain") {
       void navigate({ to: "/admin/somatogram" });
       return;
     }
     void navigate({
-      to: "/admin/timeline",
+      to: timelineTo,
       // route validateSearch normalises tags/cond defaults
-      search: { view: v } as never,
+      search: ((prev: Record<string, unknown>) => ({
+        ...prev,
+        view: v,
+      })) as never,
     });
   }
 
+
+  const moreLabel = t("history:timeline.moreActions", {
+    defaultValue: "More actions",
+  });
   const infoLabel = t("history:timeline.openInfo", {
     defaultValue: "Open info & forecast",
   });
 
   return (
     <header className="flex flex-col gap-3 min-w-0">
-      <div className="flex items-center gap-2 min-w-0">
-        <h2 className="flex-1 truncate text-xl font-semibold tracking-tight sm:text-2xl">
-          {t("history:timeline.title")}
-        </h2>
-        <button
-          type="button"
-          onClick={onOpenInfo}
-          aria-label={infoLabel}
-          title={infoLabel}
-          className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-card text-foreground transition-all hover:bg-muted/40",
-            riskRing(riskBand),
-          )}
-        >
-          <Info className="h-4 w-4" aria-hidden="true" />
-        </button>
-        {syncSlot}
-      </div>
+      {!hideTitle && (
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="flex-1 truncate text-xl font-semibold tracking-tight sm:text-2xl">
+            {t("history:timeline.title")}
+          </h2>
+          {syncSlot}
+        </div>
+      )}
 
-      <div className="flex flex-wrap items-center gap-2 min-w-0">
-        <ViewSwitcher active={activeView} onSelect={handleViewSelect} />
+      <div className={cn("grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2", hideTitle && "brain-command-row")}>
+        <div className={hideTitle ? "brain-command-switcher" : undefined}>
+          <ViewSwitcher active={activeView} onSelect={handleViewSelect} />
+        </div>
 
         {interactionModeSlot ? (
           <div className="flex min-w-0 shrink items-center gap-1.5">
@@ -105,80 +138,74 @@ export function TimelineShellHeader({
           </div>
         ) : null}
 
+        {hideTitle ? <div className="brain-command-filters min-w-0">{filterSlot}</div> : null}
 
+        <div className={cn("ml-auto flex items-center gap-2", hideTitle && "brain-command-actions")}>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={moreLabel}
+              title={moreLabel}
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 glass-slate text-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                riskRing(riskBand),
+              )}
+            >
+              <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onSelect={() => onOpenInfo()} className="gap-2">
+                <Info className="h-4 w-4" aria-hidden="true" />
+                <span>{infoLabel}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onOpenReminders()} className="gap-2">
+                <AlarmClock className="h-4 w-4" aria-hidden="true" />
+                <span>{t("history:timeline.reminders")}</span>
+              </DropdownMenuItem>
+              {showEmptyToggle && (
+                <DropdownMenuItem
+                  onSelect={() => showEmptyToggle.onToggle()}
+                  className="gap-2"
+                >
+                  {showEmptyToggle.value ? (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{t("history:timeline.showEmpty")}</span>
+                </DropdownMenuItem>
+              )}
+              {onOpenExport && (
+                <DropdownMenuItem onSelect={() => onOpenExport()} className="gap-2">
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {t("history:timeline.export.triggerLabel", {
+                      defaultValue: "Export",
+                    })}
+                  </span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-        <IconActionButton
-          onClick={onOpenReminders}
-          label={t("history:timeline.reminders")}
-          ariaLabel={t("history:timeline.openReminders")}
-        >
-          <AlarmClock className="h-4 w-4" aria-hidden="true" />
-        </IconActionButton>
-
-        {showEmptyToggle && (
-          <IconActionButton
-            onClick={showEmptyToggle.onToggle}
-            label={t("history:timeline.showEmpty")}
-            ariaLabel={t("history:timeline.showEmpty")}
-            pressed={showEmptyToggle.value}
-          >
-            {showEmptyToggle.value ? (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            )}
-          </IconActionButton>
-        )}
-
-        {exportSlot}
-
-        {onCreateDay && (
-          <IconActionButton
-            onClick={onCreateDay}
-            label={t("history:timeline.createDay")}
-            ariaLabel={t("history:timeline.createDayAria")}
-            primary
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </IconActionButton>
-        )}
+          {onCreateDay && (
+            <Button
+              type="button"
+              size="icon"
+              onClick={onCreateDay}
+              aria-label={t("history:timeline.createDayAria")}
+              title={t("history:timeline.createDay")}
+              className="h-11 w-11 shrink-0 rounded-full"
+            >
+              <Plus className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
       </div>
-    </header>
-  );
-}
 
-function IconActionButton({
-  onClick,
-  label,
-  ariaLabel,
-  children,
-  pressed = false,
-  primary = false,
-}: {
-  onClick: () => void;
-  label: string;
-  ariaLabel?: string;
-  children: ReactNode;
-  pressed?: boolean;
-  primary?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel ?? label}
-      aria-pressed={pressed || undefined}
-      title={label}
-      className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
-        primary
-          ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-          : pressed
-            ? "border-foreground bg-foreground text-background"
-            : "border-border bg-card text-foreground hover:bg-muted/40",
-      )}
-    >
-      {children}
-    </button>
+      {!hideTitle ? filterSlot : null}
+
+      {/* Headless: the export drawer itself, opened from the dropdown. */}
+      {exportSlot}
+    </header>
   );
 }

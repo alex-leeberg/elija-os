@@ -1,0 +1,2 @@
+- The standalone Tide Model page and its in-app overlay render one shared article so public claims, studies, and terminology cannot drift.
+- Tide sharing, copied prose and the designed A4 PDF derive from one typed document model shared with the article; media-specific layouts are allowed, duplicate prose or calculations are not.

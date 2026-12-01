@@ -244,13 +244,13 @@ function DayPanel({
   }, [items]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 text-card-foreground">
+    <div className="rounded-2xl border border-border glass-slate p-3 text-card-foreground">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-semibold">
             {label} · <span className="text-muted-foreground">{planDate}</span>
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {row
               ? t("planner:horizon.summary.withItems", {
                   count: items.length,
@@ -325,7 +325,7 @@ function DayPanel({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{it.label}</p>
                       {(it.start_time || it.end_time) && (
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                           {it.start_time?.slice(0, 5) ?? "—"}
                           {it.end_time ? ` – ${it.end_time.slice(0, 5)}` : ""}
                           {it.source !== "ai" ? ` · ${it.source}` : ""}

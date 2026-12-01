@@ -133,3 +133,74 @@ describe("kioskExitMachine — configuration", () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("kioskExitMachine — shared control (short tap vs long hold)", () => {
+  it("reports a short tap and still exits on a long hold", () => {
+    const onExit = vi.fn();
+    const onShortPress = vi.fn();
+    let t = 0;
+    const m = createKioskExitMachine({
+      onExit,
+      onShortPress,
+      tapCount: Number.POSITIVE_INFINITY,
+      longPressMs: 1000,
+      now: () => t,
+    });
+
+    // Short tap: the child's action, never an exit.
+    m.onPressStart();
+    t += 120;
+    m.onPressEnd();
+    expect(onShortPress).toHaveBeenCalledTimes(1);
+    expect(onExit).not.toHaveBeenCalled();
+
+    // Tapping many times never falls out of the kid view.
+    for (let i = 0; i < 12; i += 1) {
+      t += 30;
+      m.onTap();
+    }
+    expect(onExit).not.toHaveBeenCalled();
+
+    // Long hold: the parent's exit, and no child action on release.
+    m.onPressStart();
+    t += 1100;
+    m.tick();
+    expect(onExit).toHaveBeenCalledTimes(1);
+    m.onPressEnd();
+    expect(onShortPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report a short tap when the pointer left the control", () => {
+    const onShortPress = vi.fn();
+    let t = 0;
+    const m = createKioskExitMachine({ onExit: () => {}, onShortPress, longPressMs: 1000, now: () => t });
+    m.onPressStart();
+    t += 100;
+    m.onLeave();
+    m.onPressEnd();
+    expect(onShortPress).not.toHaveBeenCalled();
+  });
+
+  it("re-arms a toggle control so a second and third hold fire again", () => {
+    const onExit = vi.fn();
+    let t = 0;
+    const m = createKioskExitMachine({ onExit, onShortPress: () => {}, rearm: true, longPressMs: 2000, tapCount: Infinity, now: () => t });
+    for (let i = 1; i <= 3; i += 1) {
+      m.onPressStart();
+      t += 2100;
+      m.tick();
+      expect(onExit).toHaveBeenCalledTimes(i);
+      m.onPressEnd();
+      t += 500;
+    }
+  });
+
+  it("stays fired without rearm (overlay exit unmounts anyway)", () => {
+    const onExit = vi.fn();
+    let t = 0;
+    const m = createKioskExitMachine({ onExit, longPressMs: 1000, now: () => t });
+    m.onPressStart(); t += 1100; m.tick(); m.onPressEnd();
+    m.onPressStart(); t += 1100; m.tick();
+    expect(onExit).toHaveBeenCalledTimes(1);
+  });
+});

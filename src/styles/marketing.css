@@ -1,0 +1,606 @@
+/* Public marketing surfaces (landing, shared header/footer). */
+/* Light tone: same header/footer recoloured for light pages (legal, pricing, science). */
+.site-tone-light {
+  --features-article: oklch(0.985 0.004 250);
+  --features-article-foreground: oklch(0.22 0.04 262);
+  --features-article-muted: oklch(0.42 0.03 258);
+  --features-article-border: oklch(0.88 0.01 255);
+  --features-article-skeleton: oklch(0.22 0.04 262 / 0.08);
+}
+/* Sky tone: Tide page header melts into the light-blue sky of its artwork. */
+.marketing-header.site-tone-sky, .site-tone-sky {
+  --features-article: var(--tide-sky-header);
+  --features-article-foreground: oklch(0.24 0.06 255);
+  --features-article-muted: oklch(0.38 0.05 250);
+  --features-article-border: oklch(0.24 0.06 255 / 0.12);
+  --features-article-skeleton: oklch(0.24 0.06 255 / 0.08);
+  background: var(--tide-sky-header);
+}
+.marketing-header.site-tone-sky.marketing-header--scrolled { background: color-mix(in oklab, var(--tide-sky-header) 82%, transparent); }
+.site-footer--dark { background: color-mix(in oklab, var(--features-article) 82%, black); }
+.site-footer--light { background: oklch(0.965 0.006 250); }
+
+.marketing-header {
+  view-transition-name: marketing-header;
+  background: transparent;
+}
+.marketing-header--scrolled {
+  background: color-mix(in oklab, var(--features-article) 97%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 1px 0 var(--features-article-border);
+}
+.marketing-nav-active::after {
+  content: "";
+  position: absolute;
+  inset: auto 1rem 0.4rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #0088f2;
+  view-transition-name: marketing-nav-marker;
+}
+.marketing-cta {
+  background: #0088f2;
+  color: #ffffff;
+  box-shadow: 0 10px 30px -10px rgb(0 136 242 / 0.7);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.marketing-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -10px rgb(0 136 242 / 0.85); }
+.marketing-cta:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+
+.marketing-menu { background: var(--features-article); color: var(--features-article-foreground); }
+.marketing-menu-item { animation: marketing-rise 420ms cubic-bezier(.2,.8,.2,1) both; }
+
+.marketing-hero {
+  background:
+    radial-gradient(60% 50% at 80% 20%, rgb(0 136 242 / 0.28), transparent 70%),
+    radial-gradient(50% 40% at 10% 90%, color-mix(in oklab, var(--features-stage-accent) 30%, transparent), transparent 70%);
+}
+.marketing-tide {
+  background: linear-gradient(180deg, var(--features-article), var(--features-stage-mid));
+}
+.marketing-final {
+  background: radial-gradient(60% 80% at 50% 100%, rgb(0 136 242 / 0.3), transparent 70%);
+}
+.marketing-light { background: var(--features-stage-light); }
+.marketing-card-accent {
+  background: linear-gradient(160deg, rgb(0 136 242 / 0.22), color-mix(in oklab, var(--features-stage-mid) 60%, transparent));
+}
+.marketing-wave { fill: var(--features-article-skeleton); }
+/* Waves = current (sideways `translate`) + tide (vertical `scale` from the bottom).
+   Independent properties with co-prime durations and asymmetric easing, so the
+   motion speeds up and calms down and never visibly loops. Pure CSS, GPU only. */
+.marketing-wave { transform-box: fill-box; transform-origin: 50% 100%; will-change: translate, scale; }
+.marketing-wave--1 { opacity: 0.45; animation: mk-current 13s cubic-bezier(.45,0,.55,1) infinite alternate, mk-tide-soft 11s cubic-bezier(.3,0,.2,1) infinite; }
+.marketing-wave--2 { opacity: 0.7; animation: mk-current 10s cubic-bezier(.45,0,.55,1) infinite alternate-reverse, mk-tide-soft 9s cubic-bezier(.3,0,.2,1) -3s infinite; }
+.marketing-wave--3 { animation: mk-current-low 7s cubic-bezier(.45,0,.55,1) infinite alternate, mk-tide-flood 14s cubic-bezier(.3,0,.2,1) infinite; }
+
+/* Founder letter teaser: cream sheet (same paper as the Founder's Letter) slides in tilted. */
+.landing-root { --mk-paper: #fffbeb; }
+.mk-letter { background: var(--mk-paper); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.4); }
+.mk-letter-fade { max-height: 26rem; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.reveal-ready .mk-letter[data-reveal] { transform: translateY(48px) rotate(-3deg); transition: opacity 900ms ease, transform 1100ms cubic-bezier(.2,.8,.2,1); }
+.reveal-ready .mk-letter[data-reveal].is-visible { transform: none; }
+.mk-avatar-ring { border: 3px solid var(--mk-paper); box-shadow: 0 0 0 2px rgb(0 136 242 / 0.7), 0 0 24px rgb(0 136 242 / 0.45); }
+
+/* Tide level cards: hover lift + colour glow, click expands (grid columns). */
+.tide-cards { transition: grid-template-columns 520ms cubic-bezier(.2,.8,.2,1); }
+@media (max-width: 639px) { .tide-cards { grid-template-columns: repeat(5, 1fr) !important; } }
+.tide-card { --glow: oklch(0.85 0.1 165); background: color-mix(in oklab, var(--mk-raised) 60%, transparent);
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease, border-color 300ms ease, opacity 300ms ease; }
+.tide-card[data-level="1"], .tide-card-bar[data-level="1"] { --glow: oklch(0.83 0.15 85); }
+.tide-card[data-level="2"], .tide-card-bar[data-level="2"] { --glow: oklch(0.72 0.18 50); }
+.tide-card[data-level="3"], .tide-card-bar[data-level="3"] { --glow: oklch(0.63 0.22 30); }
+.tide-card[data-level="4"], .tide-card-bar[data-level="4"] { --glow: oklch(0.48 0.17 15); }
+.tide-card-bar[data-level="0"] { --glow: oklch(0.85 0.1 165); }
+.tide-card-bar { background: var(--glow); transition: width 600ms ease; }
+.tide-card-img { transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
+.tide-card.is-open, .tide-card:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 1px var(--glow), 0 18px 50px -18px var(--glow); }
+.tide-card:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+.tide-card-detail { animation: marketing-rise 420ms ease both; }
+@media (hover: hover) and (pointer: fine) {
+  .tide-cards:hover .tide-card:not(:hover):not(.is-open) { opacity: 0.72; }
+  .tide-card:hover { transform: translateY(-6px) scale(1.015); border-color: var(--glow); box-shadow: 0 18px 50px -18px var(--glow); }
+  .tide-card:hover .tide-card-img { transform: scale(1.06) translateX(-2%); }
+}
+
+.marketing-bubble { animation: marketing-float 6s ease-in-out infinite; }
+.marketing-bubble--parent { animation-delay: -3s; }
+
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.8,.2,1);
+}
+.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Visitor vs signed-in variants, decided before paint by SIGNED_IN_FLAG_SCRIPT. */
+.site-only-member { display: none; }
+.site-only-visitor { display: inline-flex; }
+html[data-elija-signed-in] .site-only-member { display: inline-flex; }
+html[data-elija-signed-in] .site-only-visitor { display: none; }
+
+/* A device with a stored sign-in is classified before the landing shows,
+   so a real family never sees a flash of marketing. */
+html[data-elija-session] .landing-root { visibility: hidden; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 260ms; }
+
+@keyframes marketing-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes marketing-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes mk-current { from { translate: -86px 0; } to { translate: 86px 0; } }
+@keyframes mk-current-low { from { translate: 60px 0; } to { translate: -60px 0; } }
+@keyframes mk-tide-soft { 0%, 100% { scale: 1 1; } 35% { scale: 1 1.22; } 55% { scale: 1 1.18; } }
+@keyframes mk-tide-flood { 0%, 100% { scale: 1 1; } 30% { scale: 1 1.4; } 50% { scale: 1 1.34; } }
+@keyframes marketing-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-wave, .marketing-bubble, .marketing-menu-item, .tide-card-detail { animation: none; }
+  .tide-cards, .tide-card, .tide-card-img, .tide-card-bar { transition: none; }
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* ---------- Key visuals: product-true scenes (kid tablet, parent phone, talker) ---------- */
+.kv-stage { --kv-navy: oklch(0.2 0.06 266); --kv-navy-2: oklch(0.27 0.06 262); --kv-line: oklch(0.6 0.05 255 / 0.35);
+  --kv-frame: oklch(0.9 0.012 250); --kv-glow: oklch(0.62 0.16 248 / 0.55); --kv-mint: oklch(0.93 0.07 165);
+  --kv-mint-ink: oklch(0.42 0.11 160); --kv-petrol: oklch(0.5 0.1 230); --kv-petrol-2: oklch(0.42 0.09 235);
+  --kv-flow: oklch(0.36 0.07 175); --kv-flow-ink: oklch(0.8 0.17 160); --kv-white: oklch(0.98 0.005 250); --kv-ink: oklch(0.2 0.06 266);
+  position: relative; isolation: isolate; }
+.kv-glow::before { content: ""; position: absolute; inset: 8% 6%; z-index: -1; border-radius: 40%;
+  background: radial-gradient(closest-side, var(--kv-glow), transparent); filter: blur(30px); }
+.kv-device { position: relative; background: linear-gradient(150deg, var(--kv-frame), oklch(0.7 0.02 250) 55%, var(--kv-frame));
+  box-shadow: 0 40px 80px -30px oklch(0.05 0.05 266 / 0.8), inset 0 0 0 1px oklch(1 0 0 / 0.6); }
+.kv-device::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, oklch(1 0 0 / 0.35), transparent 30%); mix-blend-mode: soft-light; }
+.kv-phone { border-radius: 15% / 7%; padding: 3.2%; aspect-ratio: 9 / 19.5; }
+.kv-screen { background: var(--kv-navy); color: var(--kv-white); overflow: hidden; position: relative; height: 100%; border-radius: 12.5% / 5.8%; display: flex; flex-direction: column; }
+.kv-island { width: 30%; height: 18px; border-radius: 999px; background: oklch(0.1 0.01 260); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.06); }
+.kv-status { height: 44px; flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 8%; font-size: 10px; font-weight: 600; color: var(--kv-white); }
+.kv-status > :last-child { justify-self: end; }
+.kv-batt { width: 18px; height: 8px; border-radius: 3px; border: 1.5px solid var(--kv-white); position: relative; }
+.kv-batt::after { content: ""; position: absolute; inset: 1px 4px 1px 1px; background: var(--kv-white); border-radius: 1px; }
+.kv-label { display: inline-block; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--kv-line); background: oklch(0.2 0.06 266 / 0.6); color: var(--kv-white); font-size: 13px; font-weight: 600; }
+/* ---------- Design rules (landing key visuals) ----------
+   R1 two surfaces only: deep (navy) + raised (lighter cobalt).
+   R2 sections alternate deep/raised with straight edges.
+   R3 a device box always takes the OTHER surface of its section; no glass rim.
+   R4 glow only on deep sections.
+   R5 equal device width per box; R6 pair box ends 16px below its lowest content row (measured), single 1:1,
+   hero without box (waves cut the phone).
+   R7 >=12% side margin. R8 box <= 64svh.
+   R9 only the device is clipped: bubbles live in .kv-layer above the box.
+   R10 bubbles sit outside the device, overlapping it by <= 1/4.
+   R11 bubble text 16px, avatar 32px. R12 max two bubbles at once. */
+.landing-root { --mk-deep: var(--features-article); --mk-raised: oklch(0.3 0.075 259); }
+.mk-surface-deep { background-color: var(--mk-deep); }
+.mk-surface-raised { background-color: var(--mk-raised); }
+.kv-box-wrap { position: relative; z-index: 10; margin-inline: auto; width: 100%; }
+.kv-box { position: relative; overflow: hidden; border-radius: 2rem; background: var(--mk-raised);
+  display: flex; flex-direction: column; align-items: center; max-height: 64svh; }
+.mk-surface-raised .kv-box { background: var(--mk-deep); }
+.mk-surface-raised .kv-glow::before { display: none; }
+/* Apple-style fixed formats: pair = 16:9 (4:3 on narrow screens), single = square; generous side air. */
+.kv-box--single { aspect-ratio: 1 / 1; padding-top: 14%; }
+.kv-box--single .kv-phone-w { width: 50%; }
+.kv-box--pair { height: 34rem; max-height: none; padding-top: 4%; justify-content: flex-start; }
+.kv-box-row { display: flex; justify-content: center; align-items: flex-start; gap: 5%; width: 100%; padding-inline: 13%; }
+.kv-box--pair .kv-label { padding: 0; border: 0; background: none; text-align: center; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.82 0.03 252); }
+/* Hero: no box. Phone stands free and the waves cut it from below. */
+.kv-box--bare { background: none; border-radius: 0; max-height: none; aspect-ratio: 1 / 1.3; padding-top: 12%; }
+.kv-box--bare .kv-phone-w { width: 72%; }
+.kv-glow--hero::before { inset: 22% 24% 18%; filter: blur(48px); opacity: 0.7; }
+.marketing-hero .kv-hero-col { margin-bottom: -6rem; }
+.marketing-hero > .kv-hero-waves { z-index: 30; }
+.kv-phone-w2 { width: 48%; }
+.kv-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.kv-touch { position: absolute; width: 34px; height: 34px; border-radius: 999px; background: oklch(1 0 0 / 0.45);
+  box-shadow: 0 0 0 2px oklch(1 0 0 / 0.8), 0 6px 18px oklch(0.05 0.05 266 / 0.6); transition: opacity 300ms ease, transform 300ms ease; pointer-events: none; }
+.kv-touch::after { content: ""; position: absolute; inset: -7px; border-radius: inherit; border: 3px solid var(--features-stage-accent);
+  clip-path: inset(0 100% 0 0); transition: clip-path 900ms linear; }
+.kv-touch.is-hold::after { clip-path: inset(0 0 0 0); }
+.kv-lift { transform: scale(1.04); box-shadow: 0 16px 30px -10px oklch(0.05 0.05 266 / 0.9); z-index: 2; }
+.kv-flash { box-shadow: 0 0 0 3px var(--features-stage-accent), 0 0 24px var(--features-stage-accent); }
+.kv-ink { color: var(--kv-white); }
+.kv-ink-dark { color: var(--kv-ink); }
+.kv-muted { color: oklch(0.82 0.03 252); }
+.kv-rail { background: var(--kv-navy-2); border: 1px solid var(--kv-line); }
+.kv-dock { background: var(--kv-navy-2); border: 1px solid var(--kv-line); }
+.kv-btn { background: oklch(0.32 0.05 258); border: 1px solid var(--kv-line); color: var(--kv-white); }
+.kv-btn-flow { background: var(--kv-flow); color: var(--kv-flow-ink); }
+@property --kv-pie { syntax: "<percentage>"; inherits: false; initial-value: 72%; }
+.kv-clock { --kv-pie: 72%; background: conic-gradient(var(--kv-navy-2) 0 calc(100% - var(--kv-pie)), var(--kv-white) calc(100% - var(--kv-pie)) 100%); box-shadow: inset 0 0 0 2px var(--kv-navy-2); }
+.kv-clock-run { animation: kv-pie 14s linear infinite; }
+.kv-clock-run.is-paused { animation-play-state: paused; }
+@keyframes kv-pie { from { --kv-pie: 72%; } to { --kv-pie: 4%; } }
+@media (prefers-reduced-motion: reduce) { .kv-clock-run { animation: none; } }
+.kv-thumb { border: 2px solid var(--kv-line); }
+.kv-mint { background: var(--kv-mint); color: var(--kv-ink); }
+.kv-mint-pill { background: var(--kv-mint-ink); color: var(--kv-white); }
+.kv-drain1-pill { background: oklch(0.88 0.09 75); color: oklch(0.38 0.09 60); }
+.kv-drain2-pill { background: oklch(0.86 0.08 30); color: oklch(0.4 0.13 28); }
+.kv-card { background: var(--kv-navy-2); border: 1px solid var(--kv-line); }
+.kv-tile { background: var(--kv-navy-2); border: 1px solid var(--kv-line); transition: transform 400ms ease, box-shadow 400ms ease; }
+.kv-tile.is-active { transform: scale(1.06); box-shadow: 0 0 0 3px var(--features-stage-accent); }
+.kv-bubble { background: linear-gradient(180deg, var(--kv-petrol), var(--kv-petrol-2)); color: var(--kv-white);
+  box-shadow: 0 18px 40px -16px oklch(0.05 0.05 266 / 0.9); border: 1px solid oklch(1 0 0 / 0.12); }
+.kv-pop { opacity: 0; transform: translateY(10px) scale(0.96); transition: opacity 500ms ease, transform 600ms cubic-bezier(.2,.8,.2,1); }
+.kv-pop.is-on { opacity: 1; transform: none; }
+.kv-float { animation: marketing-float 6s ease-in-out infinite; }
+.kv-wave span { display: inline-block; width: 3px; border-radius: 2px; background: var(--kv-white); animation: kv-bar 900ms ease-in-out infinite; }
+.kv-row { position: relative; transition: transform 700ms cubic-bezier(.2,.8,.2,1), box-shadow 400ms ease; }
+.kv-beam { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, var(--features-stage-accent), transparent);
+  opacity: 0; }
+.kv-beam.is-on { animation: kv-beam 900ms ease-out; }
+.kv-pulse { box-shadow: 0 0 0 0 var(--features-stage-accent); animation: kv-pulse 1.6s ease-out infinite; }
+.kv-overlay { background: oklch(0.2 0.06 266 / 0.97); transition: opacity 450ms ease, transform 500ms cubic-bezier(.2,.8,.2,1); }
+.kv-overlay:not(.is-off) { transition-delay: 300ms; }
+.kv-overlay.is-off { opacity: 0; transform: translateY(14%); pointer-events: none; }
+.kv-picto { background: var(--kv-white); }
+@keyframes kv-bar { 0%,100% { height: 4px; } 50% { height: 16px; } }
+@keyframes kv-beam { 0% { opacity: 0; transform: scaleX(0.2); } 40% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes kv-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--features-stage-accent) 70%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .kv-float, .kv-wave span, .kv-pulse, .kv-beam.is-on { animation: none; }
+  .kv-pop, .kv-row, .kv-overlay, .kv-tile, .kv-touch, .kv-touch::after { transition: none; }
+}
+/* R13: header never see-through on phones. */
+@media (max-width: 767px) { .marketing-header--scrolled:not(.site-tone-sky) { background: var(--features-article); } }
+/* Miniature device captions (decorative mock, aria-hidden). */
+.kv-cap-sm { font-size: 11px; line-height: 1.2; }
+
+/* Act 3: free phone, bottom fades into the surface instead of a hard cut. */
+.kv-box.kv-box--free, .mk-surface-raised .kv-box.kv-box--free { background: none; border-radius: 0; overflow: visible; max-height: none; padding-top: 6%; }
+.kv-box--free .kv-phone-w { width: 60%; filter: drop-shadow(0 18px 24px oklch(0.08 0.03 266 / 0.55)) drop-shadow(0 60px 80px oklch(0.08 0.03 266 / 0.45)); }
+@media (max-width: 767px) { .kv-box--free .kv-phone-w { width: 80%; } .kv-box.kv-box--free { padding-top: 14%; } }
+.mk-surface-raised .kv-glow--free::before { display: block; inset: 14% 10% 20%; filter: blur(56px); background: radial-gradient(closest-side, oklch(0.78 0.13 210 / 0.45), transparent); }
+/* Theme showcase stands cleanly on the lighter surface; other scenes retain their shadows. */
+.kv-theme-switch .kv-box--free .kv-phone-w { filter: none; box-shadow: none; }
+/* Act 4: upright free phone, cut by the wave into the founder letter. */
+.kv-chat-col { margin-bottom: -9rem; translate: 0 2rem; position: relative; z-index: 10; }
+.kv-chat-section > .kv-chat-waves { z-index: 30; }
+.kv-chat-phone .kv-screen { background: oklch(0.17 0.05 266); }
+.kv-live-head { background: oklch(0.14 0.02 260); box-shadow: 0 0 0 1px oklch(0.62 0.16 248 / 0.6), 0 10px 30px -10px oklch(0.62 0.16 248 / 0.7); }
+.kv-live-ring { box-shadow: 0 0 0 2px oklch(0.8 0.15 80); }
+.kv-live-batt { background: oklch(0.45 0.08 30); transition: background 600ms ease; }
+.kv-live-batt.is-low { background: oklch(0.42 0.12 25); }
+.kv-live-bar { background: oklch(0.7 0.02 250 / 0.6); transition: background 600ms ease; }
+.kv-live-bar.is-on { background: oklch(0.82 0.17 150); }
+.kv-live-pct { color: oklch(0.85 0.12 50); }
+.kv-live-trash { background: oklch(0.95 0.01 250); color: var(--kv-ink); }
+.kv-live-veto { background: oklch(0.85 0.05 10); color: oklch(0.38 0.12 15); }
+.kv-live-row { border: 1px solid oklch(1 0 0 / 0.25); }
+.kv-chat-history { background: var(--kv-frame); color: var(--kv-ink); }
+.kv-chat-veto { background: var(--destructive); color: var(--destructive-foreground); }
+.kv-chat-energy { background: var(--destructive); color: var(--destructive-foreground); }
+.kv-chat-parent { background: var(--bright); color: var(--bright-foreground); }
+.kv-chat-now { transition: box-shadow 600ms ease; }
+.kv-chat-now.is-adapted { box-shadow: 0 0 0 2px var(--kv-mint-ink), 0 0 18px oklch(0.82 0.17 150 / 0.5); }
+.kv-chat-voice { transform: translateX(16px); }
+.kv-chat-voice.is-on { transform: none; }
+.interview-drawer [data-admin-drawer-scroll] { min-height: 0; flex: 1; overscroll-behavior: contain; }
+.interview-article p { text-wrap: pretty; hyphens: none; }
+.interview-article h2, .interview-article h3 { text-wrap: balance; hyphens: none; }
+@media (prefers-reduced-motion: reduce) { .kv-chat-now { transition: none; } }
+
+/* Feature rail: hidden scrollbar, swipe stays native. */
+.mk-rail { scrollbar-width: none; }
+.mk-rail::-webkit-scrollbar { display: none; }
+
+/* Home page: header CTA waits until the hero CTA scrolls away; space stays reserved. */
+.marketing-cta--deferred { transition: opacity 220ms ease-out, transform 220ms ease-out, visibility 0s linear 0s; }
+.marketing-cta--deferred.is-hidden { opacity: 0; transform: translateY(4px); visibility: hidden; pointer-events: none; transition: opacity 180ms ease-in, transform 180ms ease-in, visibility 0s linear 180ms; }
+@media (prefers-reduced-motion: reduce) { .marketing-cta--deferred, .marketing-cta--deferred.is-hidden { transition: none; transform: none; } }
+
+/* Science bridge: gentle glow pulse on the Elija OS bridge path */
+@keyframes science-bridge-pulse {
+  0%, 100% { stroke-opacity: 0.55; }
+  50% { stroke-opacity: 1; }
+}
+.science-bridge-path { animation: science-bridge-pulse 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .science-bridge-path { animation: none; stroke-opacity: 0.9; }
+}
+.interview-fade { background: linear-gradient(to top, var(--detail-wash) 0%, color-mix(in oklab, var(--detail-wash) 90%, transparent) 45%, transparent 100%); }
+.interview-ask { background: var(--app-chrome); color: var(--bright-foreground); }
+.interview-ask-label { color: color-mix(in oklab, var(--bright) 55%, var(--bright-foreground)); }
+.interview-ask-q { color: var(--bright-foreground); }
+.interview-ask-body { color: color-mix(in oklab, var(--bright-foreground) 86%, transparent); }
+.interview-ask .interview-ask-outline { background: transparent; color: var(--bright-foreground); border-color: color-mix(in oklab, var(--bright-foreground) 55%, transparent); }
+.interview-ask .interview-ask-outline:hover { background: color-mix(in oklab, var(--bright-foreground) 10%, transparent); }
+.science-pill { background: var(--app-chrome); color: var(--bright-foreground); }
+
+.mk-press { background: linear-gradient(160deg, hsl(218 55% 11%), hsl(220 45% 17%)); box-shadow: 0 24px 60px -30px hsl(218 60% 8% / 0.6); }
+.mk-press-badge { color: hsl(43 90% 70%); background: hsl(43 90% 60% / 0.08); }
+.mk-press-quote { color: hsl(0 0% 100%); }
+.mk-press-by { color: hsl(214 30% 80%); }
+.interview-q-head { border-color: hsl(215 60% 11%); }
+.kv-t10 { font-size: 10px; } .kv-t11 { font-size: 11px; } .kv-t13 { font-size: 13px; } .kv-t14 { font-size: 14px; }
+/* Act 4 floating key moments in front of the device (like the hero bubbles) */
+
+/* Founder letter: full-width warm paper room */
+.landing-root { --mk-letter: oklch(0.99 0.026 95); /* #FFFBEB */ }
+/* Tide transitions: always night water */
+.landing-root { --tide-cyan: oklch(0.8 0.12 210); --tide-gold: oklch(0.84 0.12 85); }
+.tide-fill-1 { fill: color-mix(in oklab, var(--mk-deep) 82%, var(--mk-raised)); }
+.tide-fill-2 { fill: color-mix(in oklab, var(--mk-deep) 92%, var(--mk-raised)); }
+.tide-fill-deep { fill: var(--mk-deep); }
+.tide-fill-deep-bg { background-color: var(--mk-deep); }
+.tide-line { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0.55; filter: drop-shadow(0 0 4px var(--tide-cyan)); }
+@media (max-width: 767px) { .tide-line { opacity: 0.7; stroke-width: 1.5; } }
+.tide-ebb-1 { fill: color-mix(in oklab, var(--mk-deep) 68%, var(--mk-raised)); }
+.tide-ebb-edge { fill: none; stroke: color-mix(in oklab, var(--mk-raised) 60%, white); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.18; }
+.tide-ebb-2 { fill: color-mix(in oklab, var(--mk-deep) 34%, var(--mk-raised)); }
+.tide-ebb-raised { fill: var(--mk-raised); }
+.tide-ebb-raised-bg { background-color: var(--mk-raised); }
+.tide-rise, .tide-sink { transform-box: fill-box; transform-origin: 50% 100%; }
+.tide-rise--a { animation: mk-tide-rise 14s cubic-bezier(.3,0,.2,1) infinite alternate; }
+.tide-rise--b { animation: mk-tide-rise 14s cubic-bezier(.3,0,.2,1) -5s infinite alternate; }
+.tide-sink--a { animation: mk-tide-sink 18s cubic-bezier(.3,0,.2,1) infinite alternate; }
+.tide-sink--b { animation: mk-tide-sink 18s cubic-bezier(.3,0,.2,1) -7s infinite alternate; }
+@keyframes mk-tide-rise { from { translate: 0 6px; } to { translate: 0 -6px; } }
+@keyframes mk-tide-sink { from { translate: 0 -4px; } to { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .tide-rise, .tide-sink { animation: none; } }
+/* Trust room: raised ground ends 120px (64px mobile) before the letter card ends — the card overhangs into the FAQ */
+.mk-trust-room { background: linear-gradient(to bottom, var(--mk-raised) calc(100% - 64px), var(--mk-deep) calc(100% - 64px)); }
+@media (min-width: 768px) { .mk-trust-room { background: linear-gradient(to bottom, var(--mk-raised) calc(100% - 120px), var(--mk-deep) calc(100% - 120px)); } }
+.mk-letter-card { background-color: var(--mk-letter); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.6), 0 40px 80px -24px color-mix(in oklab, var(--mk-deep) 85%, black); }
+/* Car photo floats: alpha mask into the shared deep ground, no edges */
+.mk-photo-float { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
+@media (min-width: 768px) {
+  .mk-photo-float { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent), linear-gradient(to right, transparent 0%, #000 24%, #000 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent), linear-gradient(to right, transparent 0%, #000 24%, #000 88%, transparent 100%); mask-composite: intersect; }
+}
+/* Chat rows open 0fr -> 1fr inside the fixed-height screen */
+.kv-grow { grid-template-rows: 0fr; margin-top: -0.625rem; transition: grid-template-rows 450ms cubic-bezier(.2,.8,.2,1), margin-top 450ms cubic-bezier(.2,.8,.2,1); }
+.kv-grow.is-on { grid-template-rows: 1fr; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .kv-grow { transition: none; } }
+@media (min-width: 768px) { .kv-chat-col { translate: 0 3rem; } }
+/* Chat waves are fully opaque so the phone ends cleanly behind them */
+.tide-waves { z-index: 40; }
+
+.marketing-wave--to-deep { fill: var(--mk-deep); }
+.marketing-wave--to-raised { fill: var(--mk-raised); }
+.marketing-wave-base.marketing-wave--to-deep { background-color: var(--mk-deep); }
+/* Tide day chapter: one day, one line (data as image, no water) */
+.landing-root { --tide-alert: oklch(0.68 0.19 25); --tide-ok: oklch(0.8 0.15 160); }
+.tide-day-line { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px color-mix(in oklab, var(--tide-cyan) 60%, transparent)); }
+.tide-day-dot { fill: var(--mk-deep); stroke: var(--tide-gold); stroke-width: 3; }
+.tide-day-label { fill: var(--features-article-muted); font-size: 22px; font-weight: 600; }
+.tide-day-head { stroke: var(--mk-deep); stroke-width: 4; transition: fill .4s; }
+.tide-day-head--ok { fill: var(--tide-ok); } .tide-day-head--warn { fill: var(--tide-gold); } .tide-day-head--alert { fill: var(--tide-alert); filter: drop-shadow(0 0 12px var(--tide-alert)); }
+.tide-threshold { stroke: var(--tide-alert); stroke-width: 2; stroke-dasharray: 8 10; opacity: .55; }
+.tide-day--edge .tide-threshold { opacity: 1; animation: mk-tide-flicker 1.4s ease-in-out infinite; }
+.tide-threshold-label { fill: var(--tide-alert); font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.tide-ghost { fill: none; stroke: var(--features-article-muted); stroke-width: 3; stroke-dasharray: 1; opacity: .45; }
+.tide-ghost-label { fill: var(--features-article-muted); font-size: 20px; }
+.tide-day { transition: background-color .8s; border-radius: 2rem; }
+.tide-day--edge { background: radial-gradient(60% 50% at 50% 70%, color-mix(in oklab, var(--tide-alert) 12%, transparent), transparent); }
+.tide-battery { position: relative; width: 84px; height: 40px; border-radius: 11px; border: 3px solid var(--features-article-muted); padding: 4px; }
+.tide-battery::after { content: ""; position: absolute; right: -9px; top: 12px; width: 5px; height: 12px; border-radius: 0 3px 3px 0; background: var(--features-article-muted); }
+.tide-battery-fill { height: 100%; border-radius: 6px; transition: width .2s linear, background-color .4s; }
+.tide-battery--ok .tide-battery-fill { background: var(--tide-ok); } .tide-battery--warn .tide-battery-fill { background: var(--tide-gold); } .tide-battery--alert .tide-battery-fill { background: var(--tide-alert); }
+.tide-horizon { height: 1px; background: linear-gradient(90deg, transparent, var(--tide-cyan) 20%, var(--tide-gold) 80%, transparent); opacity: .6; box-shadow: 0 0 14px var(--tide-cyan); }
+.tide-fade-to-trust { background: linear-gradient(to bottom, var(--mk-deep), var(--mk-raised)); }
+@keyframes mk-tide-flicker { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .tide-day--edge .tide-threshold { animation: none; } }
+.tide-day-mark { transition: opacity .4s; }
+@media (max-width: 767px) { .tide-day-label, .tide-ghost-label { font-size: 34px; } .tide-threshold-label { font-size: 30px; } .tide-day-line { stroke-width: 6; } }
+
+/* Founder letter slides over the trust boxes (desktop, motion allowed; JS sets --letter-p). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .mk-letter-stage .mk-trust-boxes { position: sticky; top: 6rem; transform-origin: 50% 0;
+    opacity: calc(1 - var(--letter-p, 0) * 1.1); transform: scale(calc(1 - var(--letter-p, 0) * 0.04)); filter: blur(calc(var(--letter-p, 0) * 6px)); }
+  .mk-letter-stage .mk-letter-slide { margin-top: 45vh; }
+}
+/* KV4: clean avatar edge (gap + ring outside photo); dad voice waves. */
+.kv-avatar-ring { box-shadow: 0 0 0 2px var(--features-article, oklch(0.2 0.06 266)), 0 0 0 3.5px var(--features-stage-accent); }
+.kv-live-ring { box-shadow: 0 0 0 2px oklch(0.2 0.06 266), 0 0 0 3.5px oklch(0.8 0.15 80); }
+.kv-chat-wave .kv-wave span { width: 2px; }
+.kv-chat-wave.is-still .kv-wave span { animation-play-state: paused; }
+
+/* Key visual 3: device cut at a horizon line, message near the headline */
+.kv-pause-col { position: relative; z-index: 0; height: 31.5rem; overflow: hidden; }
+.kv-pause-horizon { position: absolute; inset-inline: 0; bottom: 0; z-index: 15; }
+@media (min-width: 768px) { .kv-pause-col { height: 33rem; } }
+/* Papa's phone: a second, smaller iPhone slides in from the right at step 6 */
+.kv-dadphone { position: absolute; left: 1%; top: 8rem; z-index: 20; width: 42%; max-width: 180px;
+  opacity: 0; transform: translateX(-40%) rotate(-4deg); transition: opacity .5s ease, transform .7s cubic-bezier(0.2,0.8,0.2,1); pointer-events: none; }
+.kv-dadphone.is-on { opacity: 1; transform: translateX(0) rotate(3deg); }
+.kv-dadphone-tag { margin-left: 0 !important; }
+.kv-tile.is-press { transform: scale(0.96); }
+.kv-tile.is-sent { box-shadow: 0 0 0 3px var(--features-stage-accent), 0 0 24px var(--features-stage-accent); }
+.kv-dadphone-tag { margin: 0 0 6px auto; width: fit-content; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: oklch(0.98 0.005 250); color: oklch(0.2 0.06 266); box-shadow: 0 6px 16px oklch(0.1 0.05 266 / 0.4); }
+.kv-dadphone-body { padding: 5px; border-radius: 28px; background: oklch(0.3 0.02 260); border: 1px solid oklch(0.6 0.03 255 / 0.5);
+  box-shadow: 0 24px 50px oklch(0.08 0.05 266 / 0.65), 0 0 0 1px oklch(0.1 0.03 266 / 0.6) inset; }
+.kv-dadphone-screen { position: relative; aspect-ratio: 9 / 17; border-radius: 23px; overflow: hidden; padding: 30px 7px 0;
+  background: radial-gradient(120% 70% at 30% 0%, oklch(0.42 0.12 255), oklch(0.18 0.06 266) 70%); color: oklch(0.98 0.005 250); }
+.kv-dadphone-island { position: absolute; top: 7px; left: 50%; width: 34%; height: 11px; transform: translateX(-50%); border-radius: 999px; background: oklch(0.08 0.01 266); }
+.kv-dadphone-clock { text-align: center; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; margin-bottom: 12px; color: oklch(0.98 0.005 250); }
+.kv-dadphone-note { padding: 8px; border-radius: 14px; background: oklch(0.97 0.005 250 / 0.94); color: oklch(0.2 0.06 266);
+  box-shadow: 0 8px 20px oklch(0.08 0.05 266 / 0.45); opacity: 0; transform: translateY(-10px) scale(0.96);
+  transition: opacity .4s ease .45s, transform .55s cubic-bezier(0.2,0.8,0.2,1) .45s; }
+.kv-dadphone-note.is-on { opacity: 1; transform: none; }
+.kv-dadphone-app { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: oklch(0.35 0.04 260); }
+.kv-dadphone-now { margin-left: auto; font-size: 9px; color: oklch(0.45 0.03 260); }
+.kv-dadphone-msg { font-size: 12px; font-weight: 600; line-height: 1.25; color: oklch(0.2 0.06 266); }
+@media (prefers-reduced-motion: reduce) { .kv-dadphone, .kv-dadphone-note { transition: opacity .3s ease; transform: none; } }
+.kv-dadphone-icon { display: inline-flex; width: 14px; height: 14px; flex-shrink: 0; overflow: hidden; border-radius: 999px; }
+.kv-dadphone-icon > * { width: 14px !important; height: 14px !important; }
+.kv-dadphone-note img { width: 28px; height: 28px; }
+
+/* Act 2 sync stage: kid tablet left (Now picture cut by the edge), parent phone right; full-bleed strip on phones. */
+.kv-sync { position: relative; overflow: hidden; height: 17rem; background: var(--mk-raised); isolation: isolate; }
+.kv-sync-label { position: absolute; top: 0.9rem; z-index: 5; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.82 0.03 252); }
+.kv-sync-label--tablet { left: 6%; }
+.kv-sync-label--phone { right: 6%; }
+.kv-tablet { position: absolute; top: 2.8rem; left: -30%; width: 88%; aspect-ratio: 4 / 3; border-radius: 4.5% / 6%; padding: 1.8%; z-index: 1;
+  box-shadow: 0 30px 60px -20px oklch(0.05 0.05 266 / 0.8); }
+.kv-tablet .kv-screen { border-radius: 3% / 4%; }
+.kv-tablet .kv-status { height: 28px; font-size: 8px; padding: 0 3%; }
+.kv-sync-phone { position: absolute; top: 2.8rem; right: -16%; width: 44%; z-index: 3; box-shadow: -18px 30px 50px -18px oklch(0.05 0.05 266 / 0.85); }
+.kv-sync-enter { transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 700ms ease-out; }
+.kv-sync-enter.is-away { transform: translateX(45%); opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .kv-sync-enter.is-away { transform: none; opacity: 1; } }
+.kv-sync-beam { position: absolute; top: 45%; left: 57%; width: 16%; height: 2px; z-index: 4; border-radius: 999px; opacity: 0;
+  background: linear-gradient(270deg, transparent, var(--features-stage-accent), transparent); box-shadow: 0 0 16px var(--features-stage-accent);
+  transform: translateX(30%) scaleX(0.4); }
+.kv-sync-beam.is-on { animation: kv-sync-beam 350ms cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes kv-sync-beam { 0% { opacity: 0; transform: translateX(30%) scaleX(0.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(-40%) scaleX(1); } }
+.kv-sync-horizon { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; }
+@media (min-width: 640px) {
+  .kv-sync { height: 26rem; border-radius: 2rem; max-width: 880px; margin-inline: auto; }
+  .kv-sync-label { top: 1.4rem; font-size: 12px; }
+  .kv-sync-label--tablet { left: 22%; }
+  .kv-sync-label--phone { right: 14%; }
+  .kv-tablet { top: 3.6rem; left: 4%; width: 64%; }
+  .kv-sync-phone { top: 5.2rem; right: 7%; width: 24%; padding: 1.6%; border-radius: 13% / 6%;
+    box-shadow: -24px 34px 60px -16px oklch(0.05 0.05 266 / 0.9), 0 0 0 1px oklch(1 0 0 / 0.08); }
+  .kv-sync-phone .kv-screen { border-radius: 11% / 5%; }
+  .kv-sync-beam { left: 67%; width: 5%; }
+  .kv-sync-horizon { bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .kv-sync-beam.is-on { animation: none; } }
+/* KV4: dad wave animates by scale inside a fixed box, so the bubble height never moves. */
+.kv-chat-wave .kv-wave { height: 12px; overflow: visible; }
+.kv-chat-wave .kv-wave span { height: 12px; transform-origin: center; animation-name: kv-bar-scale; }
+@keyframes kv-bar-scale { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+/* Tide birthday story (landing) */
+
+/* Tide journey — cinematic POV photo tunnel */
+.tj-photo { position: absolute; inset: 7% 6%; will-change: transform, opacity; transform-origin: 55% 45%;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 50%, transparent 100%); mask-image: radial-gradient(closest-side at 50% 50%, #000 50%, transparent 100%); }
+@media (max-width: 639px) { .tj-photo { inset: 12% -10%; } }
+.tj-follow-fade { position: absolute; left: 0; right: 0; bottom: 100%; height: 30svh; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--mk-deep)); }
+.tj-vignette { position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, var(--mk-deep) 0%, transparent 22%, transparent 62%, var(--mk-deep) 100%), radial-gradient(90% 80% at 50% 50%, transparent 40%, color-mix(in oklab, var(--mk-deep) 85%, transparent) 100%); }
+.tj-stage { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
+.tj-beam { stroke-linecap: round; }
+.tj-beam--flat { stroke: var(--tide-cyan); } .tj-beam--up { stroke: var(--tide-ok); } .tj-beam--down { stroke: var(--tide-alert); }
+.tj-battery { width: 104px; height: 50px; border-radius: 14px; background: color-mix(in oklab, var(--mk-deep) 45%, transparent); }
+.tj-battery::after { top: 16px; }
+.tj-battery-wrap { padding: .5rem 1rem; border-radius: 1.5rem; background: color-mix(in oklab, var(--mk-deep) 55%, transparent); backdrop-filter: blur(14px); transition: box-shadow .4s; }
+.tj-battery-wrap--up { box-shadow: 0 0 0 2px color-mix(in oklab, var(--tide-ok) 70%, transparent), 0 0 28px color-mix(in oklab, var(--tide-ok) 45%, transparent); }
+.tj-battery-wrap--down { box-shadow: 0 0 0 2px color-mix(in oklab, var(--tide-alert) 70%, transparent), 0 0 28px color-mix(in oklab, var(--tide-alert) 45%, transparent); }
+@media (max-width: 639px) { .tj-battery { width: 76px; height: 38px; border-radius: 11px; } .tj-battery::after { top: 10px; } }
+.tj-card { position: absolute; z-index: 15; max-width: min(19rem, 60vw); padding: .7rem 1rem; border-radius: 1.1rem; display: flex; align-items: center; gap: .75rem;
+  background: oklch(0.985 0.005 250); box-shadow: 0 14px 30px -12px oklch(0.05 0.05 266 / .7); transform-origin: left center; will-change: transform, opacity; }
+.tj-card--up { background: color-mix(in oklab, var(--tide-ok) 22%, oklch(0.985 0.005 250)); }
+.tj-card--down { background: color-mix(in oklab, var(--tide-alert) 20%, oklch(0.985 0.005 250)); }
+.tj-card-time { font-size: .8rem; font-weight: 600; letter-spacing: .06em; color: oklch(0.45 0.05 266); }
+.tj-card-name { font-size: 1.1rem; line-height: 1.25; font-weight: 600; color: oklch(0.22 0.05 266); }
+@media (min-width: 640px) { .tj-card-name { font-size: 1.35rem; } }
+.tj-card-sign { flex-shrink: 0; display: grid; place-items: center; width: 2.75rem; height: 2.5rem; border-radius: 999px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; color: var(--tj-sign-ink); }
+.tj-card-sign--up { background: var(--tj-sign-up); } .tj-card-sign--down { background: var(--tj-sign-down); } .tj-card-sign--flat { background: var(--tj-sign-flat); }
+:root { --tj-sign-up: oklch(0.52 0.1 158); --tj-sign-down: oklch(0.5 0.2 15); --tj-sign-flat: oklch(0.45 0.09 245); --tj-sign-ink: oklch(0.99 0 0);
+  --tj-paint-up: oklch(0.88 0.09 170); --tj-paint-flat: oklch(0.92 0.05 95); --tj-paint-down: oklch(0.8 0.11 45); --tj-wash: oklch(0.9 0.05 200);
+}
+.tj-card-dot { position: absolute; z-index: 14; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; border: 2px solid oklch(0.98 0.01 250); }
+.tj-card-dot--up { background: var(--tide-ok); } .tj-card-dot--down { background: var(--tide-alert); } .tj-card-dot--flat { background: var(--tide-cyan); }
+
+/* Tide journey: thin connector from beam dot to a band-clamped mobile card */
+.tj-card-lead { position: absolute; width: 1px; transform: translateX(-0.5px); background: linear-gradient(to bottom, transparent, var(--tj-paint-flat), transparent); pointer-events: none; }
+
+/* SEO fragment tunnel — same photo tunnel as TideJourney; top blends from the raised section above. */
+.ft-photo { position: absolute; inset: 4% 3%; will-change: transform, opacity;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side at 50% 50%, #000 55%, transparent 100%); }
+@media (max-width: 639px) { .ft-photo { inset: 10% -14%; } }
+.ft-vignette { position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, var(--mk-raised) 0%, transparent 20%, transparent 70%, var(--mk-deep) 100%), radial-gradient(90% 80% at 50% 50%, transparent 45%, color-mix(in oklab, var(--mk-deep) 85%, transparent) 100%), color-mix(in oklab, var(--mk-deep) 25%, transparent); }
+.ft-tag { z-index: 10; background: color-mix(in oklab, oklch(0.16 0.05 262) 78%, transparent); border: 1px solid color-mix(in oklab, var(--features-article-foreground) 18%, transparent); backdrop-filter: blur(10px); }
+.ft-title { background: oklch(0.1 0.01 260 / 0.62); border: 1px solid oklch(1 0 0 / 0.12); backdrop-filter: blur(20px) saturate(130%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 30px 80px oklch(0.05 0.01 260 / 0.55); }
+/* Speech-bubble notch pointing up into the photo (like the Founder Hub bubble). */
+.ft-notch { position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; translate: -50% 0; rotate: 45deg; background: oklch(0.1 0.01 260 / 0.62); border-left: 1px solid oklch(1 0 0 / 0.12); border-top: 1px solid oklch(1 0 0 / 0.12); backdrop-filter: blur(20px); border-top-left-radius: 4px; }
+@media (min-width: 640px) { .ft-notch { display: none; } }
+.ft-zap { color: oklch(0.82 0.15 80); }
+
+/* Every landing-style page: headlines and short copy break balanced (no orphan words). */
+.landing-root :is(h1, h2, h3, blockquote p) { text-wrap: balance; }
+.landing-root p { text-wrap: pretty; }
+/* Fragment tunnel: stable title box, crossfading lines, hint arrow to the resolution. */
+.ft-line { transition: opacity 450ms ease, transform 450ms cubic-bezier(.2,.8,.2,1); }
+.ft-arrow { animation: ft-bob 1.8s ease-in-out infinite; }
+@keyframes ft-bob { 50% { transform: translateY(6px); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .ft-line { transition: none; } .ft-arrow { animation: none; } }
+@media (max-width: 767px) { .kv-chat-section--seo .kv-chat-col { margin-bottom: 0; translate: none; } }
+
+/* Activity catalogue (/aktivitaeten): picture cards sit on light paper on the navy surface. */
+.landing-root { --catalog-paper: oklch(1 0 0); --catalog-ink: oklch(0.28 0.07 259); }
+.catalog-paper { background: var(--catalog-paper); }
+.catalog-empty { background: color-mix(in oklab, var(--catalog-paper) 10%, transparent); border: 1px dashed color-mix(in oklab, var(--catalog-paper) 30%, transparent); }
+.catalog-chip { background: color-mix(in oklab, var(--catalog-ink) 88%, transparent); color: var(--catalog-paper); }
+.catalog-ink { color: var(--catalog-ink); }
+@media print {
+  body * { visibility: hidden !important; }
+  [data-print-card], [data-print-card] * { visibility: visible !important; }
+  [data-print-card] { position: fixed; inset: 0; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8mm; background: #fff; }
+  [data-print-card] img { width: 120mm; height: 120mm; object-fit: contain; }
+  [data-print-card] p { font: 600 28pt system-ui, sans-serif; color: #111; }
+}
+.catalog-hc { background: oklch(0 0 0); }
+.catalog-noselect img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Autismus hub: Bären cards fan out calmly as they scroll in (static fan without support / reduced motion). */
+.hub-fan .hub-card { transform: translateY(var(--y)) rotate(var(--r)); transition: transform 0.4s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hub-fan .hub-card { animation: hub-fan-open linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    @keyframes hub-fan-open { from { transform: translateY(18%) rotate(0deg) scale(0.92); } to { transform: translateY(var(--y)) rotate(var(--r)); } }
+  }
+}
+
+/* Editorial guide pages (/autismus/*): white hero, edge-free bear art, warm ink glass header */
+/* Guide pages keep the Cobalt Navy header (same as every /autismus page), solid over white and blue sections alike. */
+.guide-page .marketing-header,
+.guide-page .marketing-header--scrolled {
+  background: color-mix(in oklab, var(--features-article) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 10px 24px -18px oklch(0.2 0.06 262 / 0.6);
+}
+.guide-day-badge { background: color-mix(in oklab, var(--features-stage-accent) 16%, transparent); color: var(--features-article-foreground); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--features-stage-accent) 45%, transparent); }
+.guide-pastel-sky { background: oklch(0.95 0.03 235); }
+.guide-pastel-mint { background: oklch(0.95 0.035 165); }
+.guide-pastel-peach { background: oklch(0.95 0.035 55); }
+.guide-pastel-lilac { background: oklch(0.94 0.035 300); }
+.guide-pastel-warm { background: oklch(0.96 0.04 85); }
+.guide-pastel-img { mix-blend-mode: multiply; }
+.guide-hero { background: oklch(1 0 0); }
+.guide-hero-img { mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(75% 75% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(75% 75% at 50% 50%, #000 70%, transparent 100%); }
+.guide-scroll span, .guide-scroll svg { animation: guide-bob 2.4s ease-in-out infinite; }
+@keyframes guide-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .guide-scroll span, .guide-scroll svg { animation: none; } }
+
+/* Autismus local nav (Apple-style): hairline, swipeable chips, edge fade. */
+.autism-subnav { border-top: 1px solid color-mix(in oklab, var(--features-article-foreground) 12%, transparent); padding-top: 0.25rem; }
+.autism-subnav-rail { scrollbar-width: none; mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); padding-inline: 20px; scroll-padding-inline: 28px; }
+.autism-subnav-rail::-webkit-scrollbar { display: none; }
+.autism-subnav-chip { display: inline-flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; border-radius: 9999px; padding: 0 0.875rem; font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--features-article-muted); transition: color 160ms, background-color 160ms; }
+.autism-subnav-chip:hover { color: var(--features-article-foreground); }
+.autism-subnav-chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.autism-subnav-back { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; background: color-mix(in oklab, var(--features-article-foreground) 14%, transparent); color: var(--features-article-foreground); transition: background-color 160ms; }
+.autism-subnav-backlink:hover .autism-subnav-back { background: color-mix(in oklab, var(--features-article-foreground) 24%, transparent); }
+.autism-subnav-topic { position: relative; }
+.autism-subnav-topic::after { content: ""; position: absolute; inset: auto 0.25rem -0.1rem; height: 2px; border-radius: 2px; background: var(--features-stage-accent); }
+.autism-subnav-chip.is-active { color: var(--features-article-foreground); font-weight: 600; background: color-mix(in oklab, var(--features-article-foreground) 12%, transparent); }
+.footer-pioneer-badge { color: var(--features-article); background: var(--accent-gold, oklch(0.82 0.14 80)); }
+html:has(.autism-subnav) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(.autism-subnav) { scroll-behavior: auto; } }
+
+/* Marketing page change (all public pages with the shared header): the current page fades out at once,
+   a calm skeleton holds the space until the next page is ready. Rule lives here, so new pages inherit it. */
+html[data-route-pending] body:has(.marketing-header) main { opacity: 0; transform: translateY(6px); transition: opacity 160ms ease, transform 160ms ease; }
+body:has(.marketing-header) main { transition: opacity 260ms ease, transform 260ms ease; }
+.marketing-route-skeleton { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: var(--features-article); animation: mrs-in 180ms ease 60ms both; }
+.marketing-route-skeleton .sk { background: color-mix(in oklab, var(--features-article-foreground) 10%, transparent); border-radius: 1rem; animation: mrs-pulse 1.4s ease-in-out infinite; }
+@keyframes mrs-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mrs-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-route-pending] body:has(.marketing-header) main { transform: none; transition: none; }
+  .marketing-route-skeleton, .marketing-route-skeleton .sk { animation: none; }
+}
+.guide-tool-hourglass .hourglass-glass { fill: oklch(0.97 0.02 80); stroke: oklch(0.45 0.03 260); }
+.guide-tool-hourglass .hourglass-frame { stroke: oklch(0.55 0.09 60); }
+.hub-contrast-stage { background: hsl(var(--foreground, 222 47% 6%)); background: color-mix(in oklab, var(--color-features-article, #0b1020) 40%, black); }

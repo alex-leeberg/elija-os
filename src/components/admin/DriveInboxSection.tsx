@@ -1,5 +1,5 @@
 /**
- * Phase 8.5 — Google Drive Inbox configuration (Bear-Brother OCR pipeline).
+ * Phase 8.5 — Google Drive Inbox configuration (Bear OCR pipeline).
  */
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -152,14 +152,22 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
+    <div className="text-slate-800">
       <div className="flex flex-col gap-2">
-        <h3 className="text-xl font-semibold tracking-normal">{t("settings:drive.title")}</h3>
-        <p className="max-w-xl text-sm text-muted-foreground">{t("settings:drive.description")}</p>
+        <h3 className="text-xl font-semibold tracking-normal text-slate-900">{t("settings:drive.title")}</h3>
+        <p className="max-w-xl text-base leading-relaxed text-slate-700">{t("settings:drive.description")}</p>
       </div>
+      <ol className="mt-4 space-y-2">
+        {[1, 2, 3].map((n) => (
+          <li key={n} className="flex gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+            <p className="text-base leading-relaxed text-slate-800">{t(`settings:drive.howStep${n}` as const)}</p>
+          </li>
+        ))}
+      </ol>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-2 text-sm font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
           {t("settings:drive.inboxLabel")}
           <input
             type="text"
@@ -167,10 +175,10 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
             disabled={!isAdmin || status === "loading"}
             onChange={(event) => setInbox(event.target.value)}
             placeholder="1AbCdEf...inbox"
-            className="h-12 rounded-2xl border border-border bg-background px-4 font-mono text-xs text-foreground outline-none focus:border-primary disabled:opacity-50"
+            className="h-12 rounded-2xl border border-border bg-background px-4 font-mono text-sm text-foreground outline-none focus:border-primary disabled:opacity-50"
           />
         </label>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
           {t("settings:drive.processedLabel")}
           <input
             type="text"
@@ -178,7 +186,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
             disabled={!isAdmin || status === "loading"}
             onChange={(event) => setProcessed(event.target.value)}
             placeholder="1XyZ...processed"
-            className="h-12 rounded-2xl border border-border bg-background px-4 font-mono text-xs text-foreground outline-none focus:border-primary disabled:opacity-50"
+            className="h-12 rounded-2xl border border-border bg-background px-4 font-mono text-sm text-foreground outline-none focus:border-primary disabled:opacity-50"
           />
         </label>
       </div>
@@ -194,7 +202,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
         </button>
         {message ? (
           <p
-            className={`text-xs ${
+            className={`text-sm ${
               status === "error" ? "text-destructive" : "text-muted-foreground"
             }`}
           >
@@ -204,7 +212,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
       </div>
 
       {!isAdmin ? (
-        <p className="mt-4 text-xs text-muted-foreground">{t("settings:drive.adminNote")}</p>
+        <p className="mt-4 text-sm text-muted-foreground">{t("settings:drive.adminNote")}</p>
       ) : null}
 
       <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-background/50 p-4">
@@ -212,7 +220,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
           <p className="text-sm font-semibold text-foreground">
             {t("settings:drive.backfillThresholdLabel")}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t("settings:drive.backfillThresholdDescription")}
           </p>
         </div>
@@ -253,7 +261,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-foreground">{t("settings:drive.sync")}</p>
-            <p className="text-xs text-muted-foreground">{t("settings:drive.syncInterval")}</p>
+            <p className="text-sm text-muted-foreground">{t("settings:drive.syncInterval")}</p>
           </div>
           <button
             type="button"
@@ -266,7 +274,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
           </button>
         </div>
         {syncResult ? (
-          <p className="text-xs text-muted-foreground">{syncResult}</p>
+          <p className="text-sm text-muted-foreground">{syncResult}</p>
         ) : null}
       </div>
 
@@ -276,7 +284,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
             <p className="text-sm font-semibold text-foreground">
               {t("settings:drive.recoveryScanSectionTitle")}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t("settings:drive.recoveryScanSectionDescription")}
             </p>
           </div>
@@ -292,7 +300,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
           <p className="text-sm font-semibold text-foreground">
             {t("settings:drive.stats30dTitle")}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t("settings:drive.stats30dBody", {
               totalDocs: stats.totalDocs,
               backfilledDocs: stats.backfilledDocs,
@@ -300,7 +308,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
             })}
           </p>
           {stats.scopeBlockedCount > 0 ? (
-            <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-semibold">
                 {t("settings:drive.scopeBlockedTitle", {
                   count: stats.scopeBlockedCount,
@@ -311,7 +319,7 @@ export function DriveInboxSection({ getAccessToken, isAdmin }: Props) {
               </p>
             </div>
           ) : stats.moveFailedCount > 0 ? (
-            <p className="text-xs text-amber-700">
+            <p className="text-sm text-amber-700">
               {t("settings:drive.moveFailedBody", { count: stats.moveFailedCount })}
             </p>
           ) : null}

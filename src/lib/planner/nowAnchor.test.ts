@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PlannerQueueItem } from "@/types/elija";
 import {
   resolveNowAnchor,
+  resolveTimelineVisualState,
   rowIsVisuallyPast,
 } from "@/lib/planner/nowAnchor";
 import type { GapRow, WaterfallNode, WaterfallRow } from "@/lib/planner/waterfall";
@@ -103,6 +104,22 @@ describe("rowIsVisuallyPast", () => {
   });
 });
 
+describe("resolveTimelineVisualState", () => {
+  it("gives the current episode priority over every quieter state", () => {
+    expect(resolveTimelineVisualState({ isNow: true, isCompleted: true, isVetoed: false, isPast: true, isFrozen: true })).toBe("now");
+  });
+
+  it("treats completed and vetoed rows as the recorded day", () => {
+    expect(resolveTimelineVisualState({ isNow: false, isCompleted: true, isVetoed: false, isPast: false, isFrozen: false })).toBe("done");
+    expect(resolveTimelineVisualState({ isNow: false, isCompleted: false, isVetoed: true, isPast: false, isFrozen: false })).toBe("done");
+  });
+
+  it("separates past and future without changing interaction state", () => {
+    expect(resolveTimelineVisualState({ isNow: false, isCompleted: false, isVetoed: false, isPast: true, isFrozen: false })).toBe("past");
+    expect(resolveTimelineVisualState({ isNow: false, isCompleted: false, isVetoed: false, isPast: false, isFrozen: false })).toBe("future");
+  });
+});
+
 // ── resolveNowAnchor ───────────────────────────────────────────────────────
 
 describe("resolveNowAnchor", () => {
@@ -169,5 +186,22 @@ describe("resolveNowAnchor", () => {
       row("c", "10:00", "10:30", { position: 2 }),
     ];
     expect(resolveNowAnchor(w, 17 * 60)).toEqual({ index: 2, itemId: "c" });
+  });
+});
+
+describe("rowIsVisuallyPast — Live fixed rows without stored end", () => {
+  const live = (startTime: string, minutes: number): WaterfallRow => ({
+    kind: "item",
+    item: makeItem({ id: "f", position: 0, startTime, startTimeIsFixed: true, estimatedDurationMinutes: minutes }),
+    computedStart: startTime,
+    computedEnd: "",
+    isFixed: true,
+    frozen: false,
+  });
+  it("future fixed row with empty end is not past", () => {
+    expect(rowIsVisuallyPast(live("14:30", 30), 12 * 60 + 15)).toBe(false);
+  });
+  it("fixed row whose start + duration is over is past", () => {
+    expect(rowIsVisuallyPast(live("10:00", 30), 12 * 60)).toBe(true);
   });
 });

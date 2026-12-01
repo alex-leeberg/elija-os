@@ -19,10 +19,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
 const KidEventSchema = z.object({
-  eventType: z.enum(["activity_started", "timer_rejected_drag", "panic_override"]),
+  /**
+   * Bearer token passed as data on purpose: `requireSupabaseAuth` throws a raw
+   * 401 `Response`, which the RPC layer reports as an unhandled
+   * "Error: [object Response]" and blanked the Kid View. Telemetry must degrade
+   * silently, so authentication happens inside the handler instead.
+   */
+  accessToken: z.string().min(1),
+  eventType: z.enum([
+    "activity_started",
+    "timer_rejected_drag",
+    "panic_override",
+    "child_pause",
+    "child_continue",
+    "child_help",
+    "child_delay",
+    "child_flow",
+  ]),
   occurredAt: z.string().datetime(),
   plannedDayItemId: z.string().uuid().optional(),
   activityConceptId: z.string().uuid().optional(),
@@ -42,10 +56,20 @@ const KidEventSchema = z.object({
 export type KidPlannerEventInput = z.input<typeof KidEventSchema>;
 
 export const recordKidPlannerEventFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => KidEventSchema.parse(data))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+  .handler(async ({ data }) => {
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) return { ok: false as const, error: "no-supabase-env" };
+
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(url, key, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${data.accessToken}` } },
+    });
+    const { data: userRes } = await supabase.auth.getUser(data.accessToken);
+    const userId = userRes?.user?.id;
+    if (!userId) return { ok: false as const, error: "unauthenticated" };
 
     // Resolve the admin's family_id via their role row.
     const { data: roleRow, error: roleError } = await supabase

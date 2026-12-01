@@ -7,7 +7,7 @@ import { AsyncButton } from "@/components/ui/async-button";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SmartInput } from "@/components/ui/smart-input";
 import { Label } from "@/components/ui/label";
 import { TextDrawerField } from "@/components/ui/text-drawer-field";
 
@@ -26,35 +26,51 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 
-import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+import { IMAGE_ACCEPT_ATTRIBUTE } from "@elija-os/core/images/compressImage";
+import { useImageUpload } from "@/lib/images/useImageUpload";
+
+/** Private bucket that holds member photos (owner-scoped folders). */
+const AVATAR_BUCKET = "avatars";
+
 import {
   listFamilyMembersFn,
   upsertFamilyMemberFn,
   setMyAvatarFn,
+  createAvatarUploadTicketFn,
+  createCaregiverPhotoTicketFn,
+  setCaregiverPhotoFn,
 } from "@/server/familyMembers.functions";
-import {
-  createFamilyInvite,
-  revokeFamilyInvite,
-} from "@/server/adminSettings.functions";
+import { createFamilyInvite, revokeFamilyInvite } from "@/server/adminSettings.functions";
 import { deleteCaregiverProfileFn } from "@/server/caregiverProfiles.functions";
 import { sendParentPhoneVerificationFn } from "@/server/parentPhoneVerify.functions";
+import { NumberDrawerField } from "@/components/ui/number-drawer-field";
 
 type Member = Awaited<ReturnType<typeof listFamilyMembersFn>>["members"][number];
 
 export function familyMemberInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("") || "?";
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("") || "?"
+  );
 }
 
-export function MemberAvatar({ member, size = 36 }: { member: Pick<Member, "displayName" | "avatarUrl">; size?: number }) {
+export function MemberAvatar({
+  member,
+  size = 36,
+}: {
+  member: Pick<Member, "displayName" | "avatarUrl">;
+  size?: number;
+}) {
   return (
     <Avatar style={{ width: size, height: size }}>
       {member.avatarUrl ? <AvatarImage src={member.avatarUrl} alt={member.displayName} /> : null}
-      <AvatarFallback className="text-xs font-semibold">
+      <AvatarFallback className="text-sm font-semibold">
         {familyMemberInitials(member.displayName)}
       </AvatarFallback>
     </Avatar>
@@ -75,20 +91,29 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
   const removeInvite = useServerFn(revokeFamilyInvite);
   const removeCaregiver = useServerFn(deleteCaregiverProfileFn);
   const setAvatar = useServerFn(setMyAvatarFn);
+  const requestAvatarTicket = useServerFn(createAvatarUploadTicketFn);
+  const requestCaregiverTicket = useServerFn(createCaregiverPhotoTicketFn);
+  const setCaregiverPhoto = useServerFn(setCaregiverPhotoFn);
+  // null = own photo; otherwise the caregiver (e.g. demo Mama/Papa) being edited.
+  const photoTarget = useRef<string | null>(null);
 
   const [members, setMembers] = useState<Member[]>([]);
+  const [canCurateServer, setCanCurate] = useState(false);
+  const canCurate = isSuperAdmin || canCurateServer;
   const [status, setStatus] = useState<"loading" | "idle" | "saving" | "error">("loading");
   const [editing, setEditing] = useState<Member | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"caregiver" | "admin">("caregiver");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingFor, setUploadingFor] = useState<string | null>(null);
+  const avatarUpload = useImageUpload();
 
   async function refresh() {
     try {
       const token = await getAccessToken();
       const r = await list({ data: { accessToken: token } });
       setMembers(r.members);
+      setCanCurate(Boolean(r.canCurate));
       setStatus("idle");
     } catch {
       setStatus("error");
@@ -101,21 +126,52 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
   }, []);
 
   async function handleAvatarUpload(file: File) {
-    if (!currentUserId) return;
-    setUploadingFor(currentUserId);
+    const caregiverId = photoTarget.current;
+    if (!caregiverId && !currentUserId) return;
+    if (uploadingFor) return; // one upload at a time
+    setUploadingFor(caregiverId ?? currentUserId);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const path = `${currentUserId}/${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("avatars")
-        .upload(path, file, { upsert: true, contentType: file.type });
-      if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
+      // Unified pipeline: compress to the avatar preset (<=512px, ~120 KB),
+      // then write into this user's own folder of the PRIVATE avatars bucket.
+      // We persist the bucket path, never a public URL — display goes through
+      // a short-lived signed URL resolved server-side.
+      const uploaded = await avatarUpload.upload({
+        file,
+        preset: "avatar",
+        bucket: AVATAR_BUCKET,
+        visibility: "private",
+        requestTicket: async ({ mimeType }) => {
+          // Ticket is minted server-side: the object key is forced into this
+          // user's own folder, exactly like the CMS and symbol pipelines.
+          const ticketToken = await getAccessToken();
+          if (caregiverId) {
+            return requestCaregiverTicket({
+              data: {
+                accessToken: ticketToken,
+                caregiverProfileId: caregiverId,
+                mimeType: mimeType as "image/webp" | "image/png" | "image/jpeg",
+              },
+            });
+          }
+          return requestAvatarTicket({
+            data: {
+              accessToken: ticketToken,
+              mimeType: mimeType as "image/webp" | "image/png" | "image/jpeg",
+            },
+          });
+        },
+      });
+      if (!uploaded) return;
       const token = await getAccessToken();
-      await setAvatar({ data: { accessToken: token, avatarUrl: pub.publicUrl } });
+      if (caregiverId) {
+        await setCaregiverPhoto({ data: { accessToken: token, caregiverProfileId: caregiverId, path: uploaded.path } });
+      } else {
+        await setAvatar({ data: { accessToken: token, avatarUrl: uploaded.path } });
+      }
       await refresh();
     } catch (err) {
       console.error("[avatar-upload]", err);
+      toast.error(t("settings:family.avatarUploadFailed"));
     } finally {
       setUploadingFor(null);
     }
@@ -174,17 +230,20 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
             | "web"
             | "sms"
             | "either",
-          preferredLanguage: (patch.preferredLanguage ?? editing.preferredLanguage ?? "de") as "de" | "en",
+          preferredLanguage: (patch.preferredLanguage ?? editing.preferredLanguage ?? "de") as
+            | "de"
+            | "en",
           commStyle: patch.commStyle ?? editing.commStyle ?? null,
           goals: patch.goals ?? editing.goals ?? null,
           responsibilities: patch.responsibilities ?? editing.responsibilities ?? [],
           quietHoursStart: patch.quietHoursStart ?? editing.quietHoursStart ?? null,
           quietHoursEnd: patch.quietHoursEnd ?? editing.quietHoursEnd ?? null,
-          phoneNumber: patch.phoneNumber !== undefined ? patch.phoneNumber : editing.phoneNumber ?? null,
+          phoneNumber:
+            patch.phoneNumber !== undefined ? patch.phoneNumber : (editing.phoneNumber ?? null),
           relationshipToChild:
             patch.relationshipToChild !== undefined
               ? patch.relationshipToChild
-              : editing.relationshipToChild ?? null,
+              : (editing.relationshipToChild ?? null),
         },
       });
       setEditing(null);
@@ -195,11 +254,9 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
+    <div className="rounded-3xl border border-border glass-slate p-6 text-card-foreground">
       <h3 className="text-xl font-semibold tracking-normal">{t("settings:family.title")}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("settings:family.description")}
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("settings:family.description")}</p>
 
       {status === "loading" ? (
         <p className="mt-4 text-sm text-muted-foreground">{t("common:loading")}</p>
@@ -213,14 +270,17 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <MemberAvatar member={m} size={44} />
-                  {m.isSelf ? (
+                  {m.isSelf || (canCurate && !m.userId && m.caregiverProfileId) ? (
                     <button
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => {
+                        photoTarget.current = m.isSelf ? null : m.caregiverProfileId;
+                        fileInputRef.current?.click();
+                      }}
                       title={t("settings:family.changeAvatar")}
                       className="absolute -bottom-1 -right-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow"
                     >
-                      {uploadingFor === m.userId ? (
+                      {uploadingFor && uploadingFor === (m.isSelf ? m.userId : m.caregiverProfileId) ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
                       ) : (
                         <Upload className="h-3 w-3" />
@@ -231,16 +291,31 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
                 <div>
                   <p className="text-sm font-semibold text-foreground">
                     {m.displayName}
-                    {m.isSelf ? <span className="ml-2 text-[10px] uppercase text-muted-foreground">{t("settings:family.you")}</span> : null}
+                    {m.isSelf ? (
+                      <span className="ml-2 text-xs uppercase text-muted-foreground">
+                        {t("settings:family.you")}
+                      </span>
+                    ) : null}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {m.email ?? t("settings:family.smsContact")} · {m.role === "admin" ? t("settings:family.roleAdmin") : t("settings:family.roleCaregiver")}
+                  <p className="text-sm text-muted-foreground">
+                    {m.email ?? t("settings:family.smsContact")} ·{" "}
+                    {m.role === "admin"
+                      ? t("settings:family.roleAdmin")
+                      : t("settings:family.roleCaregiver")}
+                    {m.relationshipToChild ? ` · ${m.relationshipToChild}` : ""}
                     {m.inviteStatus && m.inviteStatus !== "active" ? ` · ${m.inviteStatus}` : ""}
                   </p>
+                  {m.isSelf && avatarUpload.busy ? (
+                    <p className="text-sm text-muted-foreground">
+                      {avatarUpload.phase === "compressing"
+                        ? t("settings:family.avatarCompressing")
+                        : t("settings:family.avatarUploading")}
+                    </p>
+                  ) : null}
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {isSuperAdmin ? (
+                {canCurate ? (
                   <Button
                     type="button"
                     variant="secondary"
@@ -267,9 +342,7 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() =>
-                      handleRemoveCaregiver(m.caregiverProfileId!, m.displayName)
-                    }
+                    onClick={() => handleRemoveCaregiver(m.caregiverProfileId!, m.displayName)}
                     className="rounded-full text-destructive"
                   >
                     {t("settings:family.remove")}
@@ -289,7 +362,7 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept={IMAGE_ACCEPT_ATTRIBUTE}
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -300,13 +373,19 @@ export function FamilyMembersList({ getAccessToken, isSuperAdmin, currentUserId 
 
       {isSuperAdmin ? (
         <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_180px_auto]">
-          <Input
-            type="email"
+          <SmartInput
+            inputMode="email"
+            autoCapitalize="none"
+            autoComplete="email"
             value={inviteEmail}
-            onChange={(e) => setInviteEmail(e.target.value)}
+            onChange={setInviteEmail}
             placeholder={t("settings:family.invitePlaceholder")}
+            title={t("settings:family.invitePlaceholder")}
           />
-          <Select value={inviteRole} onValueChange={(v) => setInviteRole(v as "caregiver" | "admin")}>
+          <Select
+            value={inviteRole}
+            onValueChange={(v) => setInviteRole(v as "caregiver" | "admin")}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -359,29 +438,27 @@ function FamilyMemberDrawer({
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{member.displayName}</SheetTitle>
-          <SheetDescription>
-            {t("settings:family.drawer.description")}
-          </SheetDescription>
+          <SheetDescription>{t("settings:family.drawer.description")}</SheetDescription>
         </SheetHeader>
 
         <div className="mt-5 space-y-4">
           <div>
             <Label htmlFor="fm-name">{t("settings:family.drawer.displayName")}</Label>
-            <Input
+            <SmartInput
               id="fm-name"
               value={v.displayName}
-              onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+              onChange={(next) => setDraft({ ...draft, displayName: next })}
+              title={t("settings:family.drawer.displayName")}
             />
           </div>
           <div>
             <Label htmlFor="fm-rel">{t("settings:family.drawer.relationship")}</Label>
-            <Input
+            <SmartInput
               id="fm-rel"
               value={v.relationshipToChild ?? ""}
-              onChange={(e) =>
-                setDraft({ ...draft, relationshipToChild: e.target.value || null })
-              }
+              onChange={(next) => setDraft({ ...draft, relationshipToChild: next || null })}
               placeholder={t("settings:family.drawer.relationshipPlaceholder")}
+              title={t("settings:family.drawer.relationship")}
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -413,7 +490,9 @@ function FamilyMemberDrawer({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="either">{t("settings:family.drawer.channelEither")}</SelectItem>
+                  <SelectItem value="either">
+                    {t("settings:family.drawer.channelEither")}
+                  </SelectItem>
                   <SelectItem value="web">{t("settings:family.drawer.channelWeb")}</SelectItem>
                   <SelectItem value="sms">{t("settings:family.drawer.channelSms")}</SelectItem>
                 </SelectContent>
@@ -421,16 +500,20 @@ function FamilyMemberDrawer({
             </div>
             <div className="col-span-2">
               <Label htmlFor="fm-phone">{t("settings:family.drawer.phone")}</Label>
-              <Input
+              <SmartInput
                 id="fm-phone"
-                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={v.phoneNumber ?? ""}
-                onChange={(e) => setDraft({ ...draft, phoneNumber: e.target.value || null })}
+                onChange={(next) => setDraft({ ...draft, phoneNumber: next || null })}
                 placeholder="+491701234567"
+                title={t("settings:family.drawer.phone")}
               />
               <PhoneVerifyBlock
                 member={member}
-                draftPhone={draft.phoneNumber !== undefined ? draft.phoneNumber : member.phoneNumber}
+                draftPhone={
+                  draft.phoneNumber !== undefined ? draft.phoneNumber : member.phoneNumber
+                }
                 onRefresh={onRefresh}
               />
             </div>
@@ -454,18 +537,28 @@ function FamilyMemberDrawer({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>{t("settings:family.drawer.quietStart")}</Label>
-                <Input
-                  type="time"
-                  value={v.quietHoursStart?.slice(0, 5) ?? ""}
-                  onChange={(e) => setDraft({ ...draft, quietHoursStart: e.target.value || null })}
+                <NumberDrawerField
+                  variant="time"
+                  value={v.quietHoursStart?.slice(0, 5) ?? null}
+                  onChange={(next) =>
+                    setDraft({
+                      ...draft,
+                      quietHoursStart: typeof next === "string" && next ? next : null,
+                    })
+                  }
                 />
               </div>
               <div>
                 <Label>{t("settings:family.drawer.quietEnd")}</Label>
-                <Input
-                  type="time"
-                  value={v.quietHoursEnd?.slice(0, 5) ?? ""}
-                  onChange={(e) => setDraft({ ...draft, quietHoursEnd: e.target.value || null })}
+                <NumberDrawerField
+                  variant="time"
+                  value={v.quietHoursEnd?.slice(0, 5) ?? null}
+                  onChange={(next) =>
+                    setDraft({
+                      ...draft,
+                      quietHoursEnd: typeof next === "string" && next ? next : null,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -495,18 +588,19 @@ function FamilyMemberDrawer({
 
           <div>
             <Label htmlFor="fm-resp">{t("settings:family.drawer.responsibilities")}</Label>
-            <Input
+            <SmartInput
               id="fm-resp"
               value={(v.responsibilities ?? []).join(", ")}
-              onChange={(e) =>
+              onChange={(next) =>
                 setDraft({
                   ...draft,
-                  responsibilities: e.target.value
+                  responsibilities: next
                     .split(",")
                     .map((s) => s.trim())
                     .filter(Boolean),
                 })
               }
+              title={t("settings:family.drawer.responsibilities")}
             />
           </div>
 
@@ -550,7 +644,7 @@ function PhoneVerifyBlock({
   if (!savedPhone || !linkId || dirty) {
     if (!draftPhone) return null;
     return (
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="mt-2 text-sm text-muted-foreground">
         {t("settings:family.drawer.phoneVerify.saveFirst")}
       </p>
     );
@@ -564,7 +658,7 @@ function PhoneVerifyBlock({
       day: "numeric",
     });
     return (
-      <div className="mt-2 flex items-center gap-2 rounded-md bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400">
+      <div className="mt-2 flex items-center gap-2 rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700">
         <ShieldCheck className="h-4 w-4" />
         <span>{t("settings:family.drawer.phoneVerify.verifiedAt", { date: formatted })}</span>
       </div>
@@ -574,11 +668,11 @@ function PhoneVerifyBlock({
   // State B — saved but unverified.
   return (
     <div className="mt-2 space-y-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
-      <div className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400">
+      <div className="flex items-start gap-2 text-sm text-amber-700">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{t("settings:family.drawer.phoneVerify.unverified")}</span>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {t("settings:family.drawer.phoneVerify.rationale")}
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -634,7 +728,7 @@ function PhoneVerifyBlock({
           </AsyncButton>
         ) : null}
       </div>
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

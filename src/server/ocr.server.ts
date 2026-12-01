@@ -1,5 +1,5 @@
 /**
- * Phase 8.5 — OCR & RAG extraction pipeline (Bear-Brother Document Inbox).
+ * Phase 8.5 — OCR & RAG extraction pipeline (Bear Document Inbox).
  *
  * Flow per Drive PDF:
  *   1. Download PDF bytes (Drive gateway)
@@ -12,14 +12,16 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { createHash } from "crypto";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { writeHealthObservation } from "./healthObservations.server";
+import { familyMayUseSharedGoogle } from "./tenantOwner.server";
 import { downloadFile, listInboxPdfs, moveAndRenameFile, DriveMoveError, type DriveFile } from "./driveClient.server";
 import { evaluateBackfillGate, DEFAULT_BACKFILL_THRESHOLD_MONTHS } from "@/lib/medical/backfillGate";
 
-const AI_GATEWAY_CHAT = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY_CHAT = AI_CHAT_URL;
 const EXTRACTION_MODEL = "google/gemini-2.5-flash";
 export const STORAGE_BUCKET = "medical-documents";
 
@@ -135,44 +137,79 @@ LANGUAGE LOCK (CRITICAL):
 - Tags stay short, lowercase, German (e.g. "neurologie","logopädie","schlaf").`;
 
 
+/** Minimum readable characters per page before we trust the PDF's text layer. */
+const MIN_TEXT_CHARS_PER_PAGE = 80;
+
+/**
+ * Read the PDF's text on OUR server. Returns null for scans (no text layer).
+ * The raw PDF is never sent to the AI — only this text, which the gateway
+ * then pseudonymizes.
+ */
+export async function extractPdfTextLocally(bytes: Uint8Array): Promise<string | null> {
+  try {
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(bytes));
+    const { totalPages, text } = await extractText(pdf, { mergePages: true });
+    const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+    if (clean.length < MIN_TEXT_CHARS_PER_PAGE * Math.max(1, totalPages)) return null;
+    return clean.slice(0, 120_000);
+  } catch (err) {
+    console.error("[ocr] local pdf text extraction failed", err);
+    return null;
+  }
+}
+
 export async function extractWithGemini(input: {
+  familyId?: string | null;
   pdfBytes: Uint8Array;
   fileName: string;
+  /** Parent explicitly allowed sending this scanned document unfiltered. */
+  allowScanUpload?: boolean;
 }): Promise<ExtractedDocument> {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) throw new Error("ocr-missing-LOVABLE_API_KEY");
 
-  const base64 = bytesToBase64(input.pdfBytes);
+  const localText = await extractPdfTextLocally(input.pdfBytes);
+  if (!localText && !input.allowScanUpload) {
+    // Scans cannot be anonymized — never send them silently.
+    throw new Error("ocr-needs-consent: scanned document cannot be anonymized");
+  }
+
+  const userContent = localText
+    ? [
+        {
+          type: "text",
+          text: `Extract structured metadata from this document text (filename: "${input.fileName}"). Return strict JSON only.\n\n---\n${localText}`,
+        },
+      ]
+    : [
+        {
+          type: "text",
+          text: `Extract structured metadata from this PDF (filename: "${input.fileName}"). Return strict JSON only.`,
+        },
+        {
+          type: "image_url",
+          image_url: { url: `data:application/pdf;base64,${bytesToBase64(input.pdfBytes)}` },
+        },
+      ];
 
   const body = {
     model: EXTRACTION_MODEL,
     messages: [
       { role: "system", content: EXTRACTION_SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: [
-          {
-            type: "text",
-            text: `Extract structured metadata from this PDF (filename: "${input.fileName}"). Return strict JSON only.`,
-          },
-          {
-            type: "image_url",
-            image_url: { url: `data:application/pdf;base64,${base64}` },
-          },
-        ],
-      },
+      { role: "user", content: userContent },
     ],
     response_format: { type: "json_object" as const },
   };
 
-  const res = await fetch(AI_GATEWAY_CHAT, {
+  const res = await aiGatewayFetch(AI_GATEWAY_CHAT, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
-  });
+  }, { familyId: input.familyId ?? null, trigger: "cron", document: true });
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
@@ -373,6 +410,7 @@ export async function ingestDriveFile(input: {
   file: DriveFile;
 }): Promise<IngestResult> {
   const { familyId, file, inboxFolderId, processedFolderId } = input;
+  assertSandboxAllowed(familyId, "storage-upload");
 
   if (await alreadyProcessed(familyId, file.id)) {
     return { driveFileId: file.id, driveFileName: file.name, status: "skipped" };
@@ -394,7 +432,25 @@ export async function ingestDriveFile(input: {
     if (uploadError) throw new Error(`storage-upload-failed: ${uploadError.message}`);
 
     // 3. Extract + evaluate backfill gate
-    const extracted = await extractWithGemini({ pdfBytes: bytes, fileName: file.name });
+    let extracted: ExtractedDocument;
+    try {
+      extracted = await extractWithGemini({ familyId, pdfBytes: bytes, fileName: file.name });
+    } catch (err) {
+      if (!String((err as Error)?.message ?? "").startsWith("ocr-needs-consent")) throw err;
+      // Scan without text layer: store it, never send it. Parents approve per document.
+      await (supabaseAdmin as any).from("documents_registry").insert({
+        family_id: familyId,
+        title: file.name.replace(/\.pdf$/i, ""),
+        document_type: "other",
+        storage_bucket: STORAGE_BUCKET,
+        storage_path: storagePath,
+        mime_type: "application/pdf",
+        file_size_bytes: bytes.byteLength,
+        metadata: { source: "google_drive_ocr", drive_file_id: file.id, original_name: file.name, content_hash: hash, ai_status: "needs_consent" },
+      });
+      await recordLog({ familyId, driveFileId: file.id, driveFileName: file.name, status: "skipped", documentId: null, error: "needs-consent", metadata: {} } as any);
+      return { driveFileId: file.id, driveFileName: file.name, status: "skipped" };
+    }
     const thresholdMonths = await loadBackfillThresholdMonths(familyId);
     const gate = evaluateBackfillGate({
       documentDate: extracted.document_date,
@@ -579,6 +635,13 @@ export async function pollAllFamilies(input?: { limitPerFamily?: number }): Prom
   const summary = { families: 0, scanned: 0, processed: 0, skipped: 0, failed: 0, results: [] as IngestResult[] };
 
   for (const cfg of configs ?? []) {
+    // PRIVACY GATE: the Drive connection is workspace-level (the founder's own
+    // account), so polling it for a customer tenant would ingest the founder's
+    // documents into that family. Only founder-owned tenants may poll.
+    if (!(await familyMayUseSharedGoogle(cfg.family_id as string))) {
+      console.warn("[ocr] skipping non-founder tenant for shared Drive", cfg.family_id);
+      continue;
+    }
     summary.families += 1;
     let files: DriveFile[] = [];
     try {
@@ -609,6 +672,8 @@ export async function pollAllFamilies(input?: { limitPerFamily?: number }): Prom
 /* ---------------- Epic 9.14 — Regenerate OCR ---------------- */
 
 import { getVerifiedAdminFamily } from "./plannerSync.server";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
+import { assertFishForAction, chargeFixedFish } from "@/server/aiBudget.server";
 
 function normalizeTitle(s: string): string {
   return s
@@ -654,6 +719,8 @@ export async function regenerateDocumentOcr(input: {
   accessToken: string;
   documentId: string;
   mode: "soft" | "hard";
+  /** Parent approved sending this scanned (non-anonymizable) document once. */
+  allowScanUpload?: boolean;
 }): Promise<{
   ok: true;
   mode: "soft" | "hard";
@@ -685,11 +752,25 @@ export async function regenerateDocumentOcr(input: {
   if (dl.error || !dl.data) throw new Error("regenerate-download-failed");
   const bytes = new Uint8Array(await dl.data.arrayBuffer());
 
+  // Premium gate: fixed 1 🐟 price for a user-triggered re-extraction.
+  await assertFishForAction(admin.familyId, "ocr_extract");
+
   // 2. Re-extract (German Language Lock enforced by EXTRACTION_SYSTEM_PROMPT)
-  const extracted = await extractWithGemini({
+  const extracted = await extractWithGemini({ familyId: admin.familyId,
     pdfBytes: bytes,
     fileName: doc.title ?? "document.pdf",
+    allowScanUpload: input.allowScanUpload === true,
   });
+  if (input.allowScanUpload) {
+    await client.from("audit_events").insert({
+      family_id: admin.familyId,
+      actor_user_id: admin.userId,
+      action: "privacy.scan_sent_to_ai",
+      entity_table: "documents_registry",
+      entity_id: input.documentId,
+      metadata: { reason: "parent-consent" },
+    });
+  }
 
   // 3. Update document row (preserve personal_notes etc.)
   const existingMeta = (doc.metadata as Record<string, unknown>) ?? {};
@@ -710,6 +791,7 @@ export async function regenerateDocumentOcr(input: {
         tags: extracted.tags,
         origin_label: extracted.origin_label ?? null,
         last_regenerated_at: new Date().toISOString(),
+        ai_status: input.allowScanUpload ? "consented" : (existingMeta.ai_status === "needs_consent" ? "anonymized" : existingMeta.ai_status ?? null),
         regeneration_mode: input.mode,
         extraction_model: EXTRACTION_MODEL,
         backfill_mode: gate.isBackfill,
@@ -883,6 +965,9 @@ export async function regenerateDocumentOcr(input: {
       }
     }
   }
+
+  // Charge ONLY after the extraction and reconciliation succeeded.
+  await chargeFixedFish(admin.familyId, "ocr_extract");
 
   return {
     ok: true,

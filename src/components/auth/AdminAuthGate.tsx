@@ -1,18 +1,39 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useTranslation } from "react-i18next";
 
-import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { verifyAdminAccessState } from "@/server/adminSettings.functions";
-import { signInWithMasterPinFn } from "@/server/adminPinAuth.functions";
 import { StartupSplash } from "@/components/branding/StartupSplash";
+import { OnboardingGuard } from "@/components/onboarding/OnboardingGuard";
+import type { EmailAuthMode } from "@/components/auth/EmailPasswordForm";
+import { SignInSurface } from "@/components/auth/SignInSurface";
+import { clearDemoMode } from "@/lib/demo/demoMode";
+import { resetFounderFlagCache } from "@/lib/founder/useFounderFlag";
+import { loginOAuthReturnPath } from "@elija-os/core/auth/loginRedirect";
 import {
-  isDevBypassRequested,
-  maybeAutoSignInDevParent,
-} from "@/lib/devSandbox/devAuthBypass";
+  classifyVerifyFailure,
+  isBackendSaturationFailure,
+  verifyRetryDelayMs,
+} from "@elija-os/core/auth/verifyFailure";
+import { hasPendingOAuthRedirect, withTimeout } from "@elija-os/core/auth/withTimeout";
 
-type AuthState = "checking" | "authorized" | "signed-out" | "unauthorized" | "error";
-type SignInMode = "google" | "pin";
+import { isDevBypassRequested, maybeAutoSignInDevParent } from "@/lib/devSandbox/devAuthBypass";
+
+/**
+ * `reconnecting` exists because the old gate collapsed "the server did not
+ * answer" into "you are signed out" — which logged valid customers out
+ * whenever the worker was saturated. A session that exists NEVER renders the
+ * signed-out gate; it retries instead.
+ */
+type AuthState =
+  | "checking"
+  | "reconnecting"
+  | "saturated"
+  | "authorized"
+  | "signed-out"
+  | "unauthorized"
+  | "error";
 
 type AdminAuthGateProps = {
   children: ReactNode;
@@ -24,19 +45,40 @@ type AdminAuthGateProps = {
   redirectTo?: string;
 };
 
-const PIN_LENGTH = 6;
+/**
+ * Where the OAuth broker returns to. Never a protected path: on a full-page
+ * redirect the session may not be written yet, which is exactly how a
+ * sign-in appears to "hang" and bounce back to the gate.
+ */
+function oauthReturnPath(redirectTo: string): string {
+  const search = typeof window !== "undefined" ? window.location.search : "";
+  if (redirectTo === "/") return `/${search}`;
+  const currentPath =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/admin")
+      ? `${window.location.pathname}${search}`
+      : redirectTo;
+  // Encode the whole protected destination. This keeps both `view=kid` and
+  // the Stripe `intent=signup&next=pricing` hand-off intact after `/login`
+  // verifies the new session.
+  return loginOAuthReturnPath(currentPath);
+}
 
 export function AdminAuthGate({ children, redirectTo = "/admin" }: AdminAuthGateProps) {
-
+  const { t } = useTranslation("auth");
   const verifyAccess = useServerFn(verifyAdminAccessState);
-  const signInWithPin = useServerFn(signInWithMasterPinFn);
   const [authState, setAuthState] = useState<AuthState>("checking");
   const authStateRef = useRef<AuthState>("checking");
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<SignInMode>("google");
-  const [pin, setPin] = useState("");
-  const [pinSubmitting, setPinSubmitting] = useState(false);
+  // ?intent=signup arrives from the public demo CTA — same funnel, but framed
+  // as account creation so the visitor knows they are starting fresh.
+  const [emailMode, setEmailMode] = useState<EmailAuthMode>("signin");
+  const [wantsSignup, setWantsSignup] = useState(false);
+  useEffect(() => {
+    const signup = new URLSearchParams(window.location.search).get("intent") === "signup";
+    setWantsSignup(signup);
+    if (signup) setEmailMode("signup");
+  }, []);
 
   useEffect(() => {
     authStateRef.current = authState;
@@ -49,142 +91,159 @@ export function AdminAuthGate({ children, redirectTo = "/admin" }: AdminAuthGate
     void maybeAutoSignInDevParent();
   }, []);
 
-
   useEffect(() => {
     let isMounted = true;
-    async function verifySession(accessToken?: string) {
-      if (!accessToken) {
-        setAuthState("signed-out");
+    let retryTimer: number | undefined;
+    let oauthGraceTimer: number | undefined;
+    const MAX_ATTEMPTS = 4;
+    // A hung serverFn used to leave the gate on "checking" forever. Cap it.
+    const VERIFY_TIMEOUT_MS = 9_000;
+    // While the OAuth response is still in the URL, Supabase has not written
+    // the session yet — "no token" is not yet an answer.
+    const OAUTH_GRACE_MS = 8_000;
+
+    function markSignedOut() {
+      if (!isMounted) return;
+      if (hasPendingOAuthRedirect(window.location.href)) {
+        // Hold the splash; `onAuthStateChange` will fire once the code
+        // exchange lands. Fall back to signed-out if it never does.
+        setAuthState("checking");
+        window.clearTimeout(oauthGraceTimer);
+        oauthGraceTimer = window.setTimeout(() => {
+          if (isMounted && authStateRef.current !== "authorized") setAuthState("signed-out");
+        }, OAUTH_GRACE_MS);
         return;
       }
+      setAuthState("signed-out");
+    }
+
+    async function verifySession(accessToken?: string, attempt = 0) {
+      if (!accessToken) {
+        markSignedOut();
+        return;
+      }
+      window.clearTimeout(oauthGraceTimer);
       if (authStateRef.current !== "authorized") {
-        setAuthState("checking");
+        setAuthState(attempt === 0 ? "checking" : "reconnecting");
       }
       try {
-        await verifyAccess({ data: { accessToken } });
+        await withTimeout(verifyAccess({ data: { accessToken } }), VERIFY_TIMEOUT_MS);
         if (isMounted) setAuthState("authorized");
       } catch (verifyError) {
         if (!isMounted) return;
-        const message = verifyError instanceof Error ? verifyError.message : String(verifyError);
-        if (message.includes("unauthorized-admin-email")) {
-          await supabase.auth.signOut();
-          setAuthState("unauthorized");
+        const kind = classifyVerifyFailure(verifyError);
+        if (kind === "rejected") {
+          const message = verifyError instanceof Error ? verifyError.message : String(verifyError);
+          if (message.includes("unauthorized-admin-email")) {
+            resetFounderFlagCache();
+            await supabase.auth.signOut();
+            setAuthState("unauthorized");
+            return;
+          }
+          // The token itself is no longer valid — a real sign-out.
+          setAuthState("signed-out");
           return;
         }
-        if (authStateRef.current !== "authorized") {
-          setAuthState("error");
+        // Transient (worker saturation, 502, timeout): keep the session and
+        // retry with backoff. Never fall back to the signed-out gate.
+        if (attempt + 1 < MAX_ATTEMPTS) {
+          if (authStateRef.current !== "authorized") setAuthState("reconnecting");
+          retryTimer = window.setTimeout(() => {
+            if (isMounted) void verifySession(accessToken, attempt + 1);
+          }, verifyRetryDelayMs(attempt));
+          return;
         }
+        if (authStateRef.current === "authorized") return;
+        // Honest terminal state: the session is valid, the backend is not
+        // answering. Showing the sign-in form here is what produced the
+        // infinite login loop.
+        setAuthState(isBackendSaturationFailure(verifyError) ? "saturated" : "error");
       }
     }
 
-    const fallbackTimer = window.setTimeout(() => {
-      if (isMounted && authStateRef.current !== "authorized") setAuthState("signed-out");
-    }, 900);
-
     const subscription = supabase.auth.onAuthStateChange((_event, session) => {
       if (!isMounted) return;
-      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(retryTimer);
       void verifySession(session?.access_token);
     });
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!isMounted) return;
-      window.clearTimeout(fallbackTimer);
-      void verifySession(data.session?.access_token);
-    });
+    // `getSession()` can itself wedge behind Supabase's auth lock; never let
+    // that stall the first paint decision.
+    withTimeout(supabase.auth.getSession(), 4_000)
+      .then(({ data }) => {
+        if (!isMounted) return;
+        void verifySession(data.session?.access_token);
+      })
+      .catch(() => {
+        if (isMounted) markSignedOut();
+      });
 
     return () => {
       isMounted = false;
-      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(retryTimer);
+      window.clearTimeout(oauthGraceTimer);
       subscription.data.subscription.unsubscribe();
     };
   }, [verifyAccess]);
 
-  async function signInWithGoogle() {
-    setIsSigningIn(true);
-    setError("");
-
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: typeof window !== "undefined" ? `${window.location.origin}${redirectTo}` : undefined,
-      extraParams: { prompt: "select_account" },
-    });
-
-
-    if (result.error) {
-      setError("Sign-in paused. Try again when ready.");
-      setIsSigningIn(false);
-      return;
-    }
-
-    if (result.redirected) return;
-
+  /**
+   * Email/password never leaves the page, so `?intent=signup&next=pricing`
+   * is still in the URL. Only the kid mount (`redirectTo === "/"`) has no
+   * pricing drawer host, so hop to the admin shell in that one case.
+   */
+  function handleEmailAuthenticated() {
+    // A new real identity must never inherit the sandbox chrome from a
+    // previous demo visit on this origin.
+    clearDemoMode();
+    resetFounderFlagCache();
     setAuthState("checking");
-    setIsSigningIn(false);
+    if (redirectTo !== "/") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("next") !== "pricing") return;
+    window.location.assign(`/admin?${params.toString()}`);
   }
 
   async function tryAnotherAccount() {
+    clearDemoMode();
+    // A new identity must not inherit the previous one's founder answer.
+    resetFounderFlagCache();
     await supabase.auth.signOut();
     setAuthState("signed-out");
     setError("");
   }
 
-  async function submitPin(currentPin: string) {
-    if (currentPin.length !== PIN_LENGTH) return;
-    setPinSubmitting(true);
-    setError("");
-    try {
-      const result = await signInWithPin({ data: { pin: currentPin } });
-      const { error: setErr } = await supabase.auth.setSession({
-        access_token: result.accessToken,
-        refresh_token: result.refreshToken,
-      });
-      if (setErr) throw setErr;
-      try {
-        window.localStorage.setItem("elija.adminPinSession", "1");
-      } catch {
-        /* localStorage may be blocked; non-fatal */
-      }
-      setAuthState("checking");
-      setPin("");
-    } catch (signInError) {
-      const message =
-        signInError instanceof Error ? signInError.message : String(signInError);
-      if (message.includes("rate-limited")) {
-        setError("Too many attempts. Try again in 15 minutes.");
-      } else if (message.includes("not-configured")) {
-        setError("Master PIN is not configured yet.");
-      } else if (message.includes("invalid")) {
-        setError("Wrong PIN.");
-      } else {
-        setError("Could not sign in with PIN.");
-      }
-      setPin("");
-    } finally {
-      setPinSubmitting(false);
-    }
-  }
-
-  function onPinChange(value: string) {
-    const digits = value.replace(/\D/g, "").slice(0, PIN_LENGTH);
-    setPin(digits);
-    if (digits.length === PIN_LENGTH) {
-      void submitPin(digits);
-    }
-  }
-
   if (authState === "checking") {
-    return <StartupSplash status="Verifying access…" />;
+    return <StartupSplash variant="boot" status={t("verifying")} />;
+  }
+
+  if (authState === "reconnecting") {
+    return <StartupSplash variant="boot" status={t("reconnecting")} />;
+  }
+
+  if (authState === "saturated") {
+    return (
+      <StartupSplash variant="boot" status={t("backendSaturated")} tone="error">
+        <p className="text-center text-sm text-white/70">{t("backendSaturatedHint")}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-white/5 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        >
+          {t("retry", { ns: "common" })}
+        </button>
+      </StartupSplash>
+    );
   }
 
   if (authState === "unauthorized") {
     return (
-      <StartupSplash status="This Google account isn't approved for ElijaOS Admin." tone="error">
+      <StartupSplash variant="boot" status={t("unauthorized")} tone="error">
         <button
           type="button"
           onClick={tryAnotherAccount}
-          className="inline-flex h-12 w-full items-center justify-center rounded-full border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+          className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-white/5 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          Try another account
+          {t("tryAnother")}
         </button>
       </StartupSplash>
     );
@@ -192,13 +251,13 @@ export function AdminAuthGate({ children, redirectTo = "/admin" }: AdminAuthGate
 
   if (authState === "error") {
     return (
-      <StartupSplash status="Could not verify access." tone="error">
+      <StartupSplash variant="boot" status={t("verifyFailed")} tone="error">
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex h-12 w-full items-center justify-center rounded-full border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+          className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/20 bg-white/5 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          Retry
+          {t("retry", { ns: "common" })}
         </button>
       </StartupSplash>
     );
@@ -206,105 +265,32 @@ export function AdminAuthGate({ children, redirectTo = "/admin" }: AdminAuthGate
 
   if (authState === "signed-out") {
     return (
-      <StartupSplash
+      // Exactly the `/login` look (header with the door back to the public
+      // site, no big centered logo, language pill).
+      <SignInSurface
         status={
-          mode === "google"
-            ? isSigningIn
-              ? "Opening Google…"
-              : "Parent access"
-            : pinSubmitting
-              ? "Signing in…"
-              : "Enter your 6-digit Master PIN"
+          isSigningIn
+            ? t("googleOpening")
+            : wantsSignup || emailMode === "signup"
+              ? t("signUpTitle")
+              : t("signInTitle")
         }
-        tone={error ? "error" : "info"}
-      >
-        {mode === "google" ? (
-          <div className="flex flex-col items-stretch gap-3">
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              disabled={isSigningIn}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 disabled:opacity-60"
-            >
-              <GoogleGlyph />
-              <span>Continue with Google</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("pin");
-                setError("");
-              }}
-              className="inline-flex h-10 items-center justify-center rounded-full text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
-            >
-              Use Master PIN
-            </button>
-            {error ? (
-              <p className="text-center text-xs font-medium text-rose-500">{error}</p>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col items-stretch gap-3">
-            <input
-              id="master-pin-input"
-              autoFocus
-              inputMode="numeric"
-              pattern="\d*"
-              autoComplete="one-time-code"
-              value={pin}
-              onChange={(event) => onPinChange(event.target.value)}
-              disabled={pinSubmitting}
-              maxLength={PIN_LENGTH}
-              aria-label="Master PIN"
-              className="h-14 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-center text-2xl font-semibold tracking-[0.5em] text-zinc-900 shadow-sm outline-none focus:border-zinc-400 disabled:opacity-60"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                setMode("google");
-                setPin("");
-                setError("");
-              }}
-              className="inline-flex h-10 items-center justify-center rounded-full text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
-            >
-              ← Back to Google sign-in
-            </button>
-            {error ? (
-              <p className="text-center text-xs font-medium text-rose-500">{error}</p>
-            ) : null}
-          </div>
-        )}
-      </StartupSplash>
+        mode={emailMode}
+        onModeChange={setEmailMode}
+        onAuthenticated={handleEmailAuthenticated}
+        // OAuth must return to a PUBLIC path — a protected route can be
+        // reached before Supabase has written the session. `/login` is
+        // session-aware and forwards to the real destination, and the
+        // conversion intent (?intent=signup&next=pricing) rides along.
+        oauthRedirectPath={oauthReturnPath(redirectTo)}
+        isSigningIn={isSigningIn}
+        onSigningInChange={setIsSigningIn}
+        error={error}
+        onError={setError}
+      />
     );
   }
 
-  return <>{children}</>;
-}
 
-function GoogleGlyph() {
-  return (
-    <svg
-      viewBox="0 0 18 18"
-      aria-hidden="true"
-      className="h-4 w-4"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M17.64 9.2c0-.64-.06-1.25-.17-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.61z"
-        fill="#4285F4"
-      />
-      <path
-        d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.32A9 9 0 0 0 9 18z"
-        fill="#34A853"
-      />
-      <path
-        d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.29-1.71V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l3.01-2.32z"
-        fill="#FBBC05"
-      />
-      <path
-        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97L3.97 7.3C4.68 5.18 6.66 3.58 9 3.58z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
+  return <OnboardingGuard>{children}</OnboardingGuard>;
 }

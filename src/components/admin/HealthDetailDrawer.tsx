@@ -136,16 +136,16 @@ export function HealthDetailDrawer({
           {/* Trends */}
           <Tabs defaultValue="hr" className="mt-4">
             <TabsList className="grid grid-cols-4 bg-zinc-900 ring-1 ring-zinc-800">
-              <TabsTrigger value="hr" className="text-xs">
+              <TabsTrigger value="hr" className="text-sm">
                 {t("live:biometrics.drawer.hr")}
               </TabsTrigger>
-              <TabsTrigger value="spo2" className="text-xs">
+              <TabsTrigger value="spo2" className="text-sm">
                 {t("live:biometrics.drawer.spo2")}
               </TabsTrigger>
-              <TabsTrigger value="hrv" className="text-xs">
+              <TabsTrigger value="hrv" className="text-sm">
                 {t("live:biometrics.drawer.hrv")}
               </TabsTrigger>
-              <TabsTrigger value="sleep" className="text-xs">
+              <TabsTrigger value="sleep" className="text-sm">
                 {t("live:biometrics.drawer.sleep")}
               </TabsTrigger>
             </TabsList>
@@ -266,7 +266,7 @@ export function HealthDetailDrawer({
               {t("live:biometrics.drawer.learnings")}
             </div>
             {loading && !detail ? (
-              <div className="rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-500">
+              <div className="rounded-xl border border-dashed border-zinc-800 p-4 text-sm text-zinc-500">
                 {t("live:biometrics.drawer.loading")}
               </div>
             ) : detail?.learnings?.length ? (
@@ -276,7 +276,7 @@ export function HealthDetailDrawer({
                     key={l.id}
                     className="rounded-xl bg-zinc-900/60 p-3 ring-1 ring-zinc-800"
                   >
-                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">
+                    <div className="text-xs uppercase tracking-wide text-zinc-500">
                       {formatTime(l.occurredAt)} · {l.eventType ?? "thought"}
                     </div>
                     <div className="mt-1 text-sm text-zinc-200">{l.summary}</div>
@@ -284,13 +284,13 @@ export function HealthDetailDrawer({
                 ))}
               </ul>
             ) : (
-              <div className="rounded-xl border border-dashed border-zinc-800 p-4 text-xs text-zinc-500">
+              <div className="rounded-xl border border-dashed border-zinc-800 p-4 text-sm text-zinc-500">
                 {t("live:biometrics.drawer.learningsEmpty")}
               </div>
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-between text-[11px] text-zinc-500">
+          <div className="mt-5 flex items-center justify-between text-sm text-zinc-500">
             <span>
               {t("live:biometrics.drawer.lastSync", {
                 time: formatTime(detail?.lastSyncAt ?? compactState.latestAt),
@@ -328,9 +328,9 @@ function Stat({
         <span className="text-lg font-semibold tabular-nums text-zinc-50 leading-none">
           {value}
         </span>
-        <span className="text-[9px] text-zinc-500">{unit}</span>
+        <span className="text-sm text-zinc-500">{unit}</span>
       </div>
-      <div className="text-[9px] uppercase text-zinc-600">{caption}</div>
+      <div className="text-xs uppercase text-zinc-600">{caption}</div>
     </div>
   );
 }
@@ -346,14 +346,14 @@ function ChartFrame({
 }) {
   if (loading) {
     return (
-      <div className="flex h-[160px] items-center justify-center rounded-lg border border-dashed border-zinc-800 text-xs text-zinc-500">
+      <div className="flex h-[160px] items-center justify-center rounded-lg border border-dashed border-zinc-800 text-sm text-zinc-500">
         …
       </div>
     );
   }
   if (empty) {
     return (
-      <div className="flex h-[160px] items-center justify-center rounded-lg border border-dashed border-zinc-800 text-xs text-zinc-500">
+      <div className="flex h-[160px] items-center justify-center rounded-lg border border-dashed border-zinc-800 text-sm text-zinc-500">
         —
       </div>
     );

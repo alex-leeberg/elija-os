@@ -1,7 +1,7 @@
 /**
  * Bear persona hook.
  *
- * Returns the family-configured bear name + emoji, with localized
+ * Returns the family-configured bear name with localized
  * defaults from `common.hibernation.defaultBearName`. Cached for 5 min
  * — persona changes are rare, and the badge shouldn't refetch on every
  * navigation.
@@ -20,8 +20,6 @@ import { getBearPersonaFn } from "@/server/wallet.functions";
 export type BearPersona = {
   /** Never empty — falls back to the localized default. */
   name: string;
-  /** Never empty — defaults to 🐻. */
-  emoji: string;
   /** True when the user has not customized either field yet. */
   isDefault: boolean;
 };
@@ -46,10 +44,8 @@ export function useBearPersona(): BearPersona {
 
   const defaultName = t("common:hibernation.defaultBearName");
   const name = data?.name?.trim() || defaultName;
-  const emoji = data?.emoji?.trim() || "🐻";
   return {
     name,
-    emoji,
     isDefault: !data?.name && !data?.emoji,
   };
 }

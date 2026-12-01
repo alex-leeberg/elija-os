@@ -15,6 +15,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { LEGACY_CONCEPT_GLYPHS } from "@/types/elija";
 
 import { getVerifiedAdminFamily } from "./plannerSync.server";
+import { elijaDayKey } from "@elija-os/core/time/berlinNow";
 
 export type CompletedTodayItem = {
   id: string;
@@ -49,10 +50,13 @@ type CompletedBRow = {
 
 export async function getLiveDashboardState(accessToken: string) {
   const admin = await getVerifiedAdminFamily(accessToken);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = elijaDayKey();
   const client = supabaseAdmin as ReturnType<typeof Object> as typeof supabaseAdmin;
 
   // 1. Locate today's planned_day (may not exist yet — empty queue is valid).
+  // The Demo Sandbox never has one by design: its plan is a read-time
+  // projection whose items are always uncompleted, so the completed rail is
+  // legitimately empty there.
   const { data: day } = await client
     .from("planned_days")
     .select("id")

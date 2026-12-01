@@ -15,6 +15,7 @@
  *     in `agent_notifications` with channel='sms', status='queued'.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { createHash } from "crypto";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -45,7 +46,7 @@ import {
 import { loadDailyHealthContext } from "@/lib/health/dailyHealthContext.server";
 import { computeMorningReadiness } from "@/lib/health/morningReadiness";
 
-const AI_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY_URL = AI_CHAT_URL;
 // Agentic Heart Overhaul — heartbeat runs on flash-lite (cheaper, fast enough
 // for the recurring tick; complex reasoning was already delegated to tools).
 const BRAIN_MODEL = "google/gemini-3.1-flash-lite-preview";
@@ -230,7 +231,7 @@ const BRAIN_TOOLS = [
     type: "function",
     function: {
       name: "propose_top3",
-      description: "Replace the rolling Top-3 suggested activities for Elija.",
+      description: "Replace the rolling Top-3 suggested activities for the child.",
       parameters: {
         type: "object",
         properties: {
@@ -293,7 +294,7 @@ async function dispatchTool(
         caregiver_profile_id: caregiverId,
         channel,
         urgency,
-        title: String(call.args.title ?? "Bear-Brother"),
+        title: String(call.args.title ?? "Bear"),
         body: String(call.args.body ?? ""),
         deeplink: (call.args.deeplink as string) || null,
         dedupe_key: dedupe,
@@ -574,7 +575,7 @@ Decide which (if any) tools to call:
 - Use \`send_web_notification\` for low/medium urgency nudges to caregivers.
 - Use \`queue_sms\` ONLY for high/critical urgency, AND only when the caregiver's
   preferredChannel is "sms" or "either", AND their quietHoursNow is false (unless critical).
-- Use \`propose_top3\` whenever you can suggest 1-3 next-best activities for Elija.
+- Use \`propose_top3\` whenever you can suggest 1-3 next-best activities for the child.
 - For dedupe, set \`dedupe_key\` to a stable string per gap (e.g. "mood_today_${integrity.today}").
 - Mirror the caregiver's preferredLanguage in notification body.
 - Always respect the CHILD_PROFILE rules of engagement, triggers, and calming strategies.
@@ -611,7 +612,7 @@ ${summarizeCalendarForPrompt(calendarEvents)}
     llmError = "LOVABLE_API_KEY missing";
   } else {
     try {
-      const res = await fetch(AI_GATEWAY_URL, {
+      const res = await aiGatewayFetch(AI_GATEWAY_URL, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -623,7 +624,7 @@ ${summarizeCalendarForPrompt(calendarEvents)}
           tools: BRAIN_TOOLS,
           tool_choice: "auto",
         }),
-      });
+      }, { familyId: input.familyId, trigger: "cron" });
       if (!res.ok) {
         llmError = `gateway ${res.status}`;
         console.error("[brain] gateway error", res.status, (await res.text()).slice(0, 400));

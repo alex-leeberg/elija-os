@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /lovable
+Disallow: /api/
+
+Sitemap: https://elija.life/sitemap.xml

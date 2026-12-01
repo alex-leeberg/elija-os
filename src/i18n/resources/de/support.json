@@ -1,0 +1,57 @@
+{
+  "contact": {
+    "title": "Schreib uns direkt",
+    "description": "Jede Nachricht landet direkt bei unserer Familie — meist antworten wir am selben Tag.",
+    "name": "Dein Name",
+    "email": "E-Mail für unsere Antwort",
+    "subject": "Thema (optional)",
+    "message": "Worum geht es?",
+    "messagePlaceholder": "Erzähl uns, was du vorhast — und was gerade im Weg steht.",
+    "submit": "Nachricht senden",
+    "sentTitle": "Nachricht ist da",
+    "sentBody": "Danke. Unsere Antwort kommt per E-Mail — ohne Ticketnummer, ohne Warteschlange.",
+    "privacyNote": "Deine E-Mail nutzen wir nur für die Antwort. Keine Weitergabe, kein Verkauf.",
+    "errors": {
+      "invalid": "Bitte prüfe E-Mail-Adresse und Nachricht.",
+      "rate-limited": "Das waren viele Nachrichten kurz hintereinander — bitte später erneut versuchen.",
+      "storage": "Senden fehlgeschlagen. Bitte gleich noch einmal versuchen."
+    },
+    "orMail": "Oder direkt per Mail:"
+  },
+  "inbox": {
+    "title": "Service-Postfach",
+    "description": "Alle Kundennachrichten und deine Antworten an einem Ort.",
+    "tabs": {
+      "inbox": "Offen",
+      "closed": "Erledigt",
+      "spam": "Spam"
+    },
+    "empty": "Nichts offen. Genieß die Ruhe.",
+    "loading": "Nachrichten werden geladen…",
+    "loadFailed": "Postfach konnte nicht geladen werden.",
+    "new": "Neu",
+    "back": "Alle Nachrichten",
+    "you": "Du",
+    "replyTitle": "Deine Antwort",
+    "replyPlaceholder": "Antworte in eigenen Worten…",
+    "sendReply": "Antwort senden",
+    "replySent": "Antwort gesendet.",
+    "replyStored": "Antwort gespeichert — Versand wird wiederholt.",
+    "close": "Als erledigt markieren",
+    "markSpam": "Als Spam markieren",
+    "notSpam": "Kein Spam",
+    "settingsRow": "Service-Postfach",
+    "settingsHint": "Kundennachrichten lesen und beantworten",
+    "unreadLabel_one": "{{count}} ungelesenes Gespräch",
+    "unreadLabel_other": "{{count}} ungelesene Gespräche",
+    "toAddress": "an {{address}}",
+    "attachment": "Anhang vorhanden",
+    "replyLanguage": "Sprache",
+    "stackBadge": "Stapel · {{count}} Meldungen",
+    "stackCloseAll": "Stapel als erledigt markieren",
+    "stackClosed": "Stapel als erledigt markiert.",
+    "stackExpand": "{{count}} Meldungen anzeigen",
+    "stackCollapse": "Stapel einklappen"
+  },
+  "disclaimer": "Elija OS ist kein Medizinprodukt. Deine Notizen und Werte helfen dir beim Beobachten und Erklären — sie ersetzen keine Diagnose und keine ärztliche Behandlung."
+}

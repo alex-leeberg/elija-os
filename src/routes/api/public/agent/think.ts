@@ -1,5 +1,5 @@
 /**
- * Phase 9.2 — Proactive Bear-Brother heartbeat endpoint.
+ * Phase 9.2 — Proactive Bear heartbeat endpoint.
  * Triggered by pg_cron (scheduled) or DB triggers (event).
  * Secured by `x-cron-secret` header.
  */

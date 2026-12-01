@@ -20,6 +20,18 @@ export type KioskExitMachineOptions = {
   longPressMs?: number;
   /** Fired exactly once when either condition is satisfied. */
   onExit: () => void;
+  /**
+   * Optional: a press released BEFORE `longPressMs` was reached. This is how
+   * one control can carry two meanings — a short tap for the child, a long
+   * hold for the parent. Never fired once the exit fired.
+   */
+  onShortPress?: () => void;
+  /**
+   * Re-arm once the finger lifts after a fire. A toggle control (Pro mode)
+   * stays mounted, so without this a second hold never fires again.
+   */
+  rearm?: boolean;
+
   /** Long-press progress in [0..1]. Reported on press start, tick, and release. */
   onProgress?: (progress: number) => void;
   /** Injected clock (testing). Defaults to Date.now. */
@@ -85,10 +97,24 @@ export function createKioskExitMachine(
       emitProgress(0);
     },
     onPressEnd() {
+      const startedAt = pressStartAt;
       pressStartAt = null;
       emitProgress(0);
+      if (fired) {
+        if (opts.rearm) {
+          fired = false;
+          taps = 0;
+        }
+        return;
+      }
+      if (startedAt === null) return;
+      if (opts.onShortPress && now() - startedAt < longPressMs) {
+        opts.onShortPress();
+      }
     },
+
     onLeave() {
+      if (fired && opts.rearm) fired = false;
       taps = 0;
       pressStartAt = null;
       emitProgress(0);

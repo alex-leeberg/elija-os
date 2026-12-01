@@ -1,34 +1,76 @@
 # Elija OS
 
-**Freie Software für visuelle Tagesstruktur, Unterstützte Kommunikation (AAC / Talker) und Überlastungsschutz im Alltag autistischer Kinder.**
+**Visueller Tagesplaner, Bildkarten-Talker (AAC/UK) und Gezeiten-Energiemodell für autistische Kinder und ihre Familien.**
 
-Elija OS verbindet erstmals drei Werkzeuge, die im Familien-, Kita- und Schulalltag untrennbar zusammengehören:
-1. **Visueller Tagesplaner:** Reduzierte „Jetzt / Als Nächstes“-Ansicht für das Kind, Echtzeit-Planung und sanfte Übergänge (optische Sanduhr, „Sanftes Nein“) für Bezugspersonen.
-2. **Integrierter Talker (AAC):** Sprechende Bildkarten inklusive jederzeit erreichbarer Schutz-Aussagen (*„Pause“*, *„Zu laut“*, *„Hilfe“*) und Nachtmodus.
-3. **Gezeiten-Energiemodell:** Macht verzögerte Reizverarbeitung und den unsichtbaren Energie-Akku im Tagesverlauf sichtbar, um Meltdowns und Shutdowns frühzeitig abzufangen.
+> **Live-Demo (ohne Anmeldung):** [https://elija.life/erleben](https://elija.life/erleben)
 
----
-
-## Live-Demo & Projektseite
-
-- **Interaktive Echtzeit-Demo (Kinder-Tablet & Eltern-Handy nebeneinander):** [https://elija.life/erleben](https://elija.life/erleben)
-- **Wissenschaftliche Grundlagen & Ratgeber:** [https://elija.life/autismus](https://elija.life/autismus)
+Elija OS ist eine offene, familienzentrierte Alltagshilfe: Kinder sehen auf einem ruhigen Tablet-Bildschirm genau das, was *jetzt* dran ist, können über einen integrierten Bildkarten-Talker eigene Wünsche und Pausen ausdrücken, während Eltern den Tag live vom Smartphone aus anpassen – inklusive des Gezeiten-Energiemodells zur frühzeitigen Entlastung vor Überforderung.
 
 ---
 
-## Architektur & Repository-Struktur
+## Kernfunktionen
 
-- `packages/core` (`@elija-os/core`) – Isolierte Fachlogik (Tagesplaner, Talker, Gezeiten-Energiemodell, Datenschutzfilter) mit automatisierter Vitest-Testsuite
-- `src/` – Frontend-Applikation (TypeScript, React 19, TanStack Start, Tailwind CSS, Radix UI, i18next DE/EN)
-- `supabase/` – Datenbank-Schema (PostgreSQL mit strikter Row-Level-Security) & Realtime-Synchronisation
-
-### Roadmap: Unabhängiger Offline- & Self-Hosting-Kern
-Aktuell entwickeln wir Elija OS zu einer vollständig cloud- und internetunabhängigen Lösung weiter:
-- **Reproduzierbares Self-Hosting** via Docker Compose (ohne proprietäre Cloud- oder KI-Abhängigkeiten) für Familien, Kitas, Förderschulen und Therapiepraxen
-- **Bidirektionale Offline-Sync-Engine** (PWA / IndexedDB) für verlässlichen Betrieb ohne WLAN
-- **Offenes JSON-Austauschformat** für Tagespläne, Talker-Boards und Symbolsets (u. a. ARASAAC-Integration)
+- **Visueller Tagesplaner (TEACCH-inspiriert):** Ruhige „Jetzt“-Ansicht für Kinder, Live-Steuerung und Tagesvorlagen für Eltern, wiederholbare Aktivitäten ohne künstliche Cooldowns, Nachtmodus und Fokus-Modus.
+- **Integrierter Bildkarten-Talker (AAC / UK):** Große, motorikfreundliche Kacheln, „Ich möchte …“-Wunschsystem mit Versprechen/Sanduhr-Timer, Pausen- und Hilfekarten sowie konsistente Sprachausgabe (Aufnahmen oder kostenlose Geräte-Stimme als Fallback).
+- **Gezeiten-Energiemodell:** Zwei-Achsen-Bewertung (Start-Aufwand & Energie-Wirkung danach), Übergangskosten, Sequenz-Analyse und Puffer-Hinweise für entspanntere Tage.
+- **Offline-Resilienz (Flugmodus-Basis):** Lokaler Lese-Snapshot, IndexedDB-Bild- und Audio-Cache sowie Abschluss-Outbox für die Kinderansicht.
 
 ---
 
-## Lizenz
-Der Quellcode von Elija OS steht unter der freien GNU Affero General Public License v3.0 (AGPL-3.0).(Hinweis: Eigene Markenkennzeichen und proprietäre Illustrations-Sets auf elija.life sind separat urheberrechtlich geschützt; der offene Kern unterstützt freie Symbolsammlungen wie ARASAAC sowie eigene Fotos.)
+## Architektur
+
+- **Pure-Logic-Kern (`packages/core`, `@elija-os/core`):** Framework-freie TypeScript-Module für Planer, Energie-Buchhaltung, Talker-Auflösung, Offline-Readiness und Zeitzonen-Logik (Europe/Berlin).
+- **Frontend & Full-Stack (`src/`):** React 19, TanStack Start v1, Tailwind CSS v4, i18next (DE/EN).
+- **Datenbank & Mandantentrennung (`supabase/`):** PostgreSQL mit strikter Row-Level Security (RLS) pro Familie.
+
+---
+
+## Lokaler Schnellstart
+
+Voraussetzungen: [Bun](https://bun.sh/) (v1.2+) und optional die [Supabase CLI](https://supabase.com/docs/guides/cli) für eine lokale PostgreSQL-Instanz.
+
+```bash
+# 1. Abhängigkeiten installieren
+bun install
+
+# 2. Umgebungsvariablen anlegen
+cp .env.example .env
+
+# 3. (Optional) Lokale Datenbank starten & Core-Schema + Klar-Seed einspielen
+supabase start
+supabase db reset
+
+# 4. Tests ausführen (Core & App)
+bun run test
+
+# 5. Entwicklungsserver starten
+bun run dev
+```
+
+### „Klar“-Symbolset oder eigene Bildkarten in den lokalen Storage laden
+
+Um das Repository schlank zu halten, liegen Binärbilder nicht direkt in Git. Eigene Bilder oder ein entpacktes „Klar“-Asset-Paket (PNG/WebP) lassen sich mit einem Befehl in den lokalen `symbol-assets`-Bucket laden:
+
+```bash
+SUPABASE_URL="http://127.0.0.1:54321" \
+SUPABASE_SERVICE_ROLE_KEY="<dein-lokaler-service-role-key>" \
+bun run scripts/seed-klar-storage.ts ./pfad/zu/klar-bildern
+```
+
+Familien können jederzeit auch direkt in der App eigene Fotos hochladen.
+
+---
+
+## Roadmap (Prototype Fund 2026 & Self-Hosting)
+
+- **Docker Compose One-Click-Stack:** Vorkonfiguriertes Self-Hosting-Bundle für Familien-Server & Raspberry Pi / Home-Labs.
+- **Vollwertige Offline-First-PWA:** Lokale Plan-Mutationen mit deterministischer Konfliktauflösung bei Wiederverbindung.
+- **Offenes Austauschformat (JSON):** Export und Import von Tagesplänen, Routinen und Aktivitäten ohne Vendor-Lock-in.
+
+---
+
+## Lizenz & Urheberrecht
+
+- **Quellcode:** Lizenziert unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** – siehe [`LICENSE`](./LICENSE).
+- **Symbolset „Klar“:** Für die Open-Source- und Self-Hosting-Nutzung im Rahmen von Elija OS bereitgestellt.
+- **Marken & proprietäre Medien:** Die Marke **Elija OS**, die kuratierten Zusatz-Bildwelten (z. B. Bären-Illustrationen, Echte-Welt-Fotografien, Hoher Kontrast) sowie redaktionelle Ratgeberinhalte auf [elija.life](https://elija.life) sind **nicht** Teil der AGPL-3.0-Lizenz und bleiben urheberrechtlich geschützt.

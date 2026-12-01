@@ -131,7 +131,10 @@ describe("recoveryScanProcessedFolder — Step 3 (Recovery Scan)", () => {
       .filter((t) => t.table === "documents_registry")
       .reduce((s, t) => s + t.inserts, 0);
     expect(docInserts).toBe(0);
-  });
+    // Cold dynamic import of the OCR server module is slow under a full-suite
+    // run; the assertions themselves are instant.
+  }, 45_000);
+
 
   it("NEVER inserts future_timeline_items, even when fresh items are extracted", async () => {
     const { recoveryScanProcessedFolder } = await import("./ocrRecovery.server");

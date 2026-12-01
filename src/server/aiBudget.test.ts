@@ -14,6 +14,7 @@ let agentGoalRow: Row = null;
 let walletBalanceRow: Row = { fish_balance: 1_000_000 };
 const updates: Array<{ table: string; patch: any; eqValue: any }> = [];
 const inserts: Array<{ table: string; row: any }> = [];
+const rpcCalls: Array<{ fn: string; args: any }> = [];
 
 function makeQuery(table: string) {
   const ctx: any = { table, lastEq: null as any };
@@ -49,6 +50,10 @@ function makeQuery(table: string) {
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     from: (table: string) => makeQuery(table),
+    rpc: async (fn: string, args: any) => {
+      rpcCalls.push({ fn, args });
+      return { data: null, error: null };
+    },
   },
 }));
 
@@ -128,7 +133,7 @@ describe("withAiBudget", () => {
     expect(updates.some((u) => u.table === "agent_goals" && u.patch.paused_by_budget_at)).toBe(true);
   });
 
-  it("runs the fn and charges actualCents when under budget", async () => {
+  it("runs the fn and charges the fixed fish price when under budget", async () => {
     familySettingsRow = { ai_paused_until: null };
     agentGoalRow = { id: "g1", enabled: true, paused_by_budget_at: null, monthly_budget_cents: 100, spent_cents_current_month: 10, is_deleted: false };
     const fn = vi.fn(async () => ({ value: 42 }));
@@ -136,18 +141,39 @@ describe("withAiBudget", () => {
     expect(out.ok).toBe(true);
     if (out.ok) {
       expect(out.result).toEqual({ value: 42 });
-      expect(out.spentCents).toBe(17);
+      // fixed price: 1 🐟 == 10 cents, regardless of the legacy estimate
+      expect(out.spentCents).toBe(20);
       expect(out.pausedByBudget).toBe(false);
     }
     expect(fn).toHaveBeenCalledOnce();
     const charge = updates.find((u) => u.table === "agent_goals" && "spent_cents_current_month" in u.patch);
-    expect(charge?.patch.spent_cents_current_month).toBe(17);
+    expect(charge?.patch.spent_cents_current_month).toBe(20);
     expect(charge?.patch.paused_by_budget_at).toBeNull();
+  });
+
+  it("debits the wallet through wallet_spend (monthly pot first)", async () => {
+    familySettingsRow = { ai_paused_until: null };
+    agentGoalRow = { id: "g1", enabled: true, paused_by_budget_at: null, monthly_budget_cents: 0, spent_cents_current_month: 0, is_deleted: false };
+    rpcCalls.length = 0;
+    await withAiBudget("fam", "symbol_generation", 0, async () => "ok");
+    const debit = rpcCalls.find((c) => c.fn === "wallet_spend");
+    expect(debit?.args.p_family_id).toBe("fam");
+    expect(debit?.args.p_fish).toBe(1);
+  });
+
+  it("never debits the wallet for a free action", async () => {
+    familySettingsRow = { ai_paused_until: null };
+    agentGoalRow = { id: "g1", enabled: true, paused_by_budget_at: null, monthly_budget_cents: 0, spent_cents_current_month: 0, is_deleted: false };
+    walletBalanceRow = { fish_balance: 0 };
+    const out = await withAiBudget("fam", "bear_chat", 0, async () => "ok");
+    expect(out.ok).toBe(true);
+    expect(inserts.some((i) => i.table === "wallet_ledger")).toBe(false);
+    expect(rpcCalls.some((c) => c.fn === "wallet_spend" && c.args.p_module_slug === "bear_chat")).toBe(false);
   });
 
   it("auto-pauses when spend reaches budget after the run", async () => {
     familySettingsRow = { ai_paused_until: null };
-    agentGoalRow = { id: "g1", enabled: true, paused_by_budget_at: null, monthly_budget_cents: 100, spent_cents_current_month: 95, is_deleted: false };
+    agentGoalRow = { id: "g1", enabled: true, paused_by_budget_at: null, monthly_budget_cents: 100, spent_cents_current_month: 90, is_deleted: false };
     const fn = vi.fn(async () => "ok");
     const out = await withAiBudget("fam", "slug", 5, fn);
     expect(out.ok).toBe(true);
@@ -158,6 +184,7 @@ describe("withAiBudget", () => {
     const charge = updates.find((u) => u.patch.spent_cents_current_month === 100);
     expect(charge?.patch.paused_by_budget_at).toBeTruthy();
   });
+
 
   it("treats monthly_budget_cents=0 as unlimited", async () => {
     familySettingsRow = { ai_paused_until: null };

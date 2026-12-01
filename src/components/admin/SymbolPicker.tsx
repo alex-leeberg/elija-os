@@ -34,7 +34,7 @@ export function SymbolPicker({
           type="button"
           aria-label="Pick symbol"
           className={cn(
-            "inline-flex h-12 w-16 items-center justify-center rounded-lg border border-zinc-300 bg-white text-2xl text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-blue-700 dark:bg-blue-900 dark:text-zinc-100 dark:hover:bg-blue-800",
+"inline-flex h-12 w-16 items-center justify-center rounded-lg border border-zinc-300 bg-white text-2xl text-zinc-900 transition-colors hover:bg-zinc-50",
             className,
           )}
         >
@@ -59,7 +59,7 @@ export function SymbolPicker({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-md text-2xl transition-colors hover:bg-zinc-100 dark:hover:bg-blue-800",
+"flex h-10 w-10 items-center justify-center rounded-md text-2xl transition-colors hover:bg-zinc-100",
                   active && "bg-primary/10 ring-2 ring-primary",
                 )}
                 aria-label={`Use ${sym}`}
@@ -70,8 +70,9 @@ export function SymbolPicker({
           })}
         </div>
         <div className="mt-3 border-t border-border pt-3">
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold text-foreground">
             Custom
+            {/* design-lint-ok — inline symbol search box, not a keyboard-occluded form field. */}
             <Input
               type="text"
               defaultValue={value}

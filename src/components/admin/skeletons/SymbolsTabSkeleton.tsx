@@ -26,7 +26,7 @@ export function SymbolsTabSkeleton() {
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm"
+            className="rounded-2xl border border-border glass-slate p-3 text-card-foreground shadow-sm"
           >
             <Skeleton className="mb-2 aspect-square w-full rounded-xl" />
             <Skeleton className="h-4 w-3/4" />

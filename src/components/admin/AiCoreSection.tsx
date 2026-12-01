@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TextDrawerField } from "@/components/ui/text-drawer-field";
-import { listAiCoreHistoryFn, publishAiCoreFn } from "@/server/aiCore.functions";
+import { listAiCoreHistoryFn, protectAiTermsFn, publishAiCoreFn } from "@/server/aiCore.functions";
+import { SmartInput } from "@/components/ui/smart-input";
+import { BearBrandMark } from "@/components/branding/BearBrandMark";
 
 type CoreVersion = {
   id: string;
@@ -26,6 +28,9 @@ export function AiCoreSection({ getAccessToken, isAdmin }: Props) {
   const { t } = useTranslation(["settings", "common"]);
   const listHistory = useServerFn(listAiCoreHistoryFn);
   const publish = useServerFn(publishAiCoreFn);
+  const protect = useServerFn(protectAiTermsFn);
+  const [unprotected, setUnprotected] = useState<string[]>([]);
+  const [protecting, setProtecting] = useState(false);
 
   const [versions, setVersions] = useState<CoreVersion[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -84,7 +89,7 @@ export function AiCoreSection({ getAccessToken, isAdmin }: Props) {
     setMessage("");
     try {
       const accessToken = await getAccessToken();
-      await publish({
+      const res = await publish({
         data: {
           accessToken,
           name: name.trim(),
@@ -93,6 +98,7 @@ export function AiCoreSection({ getAccessToken, isAdmin }: Props) {
         },
       });
       setChangeNote("");
+      setUnprotected((res as { unprotected?: string[] }).unprotected ?? []);
       setMessage(t("settings:ai.published"));
       setStatus("saved");
       window.setTimeout(() => setStatus("idle"), 1200);
@@ -108,186 +114,243 @@ export function AiCoreSection({ getAccessToken, isAdmin }: Props) {
     }
   }
 
+  async function handleProtect() {
+    if (!unprotected.length) return;
+    setProtecting(true);
+    try {
+      const accessToken = await getAccessToken();
+      await protect({ data: { accessToken, terms: unprotected } });
+      setUnprotected([]);
+      setMessage(t("settings:ai.protect.done"));
+    } catch (err) {
+      console.error("[ai-core-section] protect failed", err);
+      setMessage(t("settings:ai.protect.failed"));
+    } finally {
+      setProtecting(false);
+    }
+  }
+
   function toggleExpand(id: string) {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
+  const card = "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+  const applies = t("settings:ai.applies", { returnObjects: true }) as string[];
+  const statusLine =
+    status === "loading"
+      ? t("common:loading")
+      : status === "saving"
+        ? t("settings:ai.publishing")
+        : status === "saved"
+          ? message || t("common:saved")
+          : status === "error"
+            ? message || t("common:error")
+            : active
+              ? t("settings:ai.activeVersion", { date: new Date(active.createdAt).toLocaleString() })
+              : t("settings:ai.noActiveVersion");
+
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h3 className="text-xl font-semibold tracking-normal">
-            {t("settings:ai.title")}
-          </h3>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            {t("settings:ai.description")}
-          </p>
+    <div className="space-y-4">
+      <div className="px-1">
+        <p className="text-lg leading-relaxed text-slate-700">{t("settings:ai.intro")}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            {t("settings:ai.appliesTo")}
+          </span>
+          {Array.isArray(applies)
+            ? applies.map((label) => (
+                <span
+                  key={label}
+                  className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900"
+                >
+                  {label}
+                </span>
+              ))
+            : null}
         </div>
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          {status === "loading"
-            ? t("common:loading")
-            : status === "saving"
-              ? t("settings:ai.publishing")
-              : status === "saved"
-                ? message || t("common:saved")
-                : status === "error"
-                  ? message || t("common:error")
-                  : active
-                    ? t("settings:ai.activeVersion", { date: new Date(active.createdAt).toLocaleString() })
-                    : t("settings:ai.noActiveVersion")}
-        </p>
       </div>
 
-      <div className="mt-5 space-y-4">
-        <div>
-          <label
-            className="text-sm font-semibold text-muted-foreground"
-            htmlFor="ai-core-name"
-          >
-            {t("settings:ai.name")}
-          </label>
-          <input
-            id="ai-core-name"
-            value={name}
-            onChange={(event) => setName(event.target.value.slice(0, 80))}
-            disabled={!isAdmin}
-            className="mt-2 h-12 w-full rounded-2xl border border-border bg-background px-4 text-base font-semibold text-foreground outline-none focus:border-primary disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-end justify-between">
-            <label
-              className="text-sm font-semibold text-muted-foreground"
-              htmlFor="ai-core-directive"
+      {unprotected.length > 0 && (
+        <div role="status" className={card}>
+          <p className="text-base text-slate-700">
+            {t("settings:ai.protect.question", { words: unprotected.map((w) => `„${w}“`).join(", ") })}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleProtect()}
+              disabled={protecting}
+              className="min-h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
-              {t("settings:ai.directive")}
-            </label>
-            <span
-              className={`text-xs ${
-                directiveLength > MAX_LEN
-                  ? "text-destructive"
-                  : "text-muted-foreground"
-              }`}
+              {protecting ? t("common:loading") : t("settings:ai.protect.yes")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setUnprotected([])}
+              className="min-h-11 rounded-full border border-slate-300 px-4 text-sm font-medium text-slate-700"
             >
-              {directiveLength} / {MAX_LEN}
-            </span>
+              {t("settings:ai.protect.no")}
+            </button>
           </div>
-          <TextDrawerField
-            value={directive}
-            onChange={(next) => setDirective(next)}
-            disabled={!isAdmin}
-            maxLength={MAX_LEN}
-            label={t("settings:ai.directive")}
-            title={t("settings:ai.directive")}
-            placeholder={t("settings:ai.directivePlaceholder")}
-            triggerClassName="mt-2 min-h-[64px] rounded-2xl bg-background font-mono text-sm leading-6"
-          />
         </div>
+      )}
 
-        <div>
-          <label
-            className="text-sm font-semibold text-muted-foreground"
-            htmlFor="ai-core-change-note"
-          >
-            {t("settings:ai.changeNote")} <span className="opacity-60">{t("settings:ai.optional")}</span>
+      {/* Box 1 — bear name */}
+      <section className={card}>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+          {t("settings:ai.nameTitle")}
+        </h3>
+        <div className="mt-4 flex items-center gap-4">
+          <BearBrandMark size={56} shape="circle" className="ring-2 ring-white shadow-md outline outline-1 outline-slate-200" />
+          <div className="min-w-0 flex-1">
+            <SmartInput
+              id="ai-core-name"
+              value={name}
+              onChange={(next) => setName(next.slice(0, 80))}
+              disabled={!isAdmin}
+              title={t("settings:ai.nameTitle")}
+              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-xl font-semibold text-slate-900"
+              triggerClassName="w-full rounded-2xl bg-slate-50 px-4 text-xl font-semibold text-slate-900"
+            />
+          </div>
+        </div>
+        <p className="mt-3 text-base text-slate-700">{t("settings:ai.nameLead")}</p>
+      </section>
+
+      {/* Box 2 — core directive */}
+      <section className={card}>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+          {t("settings:ai.directive")}
+        </h3>
+        <p className="mt-2 text-base font-medium text-slate-800">{t("settings:ai.directiveWhy")}</p>
+        <DirectiveLetter text={directive} empty={t("settings:ai.empty")} more={t("settings:ai.readMore")} less={t("settings:ai.readLess")} />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+          <span aria-live="polite">{statusLine}</span>
+          <span className={directiveLength > MAX_LEN ? "text-destructive" : undefined}>
+            {directiveLength} / {MAX_LEN}
+          </span>
+        </div>
+        {isAdmin ? (
+          <div className="mt-4">
+            <TextDrawerField
+              value={directive}
+              onChange={(next) => setDirective(next)}
+              maxLength={MAX_LEN}
+              label={t("settings:ai.edit")}
+              title={t("settings:ai.directive")}
+              placeholder={t("settings:ai.directivePlaceholder")}
+              triggerClassName="min-h-12 rounded-2xl bg-slate-50 text-base [&_*]:line-clamp-1"
+            />
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-slate-600">{t("settings:ai.readOnly")}</p>
+        )}
+      </section>
+
+      {isAdmin && dirty ? (
+        <section className={card}>
+          <label className="text-sm font-semibold text-slate-700" htmlFor="ai-core-change-note">
+            {t("settings:ai.changeNote")} <span className="text-slate-500">{t("settings:ai.optional")}</span>
           </label>
-          <input
+          <SmartInput
             id="ai-core-change-note"
             value={changeNote}
-            onChange={(event) => setChangeNote(event.target.value.slice(0, 500))}
-            disabled={!isAdmin}
+            onChange={(next) => setChangeNote(next.slice(0, 500))}
             placeholder={t("settings:ai.changeNotePlaceholder")}
-            className="mt-2 h-11 w-full rounded-2xl border border-border bg-background px-4 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60"
+            title={t("settings:ai.changeNote")}
+            className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-900"
+            triggerClassName="mt-2 w-full rounded-2xl bg-slate-50 px-4 text-base"
           />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handlePublish}
             disabled={!canPublish}
-            className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
           >
             {t("settings:ai.publish")}
           </button>
-          {!dirty && active ? (
-            <span className="text-xs text-muted-foreground">
-              {t("settings:ai.noChanges")}
-            </span>
-          ) : null}
-          {!isAdmin ? (
-            <span className="text-xs text-muted-foreground">
-              {t("settings:ai.readOnly")}
-            </span>
-          ) : null}
-        </div>
-      </div>
+        </section>
+      ) : null}
 
-      <div className="mt-6 border-t border-border pt-5">
+      <section className={card}>
         <button
           type="button"
           onClick={() => setHistoryOpen((v) => !v)}
-          className="text-sm font-semibold text-foreground hover:underline"
+          className="min-h-11 text-base font-semibold text-slate-900 hover:underline"
         >
           {historyOpen
             ? t("settings:ai.hideHistory", { count: versions.length })
             : t("settings:ai.showHistory", { count: versions.length })}
         </button>
         {historyOpen ? (
-          <ol className="mt-4 space-y-3">
+          <ol className="mt-3 space-y-3">
             {versions.map((v) => {
               const isActive = v.id === activeId;
               const isOpen = !!expanded[v.id];
               return (
                 <li
                   key={v.id}
-                  className={`rounded-2xl border p-4 ${
-                    isActive
-                      ? "border-primary bg-primary/5"
-                      : "border-border bg-background"
-                  }`}
+                  className={`rounded-2xl border p-4 ${isActive ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50"}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="text-base font-semibold text-slate-900">
                       {v.name}
                       {isActive ? (
-                        <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">
+                        <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold uppercase text-amber-900">
                           {t("settings:ai.active")}
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-slate-600">
                       {new Date(v.createdAt).toLocaleString()}
                       {v.authorDisplayName ? ` · ${v.authorDisplayName}` : ""}
                     </p>
                   </div>
-                  {v.changeNote ? (
-                    <p className="mt-1 text-xs italic text-muted-foreground">
-                      “{v.changeNote}”
-                    </p>
-                  ) : null}
+                  {v.changeNote ? <p className="mt-1 text-sm italic text-slate-600">“{v.changeNote}”</p> : null}
                   <button
                     type="button"
                     onClick={() => toggleExpand(v.id)}
-                    className="mt-2 text-xs font-semibold text-primary hover:underline"
+                    className="mt-2 min-h-11 text-sm font-semibold text-primary hover:underline"
                   >
                     {isOpen ? t("settings:ai.hideDirective") : t("settings:ai.viewDirective")}
                   </button>
                   {isOpen ? (
-                    <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-muted p-3 font-mono text-xs leading-5 text-foreground">
+                    <p className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-base leading-relaxed text-slate-800">
                       {v.coreDirective}
-                    </pre>
+                    </p>
                   ) : null}
                 </li>
               );
             })}
-            {versions.length === 0 ? (
-              <li className="text-sm text-muted-foreground">{t("settings:ai.noVersions")}</li>
-            ) : null}
+            {versions.length === 0 ? <li className="text-sm text-slate-600">{t("settings:ai.noVersions")}</li> : null}
           </ol>
         ) : null}
+      </section>
+    </div>
+  );
+}
+
+/** The active directive as a calm, readable "letter" — no monospace. */
+function DirectiveLetter({ text, empty, more, less }: { text: string; empty: string; more: string; less: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.trim().length > 420;
+  return (
+    <div className="mt-4 rounded-2xl border border-amber-100 border-l-4 border-l-amber-300 bg-amber-50/60 p-4 sm:p-5">
+      <div className={`relative ${long && !open ? "max-h-[13.5rem] overflow-hidden" : ""}`}>
+        <p className="whitespace-pre-wrap text-lg leading-relaxed text-slate-800">{text.trim() || empty}</p>
+        {long && !open ? (
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-amber-50 to-transparent" />
+        ) : null}
       </div>
+      {long ? (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="mt-2 min-h-11 text-base font-semibold text-amber-900 hover:underline"
+        >
+          {open ? less : more}
+        </button>
+      ) : null}
     </div>
   );
 }

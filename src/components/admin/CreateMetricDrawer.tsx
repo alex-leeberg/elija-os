@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { TextDrawerField } from "@/components/ui/text-drawer-field";
 import { cn } from "@/lib/utils";
 import { createCustomMetricFn } from "@/server/customMetrics.functions";
+import { SmartInput } from "@/components/ui/smart-input";
 
 type Category = "vital" | "bodily" | "growth" | "custom";
 const CATEGORIES: Category[] = ["vital", "bodily", "growth", "custom"];
@@ -94,7 +95,7 @@ export function CreateMetricDrawer({
 
           <div className="flex flex-col gap-4 px-4 pb-2">
             <div className="flex flex-col gap-2">
-              <Label className="text-xs font-semibold text-muted-foreground">
+              <Label className="text-sm font-semibold text-muted-foreground">
                 {t("history:customMetric.nameLabel")}
               </Label>
               <TextDrawerField
@@ -108,7 +109,7 @@ export function CreateMetricDrawer({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label className="text-xs font-semibold text-muted-foreground">
+              <Label className="text-sm font-semibold text-muted-foreground">
                 {t("history:customMetric.categoryLabel")}
               </Label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -133,15 +134,16 @@ export function CreateMetricDrawer({
             <div className="flex flex-col gap-2">
               <Label
                 htmlFor="custom-metric-unit"
-                className="text-xs font-semibold text-muted-foreground"
+                className="text-sm font-semibold text-muted-foreground"
               >
                 {t("history:customMetric.unitLabel")}
               </Label>
-              <Input
+              <SmartInput
                 id="custom-metric-unit"
                 value={unit}
-                onChange={(e) => setUnit(e.target.value)}
+                onChange={setUnit}
                 placeholder={t("history:customMetric.unitPlaceholder")}
+                title={t("history:customMetric.unitLabel")}
                 maxLength={20}
               />
             </div>

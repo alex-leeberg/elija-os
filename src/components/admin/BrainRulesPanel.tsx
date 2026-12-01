@@ -1,10 +1,10 @@
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 
-import { estimateCost, formatUsd, MODEL_PRICING, PRICING_LAST_UPDATED } from "@/lib/brain/costModel";
 import { getBrainRulesFn, saveBrainRulesFn } from "@/server/brainRules.functions";
+import { NumberDrawerField } from "@/components/ui/number-drawer-field";
 
 type Bounds = Record<string, { min: number; max: number; step: number }>;
 type Rules = {
@@ -25,8 +25,6 @@ const FIELD_KEYS: Array<{ key: keyof Rules; i18nKey: string; unitKey: "min" | "b
   { key: "eventThrottleMinutes", i18nKey: "throttle", unitKey: "min" },
 ];
 
-const MODELS = Object.keys(MODEL_PRICING) as Array<keyof typeof MODEL_PRICING>;
-
 export function BrainRulesPanel({
   getAccessToken,
   isAdmin,
@@ -39,7 +37,6 @@ export function BrainRulesPanel({
   const saveFn = useServerFn(saveBrainRulesFn);
   const [rules, setRules] = useState<Rules | null>(null);
   const [bounds, setBounds] = useState<Bounds>({});
-  const [model, setModel] = useState<keyof typeof MODEL_PRICING>("google/gemini-2.5-flash");
   const [status, setStatus] = useState<"loading" | "idle" | "saving" | "error">("loading");
   const [message, setMessage] = useState("");
 
@@ -57,10 +54,6 @@ export function BrainRulesPanel({
     })();
   }, [loadFn, getAccessToken]);
 
-  const cost = useMemo(
-    () => (rules ? estimateCost({ heartbeatMinutes: rules.heartbeatMinutes, model }) : null),
-    [rules, model],
-  );
 
   async function save() {
     if (!rules || !isAdmin) return;
@@ -91,10 +84,10 @@ export function BrainRulesPanel({
           const suffix = t(`settings:brain.units.${f.unitKey}`);
           return (
             <label key={f.key} className="flex flex-col gap-1 rounded-2xl border border-border bg-background p-3">
-              <span className="text-xs font-semibold text-foreground">
+              <span className="text-sm font-semibold text-foreground">
                 {label} <span className="text-muted-foreground">({suffix})</span>
               </span>
-              <span className="text-xs text-muted-foreground">{help}</span>
+              <span className="text-sm text-muted-foreground">{help}</span>
               <div className="mt-2 flex items-center gap-3">
                 <input
                   type="range"
@@ -106,58 +99,23 @@ export function BrainRulesPanel({
                   onChange={(e) => setRules({ ...rules, [f.key]: Number(e.target.value) })}
                   className="flex-1"
                 />
-                <input
-                  type="number"
+                <NumberDrawerField
+                  variant="integer"
                   min={b.min}
                   max={b.max}
                   step={b.step}
                   value={value}
                   disabled={!isAdmin}
-                  onChange={(e) => setRules({ ...rules, [f.key]: Number(e.target.value) })}
-                  className="h-8 w-20 rounded border border-border bg-background px-2 text-sm"
+                  clearable={false}
+                  onChange={(next) =>
+                    setRules({ ...rules, [f.key]: next == null ? b.min : Number(next) })
+                  }
+                  triggerClassName="h-11 w-24 rounded border border-border bg-background px-2 text-base"
                 />
               </div>
             </label>
           );
         })}
-      </div>
-
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h4 className="text-sm font-semibold">{t("settings:brain.cost.title")}</h4>
-          <select
-            value={model}
-            onChange={(e) => setModel(e.target.value as keyof typeof MODEL_PRICING)}
-            className="h-8 rounded border border-border bg-background px-2 text-xs"
-          >
-            {MODELS.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
-        </div>
-        {cost ? (
-          <div className="mt-3 space-y-1 text-sm">
-            <p className="text-2xl font-semibold">
-              {formatUsd(cost.dailyCostUsd)}<span className="text-sm text-muted-foreground">{t("settings:brain.cost.perDay")}</span>
-              <span className="ml-3 text-muted-foreground">{t("settings:brain.cost.perMonth", { cost: formatUsd(cost.monthlyCostUsd) })}</span>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("settings:brain.cost.runs", {
-                scheduled: cost.scheduledRunsPerDay.toFixed(0),
-                events: cost.eventRunsPerDay,
-                inTokens: cost.inputTokensPerDay.toLocaleString(),
-                outTokens: cost.outputTokensPerDay.toLocaleString(),
-              })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("settings:brain.cost.pricing", {
-                inCost: cost.inputCostPer1M,
-                outCost: cost.outputCostPer1M,
-                date: PRICING_LAST_UPDATED,
-              })}
-            </p>
-          </div>
-        ) : null}
       </div>
 
       {isAdmin ? (
@@ -170,12 +128,12 @@ export function BrainRulesPanel({
           >
             {t("settings:brain.save")}
           </button>
-          <p className={`text-xs ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+          <p className={`text-sm ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
             {message}
           </p>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">{t("settings:brain.adminOnly")}</p>
+        <p className="text-sm text-muted-foreground">{t("settings:brain.adminOnly")}</p>
       )}
     </div>
   );

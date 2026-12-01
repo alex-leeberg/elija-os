@@ -31,6 +31,7 @@ export function plannerQueueSignature(queue: PlannerQueueItem[]): string {
         parent,
         color,
         childCount,
+        item.childChoiceMode ?? "flexible",
       ].join("|");
     })
     .join("\n");

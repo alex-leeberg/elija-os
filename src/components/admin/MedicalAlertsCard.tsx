@@ -13,10 +13,7 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { AsyncButton } from "@/components/ui/async-button";
-import {
-  acknowledgeMedicalAlertFn,
-  listMedicalAlertsFn,
-} from "@/server/medicalAlerts.functions";
+import { acknowledgeMedicalAlertFn, listMedicalAlertsFn } from "@/server/medicalAlerts.functions";
 
 type Alert = {
   id: string;
@@ -58,8 +55,8 @@ export function MedicalAlertsCard() {
 
   if (loading) {
     return (
-      <section className="rounded-3xl border border-border bg-card p-4">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <section className="rounded-3xl border border-border glass-slate p-4">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}
           {t("settings:agent.medicalAlerts.loading")}
         </div>
@@ -85,14 +82,14 @@ export function MedicalAlertsCard() {
   return (
     <section className="rounded-3xl border border-rose-500/40 bg-rose-500/5 p-4 space-y-3">
       <header className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-600">
           <Activity className="h-4 w-4" />
         </div>
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-foreground">
             {t("settings:agent.medicalAlerts.title")}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t("settings:agent.medicalAlerts.subtitle")}
           </p>
         </div>
@@ -104,10 +101,10 @@ export function MedicalAlertsCard() {
             key={a.id}
             className="rounded-xl border border-rose-500/30 bg-background/80 p-3 space-y-2"
           >
-            <p className="text-[13px] leading-5 text-foreground">
+            <p className="text-sm leading-5 text-foreground">
               {a.rationale ?? t("settings:agent.medicalAlerts.fallbackBody")}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {a.metricKey ? `${a.metricKey} · ` : ""}
               {fmt(a.created_at)}
             </p>

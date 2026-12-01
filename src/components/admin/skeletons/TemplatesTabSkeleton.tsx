@@ -20,7 +20,7 @@ export function TemplatesTabSkeleton() {
       <h2 className="text-base font-semibold">{t("planner:templates.title")}</h2>
 
       {/* Editor card — matches the real templates card surface */}
-      <div className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
+      <div className="rounded-2xl border border-border glass-slate p-3 text-card-foreground shadow-sm">
         <div className="mb-3 flex gap-1.5">
           {Array.from({ length: 7 }).map((_, i) => (
             <Skeleton key={i} className="h-7 w-9 rounded-full" />

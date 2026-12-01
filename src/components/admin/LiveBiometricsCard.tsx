@@ -16,6 +16,7 @@ import { getLiveBiometricsFn } from "@/server/biometricsLive.functions";
 import { cn } from "@/lib/utils";
 import { HealthDetailDrawer } from "./HealthDetailDrawer";
 
+
 type State = Awaited<ReturnType<typeof getLiveBiometricsFn>> extends infer T
   ? T extends { samples: unknown }
     ? T
@@ -132,19 +133,21 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
 
   return (
     <>
+      {/* Public demo only: these vitals look real, so say plainly they aren't. */}
+
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("live:biometrics.openDetails")}
         className={cn(
-          "group relative w-full rounded-2xl border border-zinc-800/80 bg-zinc-950 p-3 text-left text-zinc-100 shadow-sm",
-          "ring-1 ring-zinc-800/60 transition hover:ring-zinc-700",
+          "glass-ink group relative w-full rounded-2xl p-3 text-left text-zinc-100",
+          "transition hover:shadow-lg",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60",
         )}
       >
         {spikeToday ? (
           <span
-            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-400/40"
+            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-sm font-semibold text-amber-200 ring-1 ring-amber-400/40"
             title={t("live:biometrics.lastSpike", { time: formatTime(lastSpikeAt) })}
           >
             <AlertTriangle className="h-3 w-3" aria-hidden />
@@ -155,12 +158,12 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
         <div className="grid grid-cols-3 gap-2">
           {/* Heart Rate */}
           <div className="flex flex-col">
-            <div className="flex items-center gap-1 text-zinc-500">
+            <div className="flex items-center gap-1 text-zinc-300">
               <Heart
                 className={cn("h-3.5 w-3.5 text-rose-400", hasHr && "animate-pulse")}
                 aria-hidden
               />
-              <span className="text-[10px] uppercase tracking-wide">
+              <span className="text-xs uppercase tracking-wide">
                 {t("live:biometrics.hrLabel")}
               </span>
             </div>
@@ -168,7 +171,7 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
               <span className="text-2xl font-semibold tabular-nums text-zinc-50 leading-none">
                 {latestBpm != null ? Math.round(latestBpm) : "—"}
               </span>
-              <span className="text-[10px] text-zinc-500">{t("live:biometrics.bpm")}</span>
+              <span className="text-sm text-zinc-300">{t("live:biometrics.bpm")}</span>
             </div>
             <div className="mt-1 h-6">
               {hasHr ? (
@@ -191,16 +194,16 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
                 <div className="h-full w-full rounded border border-dashed border-zinc-800" />
               )}
             </div>
-            <div className="text-[9px] uppercase text-zinc-600">
+            <div className="text-xs uppercase text-zinc-300">
               {latestAt ? formatTime(latestAt) : t("live:biometrics.noData")}
             </div>
           </div>
 
           {/* SpO2 */}
-          <div className="flex flex-col border-l border-zinc-800/80 pl-2">
-            <div className="flex items-center gap-1 text-zinc-500">
+          <div className="flex flex-col border-l border-white/10 pl-2">
+            <div className="flex items-center gap-1 text-zinc-300">
               <Droplet className="h-3.5 w-3.5 text-sky-400" aria-hidden />
-              <span className="text-[10px] uppercase tracking-wide">
+              <span className="text-xs uppercase tracking-wide">
                 {t("live:biometrics.spo2Label")}
               </span>
             </div>
@@ -208,31 +211,31 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
               <span className="text-2xl font-semibold tabular-nums text-zinc-50 leading-none">
                 {latestSpo2 != null ? Math.round(latestSpo2) : "—"}
               </span>
-              <span className="text-[10px] text-zinc-500">%</span>
+              <span className="text-sm text-zinc-300">%</span>
             </div>
             <div className="mt-1 flex h-6 items-center gap-1">
               {latestHrv != null ? (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-400 ring-1 ring-zinc-800">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-white/10 px-1.5 py-0.5 text-sm text-zinc-100 ring-1 ring-white/15">
                   <Activity className="h-3 w-3 text-emerald-400" aria-hidden />
                   <span className="tabular-nums">{Math.round(latestHrv)}</span>
                   <span>ms</span>
                 </span>
               ) : (
-                <span className="text-[10px] text-zinc-600">
+                <span className="text-sm text-zinc-300">
                   {t("live:biometrics.hrvNoData")}
                 </span>
               )}
             </div>
-            <div className="text-[9px] uppercase text-zinc-600">
+            <div className="text-xs uppercase text-zinc-300">
               {t("live:biometrics.hrvLabel")}
             </div>
           </div>
 
           {/* Readiness / Sleep */}
-          <div className="flex flex-col border-l border-zinc-800/80 pl-2">
-            <div className="flex items-center gap-1 text-zinc-500">
+          <div className="flex flex-col border-l border-white/10 pl-2">
+            <div className="flex items-center gap-1 text-zinc-300">
               <Moon className="h-3.5 w-3.5 text-indigo-300" aria-hidden />
-              <span className="text-[10px] uppercase tracking-wide">
+              <span className="text-xs uppercase tracking-wide">
                 {t("live:biometrics.readinessLabel")}
               </span>
             </div>
@@ -240,16 +243,16 @@ export function LiveBiometricsCard({ familyId }: { familyId: string | null }) {
               <span className="text-2xl font-semibold tabular-nums text-zinc-50 leading-none">
                 {readiness != null ? readiness.score : "—"}
               </span>
-              <span className="text-[10px] text-zinc-500">/100</span>
+              <span className="text-sm text-zinc-300">/100</span>
             </div>
             <div className="mt-1 h-6 flex flex-col justify-center gap-1">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-900">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                 <div
                   className={cn("h-full transition-all", readinessColor)}
                   style={{ width: `${readinessPct}%` }}
                 />
               </div>
-              <div className="text-[9px] uppercase text-zinc-600">
+              <div className="text-xs uppercase text-zinc-300">
                 {t("live:biometrics.sleepShort", { value: sleepDisplay, unit: sleepUnit })}
               </div>
             </div>

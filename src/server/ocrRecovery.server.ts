@@ -30,6 +30,7 @@ import {
   STORAGE_BUCKET,
 } from "./ocr.server";
 import { evaluateBackfillGate } from "@/lib/medical/backfillGate";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
 
 const EXTRACTION_MODEL = "google/gemini-2.5-flash";
 const RECOVERY_SOURCE = "google_drive_recovery";
@@ -152,6 +153,7 @@ export async function recoverDriveFile(input: {
 }): Promise<RecoveryFileResult> {
   const { familyId, file } = input;
 
+  assertSandboxAllowed(familyId, "storage-upload");
   if (await recoveryAlreadyLogged(familyId, file.id)) {
     return { driveFileId: file.id, driveFileName: file.name, status: "skipped" };
   }
@@ -168,7 +170,7 @@ export async function recoverDriveFile(input: {
 
     // Always extract: even reused docs may have measurements missing in
     // health_observations (the partial unique index makes re-inserts safe).
-    const extracted = await extractWithGemini({ pdfBytes: bytes, fileName: file.name });
+    const extracted = await extractWithGemini({ familyId, pdfBytes: bytes, fileName: file.name });
 
     if (existing) {
       documentId = existing.id;

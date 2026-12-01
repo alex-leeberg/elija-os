@@ -11,9 +11,10 @@
     "events_one": "{{count}} event",
     "events_other": "{{count}} events",
     "addEntryAria": "Add a logbook entry for {{date}}",
+    "openDayAria": "Open day view for {{date}}",
     "empty": {
       "title": "No events yet",
-      "body": "Once Elija completes a planner item, you log a note, or the AI proposes a change, it'll appear here. You can also log retroactively below.",
+      "body": "Once {{childName}} completes a planner item, you log a note, or the AI proposes a change, it'll appear here. You can also log retroactively below.",
       "logToday": "Log today"
     }
   },
@@ -81,6 +82,11 @@
     "yearAnchors": "Year anchors",
     "pickDateRange": "Pick a valid date range (from ≤ to).",
     "today": "Today",
+    "live": "Live",
+    "openingLive": "Opening Live view…",
+    "futureSection": "Future",
+    "presentSection": "Present",
+    "pastSection": "Past",
     "yesterday": "Yesterday",
     "medical": "Medical",
     "markersAria": "{{count}} markers",
@@ -174,7 +180,48 @@
     "somatogram": "Somatogramm",
     "openSomatogram": "Open Somatogram",
     "openInfo": "Open info & forecast",
-    "close": "Close"
+    "close": "Close",
+    "moreActions": "More actions",
+    "sectionFuture": "Future",
+    "sectionPresent": "Today",
+    "sectionPast": "Long-term memory",
+    "futureSubtitle": "Upcoming appointments",
+    "walletSections": "Future, today and past",
+    "all": "All",
+    "todayExpandedHint": "Child messages and entries remain fully readable in Live.",
+    "todayEmpty": "No messages or entries have been recorded today yet.",
+    "loadOlder": "Load older days",
+    "loadingOlder": "Loading older days",
+    "filters": {
+      "meltdown": "Meltdown",
+      "clinic": "Clinic",
+      "holiday": "Holiday",
+      "document": "Document",
+      "medical": "Medical",
+      "planner": "Planned",
+      "mood": "Mood",
+      "sleep": "Sleep",
+      "expand": "Expand filters",
+      "collapse": "Collapse filters",
+      "reset": "Reset filters",
+      "deep": "Refine {{label}}",
+      "matches_one": "{{count}} matching day",
+      "matches_other": "{{count}} matching days"
+    },
+    "upcoming": "Upcoming",
+    "gripToday": "Pull the today card forward",
+    "gripUpcoming": "Pull the upcoming card forward",
+    "gripPast": "Pull the history card forward",
+    "momentsValue": "{{count}} moments",
+    "energyValue": "Energy {{value}}%",
+    "upcomingUnnamed": "Appointment",
+    "showOlderEntries": "Show older entries",
+    "noMatchesLoaded": "No loaded days match yet — load older entries.",
+    "searchingArchive": "Searching the archive …",
+    "energyReadOnly": "This day's energy, stored unchanged.",
+    "energyUnavailable": "No energy balance",
+    "closeHistory": "Close",
+    "unpinHistory": "Unpin long-term memory"
   },
   "bowel": {
     "title": "Bowel movement",
@@ -275,7 +322,7 @@
   },
   "somatogram": {
     "title": "Somatogram",
-    "subtitle": "KiGGS percentile chart (P3–P97). Elija's trajectory overlaid on the German clinical reference.",
+    "subtitle": "KiGGS percentile chart (P3–P97). {{childNamePossessive}} trajectory overlaid on the German clinical reference.",
     "metricLabel": "Metric",
     "metric": {
       "weight": "Weight",
@@ -285,7 +332,7 @@
     "loading": "Loading growth data…",
     "error": "Failed to load growth data.",
     "missingDob": "Set the child's date of birth in the profile to plot age-relative percentiles.",
-    "noObservations": "No weight/height observations yet — log one to see Elija's curve.",
+    "noObservations": "No weight/height observations yet — log one to see {{childNamePossessive}} curve.",
     "chart": {
       "ageRange": "Age range",
       "ageYears": "Age (years)",
@@ -382,7 +429,6 @@
     "subtitle": "Your data lives in Lovable Cloud. Pull the latest snapshot here.",
     "lastUpdated": "Last updated",
     "updatedPrefix": "Updated",
-
     "never": "Never synced",
     "justNow": "Just now",
     "secondsAgo_one": "{{count}} second ago",
@@ -406,6 +452,22 @@
     "device": "Device",
     "agent": "Assistant",
     "rollup": "Recorded value"
+  },
+  "dayFeed": {
+    "subtitle": "The day exactly as it looked in the Live tab.",
+    "filterLabel": "Choose view",
+    "empty": "Nothing was recorded on this day.",
+    "filter": {
+      "all": "Everything",
+      "plan": "Plan",
+      "spoken": "Spoken",
+      "food": "Food",
+      "health": "Health"
+    }
+  },
+  "upcomingMedical": {
+    "title": "Appointments & letters",
+    "subtitle": "Relevant today",
+    "daySubtitle": "Appointments and documents for this future day."
   }
 }
-

@@ -9,6 +9,8 @@
  * (escalate-unack, reminders, biometricAlarms, agentWatchdog) keep their
  * inline copies for now to avoid a refactor blast.
  */
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
+
 const TWILIO_GATEWAY = "https://connector-gateway.lovable.dev/twilio";
 
 export type TwilioSendResult = { ok: boolean; sid: string | null; status?: number };
@@ -17,7 +19,10 @@ export async function sendTwilioSms(
   to: string,
   from: string | null,
   body: string,
+  opts?: { familyId?: string | null },
 ): Promise<TwilioSendResult> {
+  // No real SMS may ever leave the public demo sandbox.
+  assertSandboxAllowed(opts?.familyId, "sms-send");
   const lovableKey = process.env.LOVABLE_API_KEY;
   const twilioKey = process.env.TWILIO_API_KEY;
   const fromNumber = from ?? process.env.TWILIO_FROM_NUMBER ?? null;

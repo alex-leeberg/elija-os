@@ -16,6 +16,8 @@ import { ConceptIcon } from "@/components/admin/ConceptIcon";
 import { TagOrSymbolIcon } from "@/components/admin/LucideDynamicIcon";
 import type { PlannerQueueItem } from "@/types/elija";
 import { cn } from "@/lib/utils";
+import { BearBrandMark } from "@/components/branding/BearBrandMark";
+import type { ReactNode } from "react";
 
 type Size = "sm" | "md" | "lg";
 
@@ -46,9 +48,20 @@ export type UniversalIconProps = {
   /** Forwarded to ConceptIcon — opt-in aggressive `scale-125 object-cover`
    *  crop for Parent/Admin item-card surfaces. No-op for routine (Lucide). */
   crop?: boolean;
+  /** Optional surface-owned fallback for a missing or failed concept image. */
+  fallback?: ReactNode;
+  /** A resolved Talker picture; the central primitive owns image rendering. */
+  imageUrl?: string | null;
+  alt?: string;
 };
 
-export function UniversalIcon({ source, size = "md", className, crop = false }: UniversalIconProps) {
+export function UniversalIcon({ source, size = "md", className, crop = false, fallback, imageUrl, alt = "" }: UniversalIconProps) {
+  if (imageUrl) return <img src={imageUrl} alt={alt} decoding="async" className={cn("object-cover", ROUTINE_BOX[size], className)} />;
+  const marker = source.kind === "routine" ? source.symbol : source.fallbackGlyph;
+  if (marker === "__ELIJA_BEAR__" || marker === "🐻") {
+    const brandSize = size === "sm" ? 32 : size === "md" ? 44 : 56;
+    return <BearBrandMark size={brandSize} shape="squircle" outlined className={className} />;
+  }
   if (source.kind === "concept") {
     return (
       <ConceptIcon
@@ -57,6 +70,7 @@ export function UniversalIcon({ source, size = "md", className, crop = false }: 
         size={size}
         className={className}
         crop={crop}
+        fallback={fallback}
       />
     );
   }

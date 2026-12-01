@@ -1,0 +1,131 @@
+{
+  "shell": {
+    "brand": "Elija OS",
+    "stepLabel": "Schritt {{current}} von {{total}}",
+    "saved": "Automatisch gespeichert",
+    "saving": "Speichere …",
+    "resume": "Du kannst jederzeit pausieren — auf jedem Gerät geht es hier weiter.",
+    "logout": "Abmelden",
+    "contact": "Kontakt",
+    "legal": {
+      "impressum": "Impressum",
+      "datenschutz": "Datenschutz",
+      "agb": "AGB"
+    },
+    "loading": "Einen Moment …",
+    "loadFailed": "Die Einrichtung konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "error": "Das hat nicht geklappt. Bitte prüfe deine Eingabe."
+  },
+  "nav": {
+    "continue": "Weiter",
+    "back": "Zurück",
+    "later": "Später erledigen",
+    "finish": "Elija OS öffnen"
+  },
+  "welcome": {
+    "bear": "Willkommen. Ich bin dein Bär und richte Elija OS mit dir zusammen ein.",
+    "title": "Der Kauf hat geklappt.",
+    "lead": "Danke, dass du Elija OS in deine Familie lässt. Ich habe dieses System für meinen eigenen Sohn gebaut, weil kein fertiges Produkt seinem Tag gewachsen war. Was du gerade gekauft hast, ist genau das, was bei uns jeden Tag läuft.",
+    "lead2": "Bevor du losstartest, richten wir gemeinsam ein, was Elija OS braucht, um vom ersten Tag an nützlich zu sein: Rechnungsdaten, das Profil deines Kindes, den Namen und Charakter deines Bären und den Rhythmus eures Tages. Das dauert wenige Minuten und wird nach jedem Schritt gespeichert.",
+    "signature": "— Alex, Gründer von Elija OS",
+    "start": "Einrichtung starten"
+  },
+  "parked": {
+    "bear": "Dein Konto steht bereit — bezahlt ist noch nichts.",
+    "title": "Der Kauf wurde nicht abgeschlossen",
+    "lead": "Dein Konto existiert und bleibt bestehen. Es ist nichts verloren gegangen und es wurde nichts abgebucht. Du kannst den Kauf jederzeit fortsetzen oder erst weiter in der Demo stöbern.",
+    "resume": "Kauf fortsetzen",
+    "demo": "Zurück zur Demo"
+  },
+  "billing": {
+    "bear": "Für deine Rechnung brauche ich eine Adresse — sonst darf ich dir keine ausstellen.",
+    "title": "Rechnungsadresse",
+    "lead": "Diese Adresse steht auf jeder Rechnung und wird nur für die Buchhaltung verwendet. Sie ist nicht öffentlich und wird nie im Familienbereich angezeigt.",
+    "name": "Name",
+    "company": "Firma (optional)",
+    "line1": "Straße und Hausnummer",
+    "line2": "Adresszusatz (optional)",
+    "postalCode": "PLZ",
+    "city": "Ort",
+    "country": "Land (ISO-Code, z. B. DE)",
+    "vatId": "USt-IdNr. (optional)",
+    "invalid": "Bitte fülle Name, Straße, PLZ, Ort und Land aus. Das Land ist ein zweistelliger Code wie DE oder AT."
+  },
+  "child": {
+    "bear": "Erzähl mir von deinem Kind. Je genauer, desto besser meine Vorschläge.",
+    "title": "Profil deines Kindes",
+    "lead": "Der Name erscheint überall in der App und in der Kinderansicht. Alles andere ist freiwillig, macht aber jeden Vorschlag deutlich treffsicherer.",
+    "displayName": "Name deines Kindes",
+    "dateOfBirth": "Geburtsdatum (optional)",
+    "pronouns": "Anrede / Pronomen (optional)",
+    "diagnosis": "Diagnosen (optional)",
+    "sensoryProfile": "Sensorik: was überreizt, was beruhigt (optional)",
+    "triggers": "Typische Auslöser (optional)",
+    "calmingStrategies": "Was zuverlässig hilft (optional)",
+    "interests": "Spezialinteressen (optional)",
+    "invalid": "Bitte gib den Namen deines Kindes ein."
+  },
+  "bear": {
+    "bear": "Ich brauche einen Namen — und eine Haltung, an die ich mich halte.",
+    "title": "Dein Bär",
+    "lead": "Ein Bär bleibt ein Bär, aber der Name gehört euch. Kerndirektive und Seele bestimmen, wie er denkt und spricht. Du kannst beides jederzeit in den Einstellungen ändern.",
+    "name": "Name deines Bären",
+    "suggestions": "Vorschläge",
+    "coreDirective": "Kerndirektive",
+    "soul": "Seele: Ton und Temperament",
+    "adopt": "Vorschlag übernehmen",
+    "invalid": "Bitte gib deinem Bären einen Namen und eine Kerndirektive."
+  },
+  "rhythm": {
+    "bear": "Ohne euren Tagesrhythmus kann ich keinen Plan bauen, der passt.",
+    "title": "Euer Rhythmus",
+    "lead": "Aufwachzeit und Zeitzone bestimmen, wie der Tagesplan gerechnet wird. Die Sprache gilt für alles, was der Bär schreibt.",
+    "wakeUpTime": "Übliche Aufwachzeit",
+    "timezone": "Zeitzone",
+    "language": "Sprache des Bären",
+    "region": "Region (ISO-Code, z. B. DE)",
+    "invalid": "Bitte gib eine Aufwachzeit im Format 07:00 an."
+  },
+  "family": {
+    "bear": "Wer noch mitliest, sollte auch mitmachen dürfen.",
+    "title": "Familie und Zugänge",
+    "lead": "Lade Menschen ein, die den Tag mittragen: zweiter Elternteil, Betreuung, Therapie. Admins dürfen alles ändern, Begleitungen sehen und dokumentieren den Tag. Du kannst das auch später erledigen.",
+    "email": "E-Mail-Adresse",
+    "role": "Rolle",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Begleitung",
+    "add": "Einladung hinzufügen",
+    "pending": "Eingeladen",
+    "empty": "Noch niemand eingeladen."
+  },
+  "kidview": {
+    "bear": "Die Kinderansicht ist der Teil, den dein Kind wirklich benutzt.",
+    "title": "Kinderansicht",
+    "lead": "Die Kinderansicht zeigt den Tag groß, ruhig und ohne Ablenkung. Wähle, wie Routinen dort erscheinen.",
+    "expanded": "Jeder Schritt einzeln",
+    "expandedHint": "Mehr Struktur, mehr Erfolgserlebnisse — gut für kleinere Kinder.",
+    "compact": "Routine als ein Block",
+    "compactHint": "Weniger Zeilen, mehr Überblick — gut für ältere Kinder."
+  },
+  "done": {
+    "bear": "Alles eingerichtet. Ab hier begleite ich euch.",
+    "title": "Ihr seid startklar",
+    "lead": "So kommst du am besten rein: Öffne den Tagesplan und lass ihn einmal von vorne bis hinten laufen. Danach schau in die Kinderansicht, damit dein Kind sieht, was heute passiert. Alles andere — Vorlagen, Symbole, Wissenshub — ist schon vorbereitet und wartet auf dich.",
+    "next1": "1. Tagesplan öffnen und den heutigen Tag durchgehen.",
+    "next2": "2. Kinderansicht einmal mit deinem Kind gemeinsam ansehen.",
+    "next3": "3. Am Abend das Logbuch füllen — daraus lernt dein Bär."
+  },
+  "preview": {
+    "banner": "Gründer-Vorschau — es wird nichts gespeichert.",
+    "exit": "Vorschau beenden",
+    "language": "Sprache",
+    "unlock": "Felder freischalten",
+    "hint": "Nur für dich sichtbar: Vorschau schreibt nichts in die Datenbank."
+  },
+  "confirming": {
+    "bear": "Deine Zahlung läuft durch. Gib mir einen Moment.",
+    "title": "Kauf wird bestätigt",
+    "lead": "Stripe hat deine Zahlung; wir warten auf die Bestätigung. Das dauert meist wenige Sekunden — bleib auf dieser Seite.",
+    "timeout": "Wir haben noch keine Bestätigung. Nichts ist verloren: Kauf fortsetzen oder schreib uns, wir klären das."
+  }
+}

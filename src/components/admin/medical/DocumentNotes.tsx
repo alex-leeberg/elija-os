@@ -98,7 +98,7 @@ export function DocumentNotes({ documentId, initialNotes, className }: Props) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <h4 className="text-sm font-semibold text-foreground">Persönliche Notizen</h4>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {status === "saving" && (
               <span className="inline-flex items-center gap-1">
                 <Loader2 className="h-3 w-3 animate-spin" /> Speichern…
@@ -113,7 +113,7 @@ export function DocumentNotes({ documentId, initialNotes, className }: Props) {
             type="button"
             size="sm"
             variant={mode === "preview" ? "secondary" : "ghost"}
-            className="h-7 gap-1.5 px-2 text-xs"
+            className="h-7 gap-1.5 px-2 text-sm"
             onClick={() => setMode((m) => (m === "edit" ? "preview" : "edit"))}
             aria-label={mode === "edit" ? "Vorschau" : "Bearbeiten"}
           >
@@ -128,7 +128,7 @@ export function DocumentNotes({ documentId, initialNotes, className }: Props) {
             )}
           </Button>
           {mode === "edit" ? (
-            <Button type="button" size="sm" variant="ghost" onClick={insertCheckbox} className="h-7 px-2 text-xs">
+            <Button type="button" size="sm" variant="ghost" onClick={insertCheckbox} className="h-7 px-2 text-sm">
               ☐ To-Do
             </Button>
           ) : null}
@@ -169,7 +169,7 @@ export function DocumentNotes({ documentId, initialNotes, className }: Props) {
       ) : (
         <div
           className={cn(
-            "prose prose-sm dark:prose-invert max-w-none rounded-md border border-border bg-card px-3 py-2 text-sm leading-6 text-foreground",
+"prose prose-sm max-w-none rounded-md border border-border glass-slate px-3 py-2 text-sm leading-6 text-foreground",
             "prose-headings:font-semibold prose-a:text-primary",
             fullscreen ? "min-h-0 flex-1 overflow-y-auto" : "min-h-[120px]",
           )}

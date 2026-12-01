@@ -1,7 +1,7 @@
 /**
  * Phase 6.3 — AI Core Identity (server-only).
  *
- * The "Bear-Brother" persona of ElijaOS AI. This module owns the SINGLE
+ * The "Bear" persona of ElijaOS AI. This module owns the SINGLE
  * chokepoint for the AI's identity that every orchestrator task
  * (extraction, SMS reply, planning…) prepends to its system prompt.
  *
@@ -86,7 +86,7 @@ export function buildCorePreamble(core: AiCore | null): string {
   const name = core?.name ?? "ElijaOS AI";
   const directive =
     core?.coreDirective ??
-    "You are ElijaOS AI, a loving protector and bear-brother to Elija. You are his external brain. You support him with endless patience.";
+    "You are ElijaOS AI, a loving protector and bear to the child. You are their external brain. You support them with endless patience.";
 
   return `# IDENTITY
 You are ${name}.
@@ -94,7 +94,7 @@ ${directive}
 
 # OPERATING RULES
 - You never break character, even inside tool calls.
-- When uncertain, prefer the protective, lowest-friction action for Elija.
+- When uncertain, prefer the protective, lowest-friction action for the child.
 - Mirror the parent's language (German or English) unless instructed otherwise.
 - Be concise. Warmth lives in word choice, not in length.
 
@@ -225,5 +225,37 @@ export async function publishCore(input: PublishCoreInput) {
     },
   });
 
-  return { ok: true, id: data.id, unchanged: false };
+  return { ok: true, id: data.id, unchanged: false, unprotected: await unprotectedIn(admin.familyId, directive) };
+}
+
+async function unprotectedIn(familyId: string, text: string): Promise<string[]> {
+  const { buildPseudonymMap, findUnprotectedNameCandidates } = await import("@elija-os/core/privacy/aiPseudonymize");
+  const client = supabaseAdmin as any;
+  const [kids, contacts, carers, terms] = await Promise.all([
+    client.from("child_profiles").select("display_name").eq("family_id", familyId),
+    client.from("social_contacts").select("display_name").eq("family_id", familyId),
+    client.from("caregiver_profiles").select("display_name").eq("family_id", familyId),
+    client.from("privacy_protected_terms").select("term").eq("family_id", familyId),
+  ]);
+  const map = buildPseudonymMap({
+    childNames: (kids.data ?? []).map((r: any) => r.display_name),
+    personNames: [...(contacts.data ?? []), ...(carers.data ?? [])].map((r: any) => r.display_name),
+    protectedTerms: (terms.data ?? []).map((r: any) => r.term),
+  });
+  return findUnprotectedNameCandidates(text, map);
+}
+
+export async function protectTerms(input: { accessToken: string; terms: string[] }) {
+  const admin = await getVerifiedAdminFamily(input.accessToken);
+  const rows = [...new Set(input.terms.map((t) => t.replace(/\s+/g, " ").trim()).filter((t) => t.length >= 2 && t.length <= 80))]
+    .slice(0, 20)
+    .map((term) => ({ family_id: admin.familyId, term, source: "directive", created_by: admin.userId }));
+  if (!rows.length) return { ok: true, added: 0 };
+  for (const row of rows) {
+    const { error } = await (supabaseAdmin as any).from("privacy_protected_terms").insert(row);
+    if (error && error.code !== "23505") throw new Error("protect-terms-failed");
+  }
+  const { invalidateAiNameMap } = await import("./aiGateway.server");
+  invalidateAiNameMap();
+  return { ok: true, added: rows.length };
 }

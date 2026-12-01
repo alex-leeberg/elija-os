@@ -1,0 +1,1 @@
+- The public `/sanduhr` timer reuses the app `Hourglass` and the wish-timer sand math via `packages/core/src/timer/onlineTimer.ts`, and speaks only through the shared speaker — public tool and app hourglass cannot drift.

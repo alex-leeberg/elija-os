@@ -1,5 +1,5 @@
 /**
- * Phase 7 — Bear-Brother Agent (server-only).
+ * Phase 7 — Bear Agent (server-only).
  *
  * Single shared LLM/tool loop that powers BOTH the SMS webhook and the
  * unified web chat. Identical persona (AI Core), identical tools — only the
@@ -11,6 +11,8 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
+import { writeDayLogbookEntry } from "./logbookRow.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { composeSystemPrompt } from "./aiCore.server";
@@ -34,7 +36,7 @@ import {
 } from "./bearAgent.medicalContext.server";
 
 
-const AI_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY_URL = AI_CHAT_URL;
 const AGENT_MODEL = "google/gemini-3-flash-preview";
 
 export type BearChannel = "sms" | "web";
@@ -46,6 +48,8 @@ export type BearAgentMessage = {
   source?: string;
   authorName?: string | null;
 };
+
+import { replyLanguageInstruction } from "@elija-os/core/i18n/contentLocale";
 
 export type BearAgentInput = {
   familyId: string;
@@ -92,17 +96,17 @@ const SMS_TASK_PROMPT = `# CHANNEL: SMS (Twilio)
 Reply in ONE SMS. Hard limit: 320 characters. Aim for under 160.
 - Plain text only — no markdown, no bullet points, no emoji unless the parent used one first.
 - Mirror the parent's language (DE/EN). If unclear, use English.
-- Always sound like the bear-brother: warm, short, present, never clinical.`;
+- Always sound like the bear: warm, short, present, never clinical.`;
 
 const WEB_TASK_PROMPT = `# CHANNEL: WEB (in-app chat)
-Reply inside the ElijaOS app's Bear-Brother chat.
+Reply inside the ElijaOS app's Bear chat.
 - Markdown is allowed (bold, lists, line breaks). Keep it readable.
 - Soft cap ~1200 characters. Be substantive when helpful, terse when not.
 - Mirror the parent's language (DE/EN).
-- Never break character. You are the bear-brother, watching over Elija.`;
+- Never break character. You are the bear, watching over the child.`;
 
 const SHARED_TASK_BODY = `
-You are receiving a message from one of Elija's parents/caregivers in the
+You are receiving a message from one of the child's parents/caregivers in the
 ElijaOS Command Center. They might be:
 - logging the day's mood / sleep
 - logging a notable moment ("meltdown at the supermarket")
@@ -117,12 +121,12 @@ You can act, not only chat. Call AT MOST ONE tool per turn.
 - log_daily_entry — sleep/mood/notes for today (ratings 1–5; omit if unclear).
 - record_family_event — a single notable moment (NOT a daily rating).
 - create_activity_concept — when the parent asks to add a new activity to the library.
-- add_planner_item — append a SINGLE activity to TODAY's queue. The concept is auto-created if it doesn't exist yet (with a 🐻 placeholder symbol).
+- add_planner_item — append a SINGLE activity to TODAY's queue. The concept is auto-created if it doesn't exist yet (with the Elija Bear brand mark).
 - fill_planner_gaps — REGENERATE today's plan around existing manual/locked items. ALWAYS prefer this over add_planner_item when the parent asks to "fill the day", "plan around X", "add a few quiet activities", or otherwise wants MULTIPLE items inserted at once. Pass the parent's intent verbatim as manualContext (e.g. "Muttertag, ruhig, viel Wald").
 - reschedule_planner_item — change start_time or day_segment of an existing item.
 - query_recent_logbook — read last 7 days of sleep/mood/notes.
 - query_today_plan — read today's queue.
-- recall_memory — semantic search over Elija's long-term history (day summaries, logbook,
+- recall_memory — semantic search over the child's long-term history (day summaries, logbook,
   documents, notable events). USE THIS when the parent asks about past patterns, trends,
   or "do you remember when…?" Pass a focused query string and an optional ISO date range.
   Quote the most relevant snippets with their dates in your reply so the parent sees the
@@ -138,7 +142,7 @@ You can act, not only chat. Call AT MOST ONE tool per turn.
   about a tracked health metric (weight, height, head circumference, glucose, sleep score…)
   you MUST call this BEFORE answering. Never claim "no data" based on semantic memory alone.
 - log_health_observation — record a new health measurement when the parent reports one
-  ("Elija weighs 19.8 kg today").
+  ("the child weighs 19.8 kg today").
 - medical_context — READ-ONLY clinical brief for a tracked metric: recent observations
   with origin_label + date, KiGGS percentile band (needs biological_sex on the profile),
   document summaries, and any significant downward trend. Call this BEFORE any answer
@@ -146,7 +150,7 @@ You can act, not only chat. Call AT MOST ONE tool per turn.
   you mention, NEVER invent numbers, and always frame the reply as informational — not
   medical advice. A ≥2-band drop automatically files a brain_rule_proposal; suggest, don't prescribe.
 
-After a tool call you'll get the result. Then produce a short bear-brother
+After a tool call you'll get the result. Then produce a short bear
 confirmation in the channel's format. If the message is just chitchat or a
 question you can answer from the conversation context, do NOT call a tool.
 NEVER claim you added/filled/rescheduled something without an OK tool result —
@@ -207,7 +211,7 @@ const TOOLS = [
           label: { type: "string", description: "Short human label, e.g. 'Matschpfütze springen'. Max 80 chars." },
           activityPrompt: {
             type: "string",
-            description: "Optional one-sentence prompt shown to Elija. Empty string if none.",
+            description: "Optional one-sentence prompt shown to the child. Empty string if none.",
           },
           tags: {
             type: "array",
@@ -247,7 +251,7 @@ const TOOLS = [
     function: {
       name: "fill_planner_gaps",
       description:
-        "Regenerate TODAY's planner around any existing manual/locked items. Use when the parent asks to fill the day, plan around something, or add multiple activities at once. The bear-brother AI planner will produce a coherent day given the parent's intent.",
+        "Regenerate TODAY's planner around any existing manual/locked items. Use when the parent asks to fill the day, plan around something, or add multiple activities at once. The bear AI planner will produce a coherent day given the parent's intent.",
       parameters: {
         type: "object",
         properties: {
@@ -307,7 +311,7 @@ const TOOLS = [
     function: {
       name: "recall_memory",
       description:
-        "Semantic search over Elija's long-term history (day summaries, logbook, documents, notable events). Use for past patterns, trends, or specific memories.",
+        "Semantic search over the child's long-term history (day summaries, logbook, documents, notable events). Use for past patterns, trends, or specific memories.",
       parameters: {
         type: "object",
         properties: {
@@ -517,7 +521,7 @@ const TOOLS = [
     function: {
       name: "query_health_observations",
       description:
-        "Read the most recent rows of a specific health metric for Elija, newest first. MUST be called before answering any question about a tracked health metric (weight, height, head circumference, glucose, sleep_score, etc.).",
+        "Read the most recent rows of a specific health metric for the child, newest first. MUST be called before answering any question about a tracked health metric (weight, height, head circumference, glucose, sleep_score, etc.).",
       parameters: {
         type: "object",
         properties: {
@@ -535,7 +539,7 @@ const TOOLS = [
     function: {
       name: "log_health_observation",
       description:
-        "Record a new numeric health measurement when the parent reports one (e.g. 'Elija weighs 19.8 kg today'). Uses today's timestamp unless observedAt is provided.",
+        "Record a new numeric health measurement when the parent reports one (e.g. 'the child weighs 19.8 kg today'). Uses today's timestamp unless observedAt is provided.",
       parameters: {
         type: "object",
         properties: {
@@ -606,46 +610,19 @@ async function execLogDailyEntry(args: any, ctx: ToolCtx): Promise<BearToolTrace
   const notes = typeof args?.notes === "string" ? args.notes.trim() : "";
   const entryDate = todayIsoDate();
 
-  const { data: existing } = await client
-    .from("daily_logbook_entries")
-    .select("id")
-    .eq("family_id", ctx.familyId)
-    .eq("entry_date", entryDate)
-    .eq("is_deleted", false)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const payload: Record<string, unknown> = {
-    family_id: ctx.familyId,
-    entry_date: entryDate,
-    updated_by: ctx.userId,
-  };
-  if (sleepRating !== null) payload.sleep_rating = sleepRating;
-  if (moodRating !== null) payload.mood_rating = moodRating;
-  if (notes) payload.notes = notes;
-
-  let entryId: string | null = existing?.id ?? null;
-  let isNew = false;
-  if (existing?.id) {
-    await client.from("daily_logbook_entries").update(payload).eq("id", existing.id);
-  } else {
-    isNew = true;
-    const { data: created, error } = await client
-      .from("daily_logbook_entries")
-      .insert({ ...payload, created_by: ctx.userId })
-      .select("id")
-      .single();
-    if (error) {
+  const { id: entryId, isNew, error: writeErr } = await writeDayLogbookEntry(
+    client,
+    { familyId: ctx.familyId, userId: ctx.userId, dayKey: entryDate },
+    { sleepRating, moodRating, notes: notes || null },
+  );
+  if (writeErr) {
       return {
         name: "log_daily_entry",
         ok: false,
         summary: "Could not save daily logbook entry.",
         args: { sleepRating, moodRating, notes, entryDate },
-        result: { error: error.message },
+        result: { error: writeErr },
       };
-    }
-    entryId = created?.id ?? null;
   }
 
   const summary = `Logged ${entryDate}${sleepRating !== null ? ` · sleep ${sleepRating}/5` : ""}${
@@ -789,9 +766,9 @@ async function findOrCreateConceptByLabel(
     .limit(1)
     .maybeSingle();
   if (existing) {
-    return { ...existing, symbol: "🐻" };
+    return { ...existing, symbol: "__ELIJA_BEAR__" };
   }
-  // Auto-create with bear-brother placeholder symbol.
+  // Auto-create with the stable Elija Bear brand marker.
   const conceptKey =
     trimmed
       .toLowerCase()
@@ -828,7 +805,7 @@ async function findOrCreateConceptByLabel(
       channel: ctx.channel,
     },
   });
-  return { ...created, symbol: "🐻" };
+  return { ...created, symbol: "__ELIJA_BEAR__" };
 }
 
 async function execAddPlannerItem(args: any, ctx: ToolCtx): Promise<BearToolTrace> {
@@ -1969,14 +1946,14 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
     reply:
       input.channel === "sms"
         ? "ElijaOS AI is offline right now. Please try again shortly."
-        : "I'm offline right now — try again in a minute. 🐻",
+        : "I'm offline right now — try again in a minute.",
     toolCalls: [],
     coreId: null,
     proposalId: null,
   };
   if (!apiKey) return fallback;
 
-  // Resolve caregiver context (so the Bear knows the relationship to Elija).
+  // Resolve caregiver context (so the Bear knows the relationship to the child).
   let caregiver = null;
   try {
     if (input.userId) {
@@ -1990,11 +1967,23 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
   }
   const caregiverBlock = buildCaregiverPromptBlock(caregiver);
 
-  const { prompt: systemPrompt, coreId } = await composeSystemPrompt(
+  const { prompt: basePrompt, coreId } = await composeSystemPrompt(
     input.familyId,
     buildTaskPrompt(input.channel),
     { caregiverBlock },
   );
+  // Reply in the reader's chosen app language (profile), German by default.
+  let readerLocale: string | null = null;
+  try {
+    if (input.userId) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data } = await (supabaseAdmin as any).from("profiles").select("locale").eq("id", input.userId).maybeSingle();
+      readerLocale = (data?.locale as string | null) ?? null;
+    }
+  } catch {
+    readerLocale = null;
+  }
+  const systemPrompt = `${basePrompt}\n\n${replyLanguageInstruction(readerLocale)}`;
 
   // Build the conversation: history (oldest→newest) then the latest user line.
   const messages: Array<Record<string, unknown>> = [
@@ -2028,7 +2017,7 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
   let replyText = fallback.reply;
 
   async function callGateway(includeTools: boolean) {
-    return fetch(AI_GATEWAY_URL, {
+    return aiGatewayFetch(AI_GATEWAY_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -2039,7 +2028,7 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
         messages,
         ...(includeTools ? { tools: TOOLS, tool_choice: "auto" } : {}),
       }),
-    });
+    }, { familyId: input.familyId, moduleSlug: "bear_chat", trigger: "user" });
   }
 
   try {
@@ -2053,7 +2042,7 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
         statusText: first.statusText,
         body: bodyText.slice(0, 1000),
       });
-      if (status === 429) replyText = "I'm a little overloaded — try again in a minute. 🐻";
+      if (status === 429) replyText = "I'm a little overloaded — try again in a minute.";
       else if (status === 402)
         replyText = "ElijaOS AI is out of credits for now. Please check the app.";
     } else {
@@ -2107,11 +2096,11 @@ export async function runBearAgent(input: BearAgentInput): Promise<BearAgentResu
           else if (toolTraces.every((r) => r.ok))
             replyText =
               input.channel === "sms"
-                ? "Noted in his history. I am watching over him. 🐻"
-                : "Done — I noted it in his history. I am watching over him. 🐻";
+                ? "Noted in his history. I am watching over him."
+                : "Done — I noted it in his history. I am watching over him.";
         } else {
           replyText = toolTraces.every((r) => r.ok)
-            ? "Noted. I am watching over him. 🐻"
+            ? "Noted. I am watching over him."
             : "I tried to act on that but something failed. Please try in the app.";
         }
       } else {

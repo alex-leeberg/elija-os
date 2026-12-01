@@ -13,9 +13,13 @@
  * context block — we link via accepted user_id when possible.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { storageObjectKeyFromUrl } from "@elija-os/core/images/storagePath";
+
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { normalizeAdminEmail } from "./plannerSync.server";
+import { sortFamilyMembers } from "@elija-os/core/demo/familyCuration";
+import { DEMO_MASTER_FAMILY_ID, DEMO_SANDBOX_FAMILY_ID, DEMO_VIEWER_EMAIL } from "@/lib/demo/sandboxPolicy";
 
 export type FamilyMemberRole = "admin" | "caregiver";
 
@@ -43,6 +47,8 @@ export type FamilyMember = {
   phoneVerifiedAt: string | null;
   relationshipToChild: string | null;
   isSelf: boolean;
+  /** Curated parent persona (demo Mama/Papa). */
+  parentRole: "father" | "mother" | null;
 };
 
 export async function listFamilyMembers(
@@ -66,13 +72,18 @@ export async function listFamilyMembers(
     client
       .from("caregiver_profiles")
       .select(
-        "id, user_id, linked_phone_id, role, display_name, preferred_channel, preferred_language, comm_style, goals, responsibilities, quiet_hours_start, quiet_hours_end, relationship_to_child",
+        "id, user_id, linked_phone_id, role, display_name, preferred_channel, preferred_language, comm_style, goals, responsibilities, quiet_hours_start, quiet_hours_end, relationship_to_child, metadata",
       )
       .eq("family_id", familyId)
       .eq("is_deleted", false),
   ]);
 
-  const inviteRows = (invites ?? []) as any[];
+  // Demo pair: the shared visitor account is a technical identity; visitors
+  // appear as the curated "Papa" family member instead.
+  const isDemo = familyId === DEMO_MASTER_FAMILY_ID || familyId === DEMO_SANDBOX_FAMILY_ID;
+  const inviteRows = ((invites ?? []) as any[]).filter(
+    (i) => !isDemo || normalizeAdminEmail(i.email) !== normalizeAdminEmail(DEMO_VIEWER_EMAIL),
+  );
   const roleByUser = new Map<string, FamilyMemberRole>();
   for (const r of (roles ?? []) as any[]) {
     if (r.role === "admin" || r.role === "caregiver") roleByUser.set(r.user_id, r.role);
@@ -147,6 +158,7 @@ export async function listFamilyMembers(
       phoneVerifiedAt: verifiedAtFor(cg),
       relationshipToChild: (cg?.relationship_to_child as string | null) ?? null,
       isSelf: userId === currentUserId,
+      parentRole: cg?.role === "father" || cg?.role === "mother" ? cg.role : null,
     };
   });
 
@@ -158,10 +170,10 @@ export async function listFamilyMembers(
       inviteId: null,
       inviteStatus: null,
       isRootAdmin: false,
-      role: "caregiver",
+      role: c.role === "father" || c.role === "mother" ? "admin" : "caregiver",
       userId: null,
       displayName: c.display_name ?? "Caregiver",
-      avatarUrl: null,
+      avatarUrl: typeof c.metadata?.photo_path === "string" ? c.metadata.photo_path : null,
       caregiverProfileId: c.id,
       preferredChannel: c.preferred_channel ?? "sms",
       preferredLanguage: c.preferred_language ?? "de",
@@ -175,21 +187,137 @@ export async function listFamilyMembers(
       phoneVerifiedAt: verifiedAtFor(c),
       relationshipToChild: (c.relationship_to_child as string | null) ?? null,
       isSelf: false,
+      parentRole: c.role === "father" || c.role === "mother" ? c.role : null,
     });
   }
 
-  return members;
+  // Avatars live in a PRIVATE bucket (member photos are personal data), so
+  // every stored path is resolved to a short-lived signed URL at read time.
+  // Legacy rows still hold absolute public URLs; those pass through unchanged.
+  await Promise.all(
+    members.map(async (member) => {
+      member.avatarUrl = await resolveAvatarUrl(member.avatarUrl);
+    }),
+  );
+
+  return sortFamilyMembers(members);
 }
 
 // =============================================================================
-// Avatar upload (admin-side, via signed URL of the public avatars bucket)
+// Avatar storage — private bucket, owner-scoped folders (`<user-id>/<file>`)
 // =============================================================================
+
+export const AVATAR_BUCKET = "avatars";
+/** Signed-URL lifetime for avatars; refreshed on every members read. */
+const AVATAR_URL_TTL_SECONDS = 60 * 60;
+
+/**
+ * Resolve a stored avatar reference to a displayable URL.
+ *
+ * Three shapes exist in the wild:
+ *  - bucket-relative path (what we write today) → short-lived signed URL,
+ *  - legacy absolute URL into our own (now private) `avatars` bucket → the key
+ *    is recovered and re-signed, otherwise the image would 404/400,
+ *  - a genuinely external URL (Google profile photo) or data: URI → unchanged.
+ */
+export async function resolveAvatarUrl(ref: string | null): Promise<string | null> {
+  if (!ref) return null;
+  if (ref.startsWith("data:")) return ref;
+
+  const legacyKey = storageObjectKeyFromUrl(ref, AVATAR_BUCKET);
+  const objectKey = legacyKey ?? (/^https?:\/\//i.test(ref) ? null : ref.replace(/^\/+/, ""));
+  if (!objectKey) return ref;
+
+  const { data } = await supabaseAdmin.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUrl(objectKey, AVATAR_URL_TTL_SECONDS);
+  return data?.signedUrl ?? null;
+}
+
+/**
+ * Mint a scoped signed upload URL for the caller's own avatar.
+ *
+ * The object key is chosen SERVER-side (`<user-id>/<uuid>.<ext>`) so a caller
+ * can never write outside its own owner-scoped folder — the same contract the
+ * CMS and symbol uploads already use.
+ */
+export async function createAvatarUploadTicket(userId: string, mimeType: string) {
+  const extension =
+    mimeType === "image/png" ? "png" : mimeType === "image/jpeg" ? "jpg" : "webp";
+  const objectPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const { data, error } = await supabaseAdmin.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUploadUrl(objectPath, { upsert: false });
+  if (error || !data) throw new Error("avatar-upload-url-failed");
+  return { storagePath: objectPath, token: data.token };
+}
 
 export async function setProfileAvatar(userId: string, avatarUrl: string | null) {
   const client = supabaseAdmin as any;
+
+  // Replacing a photo must not orphan the previous object in the private
+  // bucket — one object per photo change would accumulate forever.
+  const { data: previous } = await client
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", userId)
+    .maybeSingle();
+  const previousRef = (previous?.avatar_url as string | null) ?? null;
+
   const { error } = await client
     .from("profiles")
     .update({ avatar_url: avatarUrl, updated_by: userId })
     .eq("id", userId);
   if (error) throw new Error("avatar-update-failed");
+
+  if (previousRef && previousRef !== avatarUrl) {
+    const previousKey =
+      storageObjectKeyFromUrl(previousRef, AVATAR_BUCKET) ??
+      (/^https?:\/\/|^data:/i.test(previousRef) ? null : previousRef.replace(/^\/+/, ""));
+    // Only ever remove keys inside this user's own folder; ignore failures.
+    if (previousKey && previousKey.split("/")[0] === userId) {
+      await supabaseAdmin.storage.from(AVATAR_BUCKET).remove([previousKey]);
+    }
+  }
+}
+
+
+/** Photo for a family member without an own account (e.g. demo Mama/Papa). */
+export async function createCaregiverPhotoTicket(familyId: string, caregiverId: string, mimeType: string) {
+  await caregiverInFamily(familyId, caregiverId);
+  const extension = mimeType === "image/png" ? "png" : mimeType === "image/jpeg" ? "jpg" : "webp";
+  const objectPath = `${familyId}/caregiver-${caregiverId}-${crypto.randomUUID()}.${extension}`;
+  const { data, error } = await supabaseAdmin.storage
+    .from(AVATAR_BUCKET)
+    .createSignedUploadUrl(objectPath, { upsert: false });
+  if (error || !data) throw new Error("avatar-upload-url-failed");
+  return { storagePath: objectPath, token: data.token };
+}
+
+async function caregiverInFamily(familyId: string, caregiverId: string) {
+  const { data } = await (supabaseAdmin as any)
+    .from("caregiver_profiles")
+    .select("id, metadata")
+    .eq("id", caregiverId)
+    .eq("family_id", familyId)
+    .eq("is_deleted", false)
+    .maybeSingle();
+  if (!data) throw new Error("caregiver-not-found");
+  return data as { id: string; metadata: Record<string, unknown> | null };
+}
+
+export async function setCaregiverPhoto(familyId: string, caregiverId: string, path: string) {
+  const row = await caregiverInFamily(familyId, caregiverId);
+  // Only keys minted for this caregiver in this family's folder are accepted.
+  if (!path.startsWith(`${familyId}/caregiver-${caregiverId}-`)) throw new Error("avatar-path-forbidden");
+  const previous = row.metadata?.["photo_path"];
+  const { error } = await (supabaseAdmin as any)
+    .from("caregiver_profiles")
+    .update({ metadata: { ...(row.metadata ?? {}), photo_path: path } })
+    .eq("id", caregiverId)
+    .eq("family_id", familyId);
+  if (error) throw new Error("avatar-update-failed");
+  if (typeof previous === "string" && previous !== path && previous.startsWith(`${familyId}/`)) {
+    await supabaseAdmin.storage.from(AVATAR_BUCKET).remove([previous]);
+  }
 }

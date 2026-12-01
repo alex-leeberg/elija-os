@@ -9,13 +9,17 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { DayEnergySnapshot } from "@/types/daySnapshot";
 import { berlinDateISO } from "@/lib/time/berlinNow";
+import { resolveHistoryEnergySnapshot } from "@/lib/energy/historyEnergy";
+import { getEnergyLedgerStateAsService } from "@/server/energyLedger.server";
 import {
   buildDocsByDay,
   rebucketForDocNeighbor,
   type DocRegistryRow,
 } from "@/lib/timeline/provenanceForRollup";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
+import { resolveFamilySymbolAssets } from "@/server/symbolResolution.server";
 
 export type DayMetricDef = {
   key: string;
@@ -62,6 +66,15 @@ export type TimelineDayRow = {
   eventSummary: string | null;
   futureAppointmentTitles: string[];
   futureAppointmentCount: number;
+  futureItems: Array<{
+    id: string;
+    title: string;
+    notes: string | null;
+    kind: "todo" | "appointment" | "reminder" | "milestone";
+    dueDate: string | null;
+    dueTime: string | null;
+    sourceDocumentId: string | null;
+  }>;
   /** Tier B — per-day averages for the operator-capable promoted metrics
    *  (weight, height, heart_rate, sleep_score). */
   metricAverages: Record<string, number>;
@@ -80,7 +93,30 @@ export type TimelineDayRow = {
       originLabel: string | null;
     }>
   >;
+  /** Miniature pictograms of that day's plan — the row reads like a finished
+   *  Live card instead of a grey list entry. Max 6, in plan order. */
+  planConceptRefs: Array<{ conceptId: string | null; symbol: string | null; isRoutine: boolean }>;
+  /** How many plan cards the day actually finished. */
+  planDoneCount: number;
+  /** Theme selected when this day closed; null for legacy/open days. */
+  dominantSymbolSetId: string | null;
+  /** Frozen closing energy statement; null for legacy/open days. */
+  energySnapshot: DayEnergySnapshot | null;
 };
+
+function parseDayEnergySnapshot(value: unknown): DayEnergySnapshot | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  if (typeof row.startCharge !== "number" || typeof row.endCharge !== "number") return null;
+  const source = row.source;
+  if (source !== "manual" && source !== "logbook" && source !== "logbook_health" && source !== "default") return null;
+  return {
+    startCharge: row.startCharge,
+    endCharge: row.endCharge,
+    tippingPointId: typeof row.tippingPointId === "string" ? row.tippingPointId : null,
+    source,
+  };
+}
 
 export type ListTimelineInput = {
   accessToken: string;
@@ -144,9 +180,14 @@ function emptyRow(dayDate: string, isFuture: boolean): TimelineDayRow {
     eventSummary: null,
     futureAppointmentTitles: [],
     futureAppointmentCount: 0,
+    futureItems: [],
     metricAverages: {},
     metricPresence: [],
     metricSamples: {},
+    planConceptRefs: [],
+    planDoneCount: 0,
+    dominantSymbolSetId: null,
+    energySnapshot: null,
   };
 }
 
@@ -160,9 +201,8 @@ export async function listTimelineDays(
 ): Promise<ListTimelineResult> {
   const admin = await getVerifiedAdminFamily(input.accessToken);
 
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const todayIso = isoDay(today);
+  const todayIso = berlinDateISO(new Date());
+  const today = new Date(`${todayIso}T12:00:00Z`);
   const bypass = !!(input.metricFilterMode && input.metricKey);
   const cap = input.metricKey ? METRIC_MAX_LOOKBACK_DAYS : MAX_LOOKBACK_DAYS;
   const lookback = bypass
@@ -210,7 +250,7 @@ export async function listTimelineDays(
   const { data: dayRows, error } = await supabaseAdmin
     .from("day_index")
     .select(
-      "day_date, mood_avg, sleep_avg, event_count, document_count, logbook_count, nutrition_count, planner_count, health_count, has_clinic, has_holiday, has_document, has_meltdown, dominant_tags, summary",
+      "day_date, mood_avg, sleep_avg, event_count, document_count, logbook_count, nutrition_count, planner_count, health_count, has_clinic, has_holiday, has_document, has_meltdown, dominant_tags, summary, dominant_symbol_set_id, energy_snapshot",
     )
     .eq("family_id", admin.familyId)
     .gte("day_date", fromDate)
@@ -293,13 +333,47 @@ export async function listTimelineDays(
     metricsByDay.set(day, entry);
   }
 
+  /* Etappe 4b — miniature pictograms per day. A finished day should read like
+   * the completed cards in the Live plan, not like a grey list row, so every
+   * row carries the first few plan glyphs plus the number of finished cards.
+   * One query for the whole window; parents only ever see their own family. */
+  const { data: planRows } = await (supabaseAdmin as any)
+    .from("planned_day_items")
+    .select(
+      "position, symbol, metadata, completed_at, parent_item_id, activity_concept_id, is_routine, is_deleted, planned_days!inner(plan_date, family_id)",
+    )
+    .eq("planned_days.family_id", admin.familyId)
+    .gte("planned_days.plan_date", fromDate)
+    .lte("planned_days.plan_date", toDate)
+    .eq("is_deleted", false)
+    .order("position", { ascending: true });
+
+  const PLAN_ICON_LIMIT = 6;
+  const planByDay = new Map<string, { refs: TimelineDayRow["planConceptRefs"]; done: number }>();
+  for (const r of (planRows ?? []) as any[]) {
+    if (r.parent_item_id) continue; // children live inside their routine card
+    const day = r.planned_days?.plan_date as string | undefined;
+    if (!day) continue;
+    const entry = planByDay.get(day) ?? { refs: [], done: 0 };
+    if (r.completed_at) entry.done += 1;
+    const glyph =
+      (typeof r.symbol === "string" && r.symbol.trim() ? r.symbol : null) ??
+      (typeof r.metadata?.symbol === "string" && r.metadata.symbol.trim()
+        ? (r.metadata.symbol as string)
+        : null);
+    if (entry.refs.length < PLAN_ICON_LIMIT) {
+      entry.refs.push({ conceptId: typeof r.activity_concept_id === "string" ? r.activity_concept_id : null, symbol: glyph, isRoutine: r.is_routine === true });
+    }
+    planByDay.set(day, entry);
+  }
+
 
   /* Epic 9.13 — Future timeline items across the entire window so resolved
    * counts also light up past days that already had their deadline pass. */
   const { data: itemRows } = await (supabaseAdmin as any)
     .from("future_timeline_items")
     .select(
-      "id, title, status, due_date, kind, priority, source_document_id, metadata",
+      "id, title, notes, status, due_date, due_time, kind, priority, source_document_id, metadata",
     )
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
@@ -315,6 +389,7 @@ export async function listTimelineDays(
     titles: Map<string, number>;
     appointmentCount: number;
     appointmentTitles: string[];
+    futureItems: TimelineDayRow["futureItems"];
   };
   const itemsByDay = new Map<string, ItemAgg>();
   const allDocIds = new Set<string>();
@@ -330,6 +405,7 @@ export async function listTimelineDays(
         titles: new Map<string, number>(),
         appointmentCount: 0,
         appointmentTitles: [],
+        futureItems: [],
       } as ItemAgg);
     if (it.status === "completed") e.resolved += 1;
     else e.pending += 1;
@@ -346,6 +422,15 @@ export async function listTimelineDays(
         e.appointmentTitles.push(it.title.trim());
       }
     }
+    e.futureItems.push({
+      id: it.id,
+      title: it.title,
+      notes: it.notes ?? null,
+      kind: it.kind,
+      dueDate: it.due_date ?? null,
+      dueTime: it.due_time ?? null,
+      sourceDocumentId: it.source_document_id ?? null,
+    });
     itemsByDay.set(date, e);
   }
 
@@ -457,9 +542,15 @@ export async function listTimelineDays(
       eventSummary: null,
       futureAppointmentTitles: [],
       futureAppointmentCount: 0,
+      futureItems: [],
       metricAverages: {},
       metricPresence: [],
       metricSamples: {},
+      planConceptRefs: [],
+      planDoneCount: 0,
+      dominantSymbolSetId: r.dominant_symbol_set_id ?? null,
+      energySnapshot: parseDayEnergySnapshot(r.energy_snapshot),
+
     });
   }
 
@@ -480,6 +571,7 @@ export async function listTimelineDays(
     row.eventSummary = buildEventSummary(agg);
     row.futureAppointmentTitles = agg.appointmentTitles.slice(0, 3);
     row.futureAppointmentCount = agg.appointmentCount;
+    row.futureItems = agg.futureItems;
     historyDays.set(date, row);
   }
 
@@ -690,9 +782,65 @@ export async function listTimelineDays(
 
 
 
+  for (const [day, entry] of planByDay) {
+    const row = historyDays.get(day);
+    if (!row) continue;
+    row.planConceptRefs = entry.refs;
+    row.planDoneCount = entry.done;
+  }
+
+  // Legacy closed days may predate the rollover snapshot. Reconstruct only
+  // rows with concrete evidence, persist once, and return that same immutable
+  // statement to both the compact row and its detail drawer.
+  const historyRowsNeedingEnergy = Array.from(historyDays.values())
+    .filter((row) =>
+      row.dayDate < todayIso &&
+      !row.energySnapshot &&
+      (row.plannerCount > 0 || row.logbookCount > 0 || row.healthCount > 0 || row.eventCount > 0),
+    )
+    .sort((a, b) => b.dayDate.localeCompare(a.dayDate))
+    .slice(0, 30);
+  const hydrateEnergy = async (row: TimelineDayRow) => {
+    try {
+      const energy = await getEnergyLedgerStateAsService(admin.familyId, row.dayDate);
+      const resolved = resolveHistoryEnergySnapshot({
+        frozen: row.energySnapshot,
+        reconstructed: {
+          startCharge: energy.startCharge,
+          endCharge: energy.endCharge,
+          tippingPointId: energy.tippingPointId,
+          source: energy.source,
+        },
+        isClosedDay: true,
+      // A timeline row can contain notes or health records without ever having
+      // produced an energy account. Do not freeze the ledger's neutral default
+      // as if it were a measured historical value.
+      hasDayEvidence: energy.source !== "default" || energy.items.length > 0,
+      });
+      if (!resolved) return;
+      const { data: persisted } = await (supabaseAdmin as any)
+        .from("day_index")
+        .update({ energy_snapshot: resolved, updated_at: new Date().toISOString() })
+        .eq("family_id", admin.familyId)
+        .eq("day_date", row.dayDate)
+        .is("energy_snapshot", null)
+        .select("energy_snapshot")
+        .maybeSingle();
+      row.energySnapshot = parseDayEnergySnapshot(persisted?.energy_snapshot) ?? resolved;
+    } catch {
+      // A missing legacy statement must never make the timeline unavailable.
+      row.energySnapshot = null;
+    }
+  };
+  for (let offset = 0; offset < historyRowsNeedingEnergy.length; offset += 6) {
+    await Promise.all(historyRowsNeedingEnergy.slice(offset, offset + 6).map(hydrateEnergy));
+  }
+
   const days: TimelineDayRow[] = Array.from(historyDays.values()).sort((a, b) =>
     a.dayDate < b.dayDate ? 1 : a.dayDate > b.dayDate ? -1 : 0,
   );
+
+
 
 
   // Phase 3B — surface the family's backfill threshold so the timeline
@@ -897,25 +1045,24 @@ export async function getTimelineDay(input: GetDayInput): Promise<GetDayResult> 
   const conceptMap = new Map<string, { label: string; concept_key: string }>();
   const symbolMap = new Map<string, { storage_path: string; alt_text: string }>();
   if (conceptIds.length > 0) {
-    const [conceptsRes, symbolsRes] = await Promise.all([
+    // Subscribed themes keep their artwork under the theme owner, so the
+    // shared resolver decides which image belongs to each activity.
+    const [conceptsRes, resolution] = await Promise.all([
       supabaseAdmin
         .from("activity_concepts")
         .select("id, label, concept_key")
         .in("id", conceptIds),
-      supabaseAdmin
-        .from("symbol_assets")
-        .select("activity_concept_id, storage_path, alt_text, updated_at")
-        .eq("family_id", admin.familyId)
-        .eq("is_deleted", false)
-        .in("activity_concept_id", conceptIds),
+      resolveFamilySymbolAssets(admin.familyId),
     ]);
     for (const c of conceptsRes.data ?? [])
       conceptMap.set((c as any).id, { label: (c as any).label, concept_key: (c as any).concept_key });
-    for (const s of symbolsRes.data ?? []) {
-      const cid = (s as any).activity_concept_id;
-      const existing = symbolMap.get(cid);
-      // keep the most recently updated asset per concept
-      if (!existing) symbolMap.set(cid, { storage_path: (s as any).storage_path, alt_text: (s as any).alt_text });
+    for (const cid of conceptIds as string[]) {
+      const entry = resolution.byConceptId.get(cid);
+      if (!entry?.row.storage_path) continue;
+      symbolMap.set(cid, {
+        storage_path: entry.row.storage_path,
+        alt_text: entry.row.alt_text ?? "",
+      });
     }
   }
 

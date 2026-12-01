@@ -410,7 +410,7 @@ export function SomatogramChart({
       }),
       childLegend:
         t("history:somatogram.chart.childLegend", {
-          defaultValue: "Elija",
+          defaultValue: "{{childName}}",
         }),
       criticalLegend: t("history:somatogram.chart.criticalLegend", {
         defaultValue: "Unter P3",
@@ -501,7 +501,7 @@ export function SomatogramChart({
         >
           <FileDown className="h-4 w-4" aria-hidden="true" />
         </IconBtn>
-        <label className="ml-auto flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <label className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground">
           <Checkbox
             checked={useCurrentZoom}
             onCheckedChange={(v) => setUseCurrentZoom(v === true)}
@@ -511,7 +511,7 @@ export function SomatogramChart({
           })}
         </label>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] leading-tight text-muted-foreground/80">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm leading-tight text-muted-foreground/80">
         <span>
           {t("history:somatogram.chart.ageRange", { defaultValue: "Alter" })}
           : {(activeDomain[0] / 12).toFixed(1)}y –{" "}
@@ -771,10 +771,10 @@ export function SomatogramChart({
           </div>
         ) : null}
         {activeLifeEvent ? (
-          <div className="pointer-events-auto absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-md border border-border bg-white/95 px-3 py-2 text-xs shadow-md">
+          <div className="pointer-events-auto absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-md border border-border bg-white/95 px-3 py-2 text-sm shadow-md">
             <div className="flex items-start gap-2">
               <div className="flex flex-col">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7c3aed]">
+                <span className="text-sm font-semibold uppercase tracking-wide text-[#7c3aed]">
                   {t("history:somatogram.patterns.lifeEvent", {
                     defaultValue: "Life event",
                   })}
@@ -782,7 +782,7 @@ export function SomatogramChart({
                 <span className="text-sm font-semibold text-foreground">
                   {activeLifeEvent.title}
                 </span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground tabular-nums">
                   {formatDdMmYyyy(activeLifeEvent.occurredOn)}
                 </span>
               </div>
@@ -798,7 +798,7 @@ export function SomatogramChart({
           </div>
         ) : null}
         {!isMobile ? (
-          <div className="pointer-events-none absolute right-3 top-3 rounded border border-border bg-white/90 px-2 py-1 text-[10px] leading-tight text-zinc-600">
+          <div className="pointer-events-none absolute right-3 top-3 rounded border border-border bg-white/90 px-2 py-1 text-sm leading-tight text-zinc-600">
             P3 · P5 · P10 · P25 · P50 · P75 · P90 · P95 · P97
             <br />
             <span className="font-semibold text-[#1e3a8a]">— · — {strings.childLegend}</span>

@@ -1,0 +1,77 @@
+{
+  "page": {
+    "eyebrow": "Vertrauen & Sicherheit",
+    "title": "Sicherheit & Datenschutz bei Elija OS",
+    "subtitle": "Elija OS verarbeitet die sensibelsten Daten einer Familie. Diese Seite wird vom Elija-OS-Team gepflegt und erklärt verständlich, welche Schutzmaßnahmen heute aktiv sind.",
+    "disclaimer": "Diese Seite ist von uns gepflegter Inhalt, kein unabhängiges Audit und kein Zertifikat. Sie beschreibt in Elija OS umgesetzte Maßnahmen und Funktionen unserer Hosting-Plattform. Die Verantwortung ist geteilt: wir betreiben die App, unser Plattformanbieter die Infrastruktur, und du entscheidest, was du eingibst.",
+    "updated": "Zuletzt geprüft: September 2026",
+    "backHome": "Zurück zur App"
+  },
+  "pillars": {
+    "tenant": {
+      "title": "Getrennte Familiendaten",
+      "body": "Jede Datenzeile trägt eine family_id. Row-Level-Security-Regeln in der Datenbank erlauben einem Konto nur Zugriff auf Zeilen der eigenen Familie — der Filter liegt in der Datenbank, nicht im App-Code.",
+      "bullets": [
+        "Row Level Security auf allen familienbezogenen Tabellen aktiv",
+        "Server-Anfragen laufen als angemeldete Person, nie mit Admin-Schlüssel",
+        "Ein stündlicher Canary fragt ungefiltert ab und alarmiert bei jeder fremden Zeile"
+      ]
+    },
+    "autonomy": {
+      "title": "Datenhoheit (DSGVO Art. 15 & 17)",
+      "body": "Du kannst die Daten deiner Familie selbst exportieren oder löschen — direkt in der App, ohne E-Mail an uns.",
+      "bullets": [
+        "Export aller familienbezogenen Tabellen als Archiv, mit einem Tipp",
+        "Selbstbedienungs-Löschung des Kontos mit Tippbestätigung",
+        "30 Tage Karenzzeit, danach automatische endgültige Löschung"
+      ]
+    },
+    "recovery": {
+      "title": "Backups & Notfallwiederherstellung",
+      "body": "Datenverlust behandeln wir als echtes Risiko, nicht als Randnotiz.",
+      "bullets": [
+        "Point-in-Time-Recovery der verwalteten Datenbank",
+        "Wöchentliche, unabhängige Backups von Datenbank und Dateien",
+        "Automatische Prüfungen, ob Backups aktuell sind und Kerndaten enthalten"
+      ]
+    },
+    "encryption": {
+      "title": "Verschlüsselung",
+      "body": "Daten sind auf dem Transportweg (TLS) und im Ruhezustand verschlüsselt. Besonders sensible Freitextfelder erhalten eine zusätzliche Schicht.",
+      "bullets": [
+        "Feldverschlüsselung für Telefonnummern, Notfallkontakte und klinische Notizen",
+        "Der Schlüssel liegt in Server-Secrets, niemals in der Datenbank",
+        "Master-PIN als bcrypt-Hash (Kosten 12), Versuche sind ratenbegrenzt"
+      ]
+    },
+    "ai-privacy": {
+      "title": "KI & Datenschutz",
+      "body": "Bevor ein Text zur KI geht, ersetzt ein Filter Namen, Telefonnummern und Adressen durch Platzhalter. Die KI erfährt nie, wer dein Kind ist.",
+      "bullets": [
+        "Alle KI-Aufrufe laufen durch einen zentralen Filter — Namen, Telefonnummern und Adressen werden durch Platzhalter ersetzt",
+        "Die Antwort der KI setzt den echten Namen erst bei dir wieder ein",
+        "Ein automatisierter Test schlägt Alarm, falls ein KI-Aufruf den Filter umgeht",
+        "Dokumente lesen wir selbst aus — an die KI geht nur der anonymisierte Text, nie die PDF-Datei",
+        "Eigene Schutzliste für Spitznamen, Schule oder Therapeutin",
+        "Gescannte Blätter ohne Text gehen nur mit deiner Einzelfreigabe an die KI"
+      ]
+    },
+    "changes": {
+      "title": "Sichere Änderungen",
+      "body": "Elija OS wird von einem kleinen Team gebaut — deshalb ist Änderungssicherheit automatisiert.",
+      "bullets": [
+        "Zerstörende Datenbankbefehle sind ohne ausdrückliche Freigabe blockiert",
+        "Neue sensible Spalten müssen ihre Zugriffsregeln nachweisen",
+        "Isolationstests laufen vor jedem Rollout",
+        "Neue oder riskante Funktionen sind pro Familie per Feature-Flag schaltbar"
+      ]
+    },
+    "contact": {
+      "title": "Probleme melden",
+      "body": "Wenn du eine Schwachstelle oder ein Datenproblem findest, melde dich bei uns. Bitte teste nicht an Konten anderer Familien.",
+      "bullets": [
+        "Sicherheitskontakt: security@elija.life"
+      ]
+    }
+  }
+}

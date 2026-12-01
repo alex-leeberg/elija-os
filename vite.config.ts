@@ -4,9 +4,43 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { loadEnv } from "vite";
+
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Server values are not included in the client define map.
+Object.assign(process.env, loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), ""));
+
+// Single source of truth for the version string rendered in the Settings
+// footer ("Elija OS · v1.0.0"). Read at config time so the value is baked
+// into the bundle and no runtime fs access is needed.
+const pkgVersion = (() => {
+  try {
+    const pkg = JSON.parse(readFileSync("./package.json", "utf8")) as {
+      version?: string;
+    };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+})();
+
 export default defineConfig({
+  vite: {
+    resolve: {
+      alias: {
+        "entities/lib/decode.js": resolve("node_modules/entities/lib/decode.js"),
+        "entities/lib/encode.js": resolve("node_modules/entities/lib/encode.js"),
+        entities: resolve("node_modules/entities"),
+      },
+    },
+    define: {
+      "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkgVersion),
+    },
+  },
+
   tanstackStart: {
     // Route the Worker SSR entry through `src/server.ts` so the catastrophic-
     // SSR airbag (lazy import + try/catch + h3-swallowed-response

@@ -43,12 +43,17 @@ async function resolveToken(forceRefresh: boolean): Promise<string | null> {
   }
   const { data: refreshed, error } = await supabase.auth.refreshSession();
   if (error || !refreshed.session) {
-    // Don't sign the user out here — let the caller decide. Many callers can
-    // tolerate a stale token for the next call (visibility refresh etc.).
-    cachedToken = session.access_token ?? null;
-    cachedExpiresAt = expiresAt;
+    // Don't sign the user out here — let the caller decide. A still-valid
+    // token may be reused for the next call (visibility refresh etc.).
+    // But an ALREADY EXPIRED token is worthless: sending it makes the server
+    // throw `admin-auth-required`, which surfaces as a blank screen. Report
+    // "no session" instead so callers render their signed-out path.
+    const expired = !expiresAt || expiresAt <= Date.now();
+    cachedToken = expired ? null : session.access_token ?? null;
+    cachedExpiresAt = expired ? 0 : expiresAt;
     return cachedToken;
   }
+
   cachedToken = refreshed.session.access_token ?? null;
   cachedExpiresAt = refreshed.session.expires_at ? refreshed.session.expires_at * 1000 : 0;
   return cachedToken;

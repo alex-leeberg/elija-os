@@ -6,8 +6,8 @@
   "scope": "/admin",
   "display": "fullscreen",
   "orientation": "landscape-primary",
-  "background_color": "#0d254d",
-  "theme_color": "#0d254d",
+  "background_color": "#0A192F",
+  "theme_color": "#0A192F",
   "icons": [
     {
       "src": "/icon-192.png",

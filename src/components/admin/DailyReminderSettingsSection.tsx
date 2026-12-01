@@ -63,14 +63,14 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
 
   if (!data) {
     return (
-      <div className="rounded-3xl border border-border bg-card p-6 text-sm text-muted-foreground">
+      <div className="rounded-3xl border border-border glass-slate p-6 text-sm text-muted-foreground">
         {status === "error" ? t("settings:reminders.loadError") : t("settings:reminders.loading")}
       </div>
     );
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
+    <div className="rounded-3xl border border-border glass-slate p-6 text-card-foreground">
       <h3 className="text-xl font-semibold tracking-normal">{t("settings:reminders.title")}</h3>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         {t("settings:reminders.description")}
@@ -79,7 +79,7 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
       <div className="mt-5 flex items-center justify-between rounded-2xl border border-border bg-background p-4">
         <div>
           <p className="text-sm font-semibold">{t("settings:reminders.enableTitle")}</p>
-          <p className="text-xs text-muted-foreground">{t("settings:reminders.enableDesc")}</p>
+          <p className="text-sm text-muted-foreground">{t("settings:reminders.enableDesc")}</p>
         </div>
         <Switch
           checked={data.familyEnabled}
@@ -91,7 +91,7 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
       <div className="mt-5 space-y-3">
         <p className="text-sm font-semibold text-muted-foreground">{t("settings:reminders.perAdmin")}</p>
         {data.caregivers.length === 0 ? (
-          <p className="text-xs italic text-muted-foreground">{t("settings:reminders.empty")}</p>
+          <p className="text-sm italic text-muted-foreground">{t("settings:reminders.empty")}</p>
         ) : (
           data.caregivers.map((c) => {
             const canEdit = isAdmin || c.userId === data.viewerUserId;
@@ -100,16 +100,16 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold">{c.displayName}</p>
-                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{c.role}</p>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">{c.role}</p>
                   </div>
                   {!canEdit ? (
-                    <span className="text-[10px] uppercase text-muted-foreground">{t("settings:reminders.readOnly")}</span>
+                    <span className="text-xs uppercase text-muted-foreground">{t("settings:reminders.readOnly")}</span>
                   ) : null}
                 </div>
 
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label className="text-xs">{t("settings:reminders.l1Time")}</Label>
+                    <Label className="text-sm">{t("settings:reminders.l1Time")}</Label>
                     <NumberDrawerField
                       variant="time"
                       value={c.prefs.level1_web_time}
@@ -119,7 +119,7 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">{t("settings:reminders.l2Time")}</Label>
+                    <Label className="text-sm">{t("settings:reminders.l2Time")}</Label>
                     <NumberDrawerField
                       variant="time"
                       value={c.prefs.level2_sms_time}
@@ -138,7 +138,7 @@ export function DailyReminderSettingsSection({ getAccessToken, isAdmin }: Props)
                   ] as const).map(([key, label]) => (
                     <label
                       key={key}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border glass-slate px-3 py-2 text-sm"
                     >
                       <span>{label}</span>
                       <Switch

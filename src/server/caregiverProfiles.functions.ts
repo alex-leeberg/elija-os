@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import {
+  getCaregiverEmergencyContact,
   listCaregivers,
   softDeleteCaregiver,
   upsertCaregiver,
@@ -27,6 +28,8 @@ const UpsertSchema = AccessSchema.extend({
   linkedPhoneId: z.string().uuid().nullable().optional(),
   userId: z.string().uuid().nullable().optional(),
   isActive: z.boolean().optional(),
+  /** Encrypted at rest — see pii.server.ts. Never returned by list. */
+  emergencyContact: z.string().trim().max(500).nullable().optional(),
 });
 
 const DeleteSchema = AccessSchema.extend({ id: z.string().uuid() });
@@ -45,3 +48,10 @@ export const upsertCaregiverProfileFn = createServerFn({ method: "POST" })
 export const deleteCaregiverProfileFn = createServerFn({ method: "POST" })
   .inputValidator((d) => DeleteSchema.parse(d))
   .handler(async ({ data }) => softDeleteCaregiver(data.accessToken, data.id));
+
+/** Wave 5.1 · Batch C — on-demand read of the encrypted emergency contact. */
+export const getCaregiverEmergencyContactFn = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    AccessSchema.extend({ id: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => getCaregiverEmergencyContact(data.accessToken, data.id));

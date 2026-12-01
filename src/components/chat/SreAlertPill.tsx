@@ -1,3 +1,4 @@
+import { stripLeadingBearIdentity } from "@/lib/branding/normalizeBearIdentity";
 import { useState } from "react";
 import { AlertTriangle, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,7 @@ import type { UnifiedMessageRow } from "@/server/unifiedChat.server";
 
 /**
  * Compact, non-intrusive pill for SRE / watchdog alerts inside the
- * Bear-Brother chat. Replaces the giant AI bubble that used to leak
+ * Bear chat. Replaces the giant AI bubble that used to leak
  * SRE noise into the conversation.
  *
  * - Always rendered, but visually very low-weight
@@ -54,7 +55,7 @@ export function SreAlertPill({ message }: { message: UnifiedMessageRow }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex w-full items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20",
+"flex w-full items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-sm font-medium text-amber-700 hover:bg-amber-500/20",
           severity === "critical" && "border-destructive/50 bg-destructive/10 text-destructive",
         )}
         aria-expanded={open}
@@ -69,19 +70,19 @@ export function SreAlertPill({ message }: { message: UnifiedMessageRow }) {
         </span>
       </button>
       {open ? (
-        <div className="mt-1 rounded-lg border border-border/60 bg-muted/30">
+        <div className="mt-1 rounded-lg border border-border/60 glass-slate">
           <div className="flex items-center justify-end border-b border-border/40 px-2 py-1">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden />
               {t("sreAlert.copyPrompt", "Copy prompt")}
             </button>
           </div>
-          <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
-            {message.body}
+          <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap px-3 py-2 text-sm leading-relaxed text-muted-foreground">
+            {stripLeadingBearIdentity(message.body)}
           </pre>
         </div>
       ) : null}

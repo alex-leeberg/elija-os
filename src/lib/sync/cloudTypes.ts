@@ -77,7 +77,12 @@ export type DevicePlannerEventInput = {
     | "activity_started"
     | "activity_completed"
     | "timer_rejected_drag"
-    | "panic_override";
+    | "panic_override"
+    | "child_pause"
+    | "child_continue"
+    | "child_help"
+    | "child_delay"
+    | "child_flow";
   plannerItemId?: string;
   plannedDayItemId?: string;
   localQueueItemId: string;

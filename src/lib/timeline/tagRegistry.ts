@@ -39,6 +39,7 @@ export type TagKind = "boolean" | "numeric" | "concept";
 export type TagDef = {
   id: string;
   label: string;
+  labelKey?: string;
   kind: TagKind;
   icon: LucideIcon;
   /** Tier — A/B (operator-capable) vs C (presence-only chip). */
@@ -51,12 +52,12 @@ export type TagDef = {
 };
 
 export const SYNTHETIC_TAGS: TagDef[] = [
-  { id: "meltdown", label: "Meltdown", kind: "boolean", icon: AlertTriangle },
-  { id: "clinic", label: "Clinic", kind: "boolean", icon: Stethoscope },
-  { id: "holiday", label: "Holiday", kind: "boolean", icon: Plane },
-  { id: "document", label: "Document", kind: "boolean", icon: FileText },
-  { id: "medical", label: "Medical", kind: "boolean", icon: Heart },
-  { id: "planner", label: "Planned", kind: "boolean", icon: ActivityIcon },
+  { id: "meltdown", label: "Meltdown", labelKey: "meltdown", kind: "boolean", icon: AlertTriangle },
+  { id: "clinic", label: "Clinic", labelKey: "clinic", kind: "boolean", icon: Stethoscope },
+  { id: "holiday", label: "Holiday", labelKey: "holiday", kind: "boolean", icon: Plane },
+  { id: "document", label: "Document", labelKey: "document", kind: "boolean", icon: FileText },
+  { id: "medical", label: "Medical", labelKey: "medical", kind: "boolean", icon: Heart },
+  { id: "planner", label: "Planned", labelKey: "planner", kind: "boolean", icon: ActivityIcon },
 ];
 
 /** Tier A — full operator support (day_index has per-day averages). */
@@ -64,6 +65,7 @@ export const NUMERIC_TAGS: TagDef[] = [
   {
     id: "mood",
     label: "Mood",
+    labelKey: "mood",
     kind: "numeric",
     icon: Smile,
     tier: "A",
@@ -74,6 +76,7 @@ export const NUMERIC_TAGS: TagDef[] = [
   {
     id: "sleep",
     label: "Sleep",
+    labelKey: "sleep",
     kind: "numeric",
     icon: Moon,
     tier: "A",

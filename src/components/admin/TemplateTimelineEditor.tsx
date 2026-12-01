@@ -3,6 +3,8 @@
  * Re-uses SharedQueueEditor against template-scoped server fns (planned_day_items
  * with template_id). No live mirroring, no completion flow.
  */
+import { requestContentTranslation } from "@/lib/i18n/requestTranslation";
+import { readRoutineOrigin } from "@elija-os/core/planner/routineOrigin";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -41,9 +43,11 @@ type Row = {
   start_time_is_fixed?: boolean | null;
   parent_item_id?: string | null;
   is_routine?: boolean | null;
+  saved_routine_id?: string | null;
   routine_color?: string | null;
   source: "ai" | "template" | "manual" | "calendar";
   is_locked: boolean;
+  metadata?: Record<string, unknown> | null;
 };
 
 function rowToItem(row: Row, idx: number): PlannerQueueItem {
@@ -63,7 +67,9 @@ function rowToItem(row: Row, idx: number): PlannerQueueItem {
     startTimeIsFixed: !!row.start_time_is_fixed,
     parentItemId: row.parent_item_id ?? null,
     isRoutine: !!row.is_routine,
+    savedRoutineId: row.saved_routine_id ?? null,
     routineColor: row.routine_color ?? null,
+    routineOrigin: readRoutineOrigin(row.metadata),
     isLocked: !!row.is_locked,
     source: row.source,
     updatedAt: new Date().toISOString(),
@@ -88,7 +94,11 @@ export function TemplateTimelineEditor({
   const convertFn = useServerFn(convertItemToRoutineFn);
   const instantiateFn = useServerFn(instantiateSavedRoutineFn);
   const saveAsRoutineFn = useServerFn(saveItemAsRoutineFn);
-  const { routines: savedRoutines, refresh: refreshSavedRoutines, remove: removeSavedRoutine } = useSavedRoutines();
+  const {
+    routines: savedRoutines,
+    refresh: refreshSavedRoutines,
+    remove: removeSavedRoutine,
+  } = useSavedRoutines();
 
   const [items, setItems] = useState<PlannerQueueItem[]>([]);
   const itemsRef = useRef(items);
@@ -97,11 +107,14 @@ export function TemplateTimelineEditor({
   const refresh = useCallback(async () => {
     const accessToken = await getFreshAccessToken();
     if (!accessToken) return;
-    const result = (await loadFn({ data: { accessToken, templateId } })) as
-      | { items: Row[] }
-      | null;
+    const result = (await loadFn({ data: { accessToken, templateId } })) as { items: Row[] } | null;
     const rows = result?.items ?? [];
-    setItems(rows.slice().sort((a, b) => a.position - b.position).map(rowToItem));
+    setItems(
+      rows
+        .slice()
+        .sort((a, b) => a.position - b.position)
+        .map(rowToItem),
+    );
   }, [loadFn, templateId]);
 
   useEffect(() => {
@@ -121,23 +134,26 @@ export function TemplateTimelineEditor({
   };
 
   const handleAdd = (concept: BuilderConcept, segment: DaySegment | undefined, insertAt: number) =>
-    void wrap(async () => {
-      const accessToken = await getFreshAccessToken();
-      if (!accessToken) throw new Error(t("planner:queueEditor.notSignedIn"));
-      return addFn({
-        data: {
-          accessToken,
-          templateId,
-          conceptKey: concept.conceptId,
-          label: concept.label,
-          symbol: concept.glyph,
-          daySegment: segment ?? "morning",
-          minDurationSeconds: concept.defaultMinDurationSeconds ?? 0,
-          estimatedDurationMinutes: concept.defaultEstimatedDurationMinutes ?? null,
-          insertAt,
-        },
-      });
-    }, t("planner:queueEditor.couldNotAdd", { label: concept.label }));
+    void wrap(
+      async () => {
+        const accessToken = await getFreshAccessToken();
+        if (!accessToken) throw new Error(t("planner:queueEditor.notSignedIn"));
+        return addFn({
+          data: {
+            accessToken,
+            templateId,
+            conceptKey: concept.conceptId,
+            label: concept.label,
+            symbol: concept.glyph,
+            daySegment: segment ?? "morning",
+            minDurationSeconds: concept.defaultMinDurationSeconds ?? 0,
+            estimatedDurationMinutes: concept.defaultEstimatedDurationMinutes ?? null,
+            insertAt,
+          },
+        });
+      },
+      t("planner:queueEditor.couldNotAdd", { label: concept.label }),
+    );
 
   return (
     <SharedQueueEditor
@@ -147,6 +163,9 @@ export function TemplateTimelineEditor({
       availableTags={availableTags}
       savedRoutines={savedRoutines}
       onDeleteSavedRoutine={(id) => void removeSavedRoutine(id)}
+      onSavedRoutineChanged={async () => {
+        await Promise.all([refresh(), refreshSavedRoutines()]);
+      }}
       onDropSavedRoutine={(savedRoutineId, _segment, _afterId, insertAt) =>
         void wrap(async () => {
           const accessToken = await getFreshAccessToken();
@@ -182,10 +201,8 @@ export function TemplateTimelineEditor({
           // will be) flexible, so the DB CHECK never has to reject the patch.
           const existing = items.find((i) => i.id === itemId);
           const willBeFixed =
-            "startTimeIsFixed" in patch
-              ? !!patch.startTimeIsFixed
-              : !!existing?.startTimeIsFixed;
-          const safeStartTime = willBeFixed ? patch.startTime ?? null : null;
+            "startTimeIsFixed" in patch ? !!patch.startTimeIsFixed : !!existing?.startTimeIsFixed;
+          const safeStartTime = willBeFixed ? (patch.startTime ?? null) : null;
           return patchFn({
             data: {
               accessToken,
@@ -209,7 +226,6 @@ export function TemplateTimelineEditor({
           });
         }, t("planner:queueEditor.editFailed"))
       }
-
       onRemove={(itemId) =>
         void wrap(async () => {
           const accessToken = await getFreshAccessToken();
@@ -267,6 +283,7 @@ export function TemplateTimelineEditor({
           const accessToken = await getFreshAccessToken();
           if (!accessToken) throw new Error(t("planner:queueEditor.notSignedIn"));
           await saveAsRoutineFn({ data: { accessToken, plannedDayItemId: itemId } });
+          requestContentTranslation();
           await refreshSavedRoutines();
           toast.success(t("planner:queueEditor.savedToToolbox"));
         }, t("planner:queueEditor.saveToToolboxFailed"))

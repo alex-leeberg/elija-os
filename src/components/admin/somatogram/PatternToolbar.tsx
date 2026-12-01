@@ -46,7 +46,7 @@ export function PatternToolbar({
       aria-label={t("history:somatogram.patterns.title", {
         defaultValue: "Mustererkennung",
       })}
-      className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm"
+      className="flex flex-col gap-2 rounded-2xl border border-border glass-slate p-3 shadow-sm"
     >
       <h2 className="text-base font-semibold tracking-tight text-foreground">
         {t("history:somatogram.patterns.title", { defaultValue: "Mustererkennung" })}
@@ -116,7 +116,7 @@ export function PatternToolbar({
         </Button>
       </div>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {t("history:somatogram.patterns.regionActive", {
           defaultValue: "Aktive Region",
         })}

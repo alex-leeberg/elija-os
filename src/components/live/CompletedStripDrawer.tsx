@@ -3,13 +3,9 @@ import { useTranslation } from "react-i18next";
 import { CheckCircle2, ChevronRight, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
+import { LocalizedLabel } from "@/components/i18n/LocalizedLabel";
 
 import type { CompletedEntry } from "./CompletedEntry";
 
@@ -29,19 +25,12 @@ export type CompletedStripDrawerProps = {
   className?: string;
 };
 
-export function CompletedStripDrawer({
-  entries,
-  onUndo,
-  className,
-}: CompletedStripDrawerProps) {
+export function CompletedStripDrawer({ entries, onUndo, className }: CompletedStripDrawerProps) {
   const { t } = useTranslation(["live", "common"]);
   const [open, setOpen] = useState(false);
 
   const sorted = useMemo(
-    () =>
-      [...entries].sort((a, b) =>
-        a.completedAt < b.completedAt ? 1 : -1,
-      ),
+    () => [...entries].sort((a, b) => (a.completedAt < b.completedAt ? 1 : -1)),
     [entries],
   );
 
@@ -56,24 +45,22 @@ export function CompletedStripDrawer({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "group flex w-full items-center gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60",
+          "group flex w-full items-center gap-2 rounded-lg border border-border/70 glass-slate px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:glass-slate",
           className,
         )}
         aria-label={t("live:completedStrip.openLabel", "Show completed today")}
       >
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden />
         <span className="font-semibold text-foreground">{entries.length}</span>
-        <span className="hidden sm:inline">
-          {t("live:completedStrip.label", "done today")}
-        </span>
+        <span className="hidden sm:inline">{t("live:completedStrip.label", "done today")}</span>
         <span className="ml-1 flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
           {preview.map((e) => (
             <span
               key={e.id}
-              className="inline-flex items-center gap-1 truncate rounded-md bg-background/60 px-1.5 py-0.5 text-[10px] line-through opacity-70"
+              className="inline-flex items-center gap-1 truncate rounded-md bg-background/60 px-1.5 py-0.5 text-sm line-through opacity-70"
             >
               {e.symbol ? <span aria-hidden>{e.symbol}</span> : null}
-              <span className="truncate">{e.label}</span>
+              <span className="truncate"><LocalizedLabel id={null} text={e.label} /></span>
             </span>
           ))}
         </span>
@@ -100,16 +87,14 @@ export function CompletedStripDrawer({
                       {entry.symbol}
                     </span>
                   ) : null}
-                  <span className="truncate line-through opacity-70">
-                    {entry.label}
-                  </span>
+                  <span className="truncate line-through opacity-70"><LocalizedLabel id={null} text={entry.label} /></span>
                   {entry.source === "spontaneous" ? (
-                    <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                    <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-sm font-medium uppercase tracking-wide text-amber-600">
                       {t("live:completedStrip.spontaneous", "spontaneous")}
                     </span>
                   ) : null}
                 </span>
-                <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                   {formatTime(entry.completedAt)}
                 </span>
                 {onUndo ? (
@@ -117,7 +102,7 @@ export function CompletedStripDrawer({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-7 px-2 text-[10px]"
+                    className="h-7 px-2 text-sm"
                     onClick={() => void onUndo(entry.id)}
                     aria-label={t("common:undo", "Undo")}
                   >

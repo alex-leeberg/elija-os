@@ -1,3 +1,21 @@
+import { fetchAllRows } from "@/server/fetchAllRows";
+import { ensureFlatDayRoutines } from "@/server/flatRoutines.server";
+import { readRoutineOrigin } from "@elija-os/core/planner/routineOrigin";
+import { moveWithRoutine } from "@elija-os/core/planner/moveWithRoutine";
+import { positionBeforeItem } from "@elija-os/core/planner/liveInsertTarget";
+import { resolveItemDisplay, withOverrideFields, type OverridableField } from "@elija-os/core/planner/itemDisplay";
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
+import {
+  chooseBootstrapFamily,
+  decideBootstrap,
+  deriveFamilyName,
+} from "@elija-os/core/auth/tenantBootstrap";
+import {
+  FOUNDER_EMAILS,
+  isFounderEmail,
+  resolveRoleTier,
+  type RoleTier,
+} from "@elija-os/core/auth/roleTiers";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHash, randomBytes, randomUUID } from "crypto";
 
@@ -21,15 +39,30 @@ import {
   isChildConceptSuppressed,
   mergeSuppressedChildConceptKey,
 } from "@/lib/planner/childSuppression";
-import { getElijaTodayIso } from "@/lib/planner/today";
+import { addDaysIso, getElijaTodayIso } from "@/lib/planner/today";
+import { resolveFamilyLiveDayKey } from "./dayRollover.server";
+/*
+ * The public demo is no longer a projection: the sandbox holds REAL
+ * `planned_days` / `planned_day_items` rows, re-materialised from the curated
+ * Demo Master on every reset. Every read path below is therefore the same
+ * code a paying family runs — one system, no shadow branch.
+ */
+
+/** Inclusive ISO date walk, capped so a bad range can never spin. */
+function isoDatesBetween(fromDate: string, toDate: string, maxDays = 120): string[] {
+  const dates: string[] = [];
+  let cursor = fromDate;
+  for (let i = 0; i < maxDays && cursor <= toDate; i += 1) {
+    dates.push(cursor);
+    cursor = addDaysIso(cursor, 1);
+  }
+  return dates;
+}
 import {
   buildCapacityBudgetBlock,
   validateAiPlanCapacity,
 } from "@/lib/planner/aiCapacityValidator";
-import {
-  type AiCronName,
-  buildOriginTag,
-} from "@/lib/planner/aiOriginIdempotency";
+import { type AiCronName, buildOriginTag } from "@/lib/planner/aiOriginIdempotency";
 import { getDayCapacityMap, type DayCapacityMap } from "@/lib/planner/waterfall";
 import type {
   DeviceCompletionInput,
@@ -39,12 +72,24 @@ import type {
   PlannerCloudSnapshot,
 } from "@/lib/sync/cloudTypes";
 
-import { berlinDateISO } from "@/lib/time/berlinNow";
+import { berlinMinutesOfDay, elijaDayKey, hhmmToMinutes } from "@/lib/time/berlinNow";
+import {
+  classifyRoutineInstance,
+  planRoutineChildReplace,
+  type RoutineInstanceScope,
+} from "@elija-os/core/planner/routinePropagation";
 
 import { getAuditSummary } from "./audit.server";
 import { composeSystemPrompt } from "./aiCore.server";
 import { buildChildProfileBlock, getActiveChildProfile } from "./childProfile.server";
 import { resolveDayTemplate, type DayTemplate } from "./dayTemplates.server";
+import { familyMayUseSharedGoogle } from "@/server/tenantOwner.server";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
+import { DEMO_SANDBOX_FAMILY_ID, isSandboxBlocked } from "@/lib/demo/sandboxPolicy";
+import { resolveActiveMembership } from "@/lib/tenant/activeFamily";
+import { normalizeOpenQueue } from "@/lib/sync/filterOpenKidQueue";
+import { resolveFamilySymbolAssets } from "@/server/symbolResolution.server";
+import { cleanChildChoiceMode } from "@elija-os/core/kid/childChoiceMode";
 
 // Slice C — Store A (`planner_items`) is fully decommissioned. All admin /
 // AI / device mutation paths write only to `planned_day_items` (Store B).
@@ -129,14 +174,22 @@ export const SLIDE_DEVICE_TOKEN_TTL_MS = DEFAULT_DEVICE_TOKEN_TTL_HOURS * 60 * 6
  * session given `now` (ms since epoch). Extracted so we can Vitest-verify
  * the sliding-TTL contract without standing up a full Postgres mock.
  */
-export function computeSlidingDeviceTokenExpiry(now: number): { expiresAt: string; expiresAtMs: number } {
+export function computeSlidingDeviceTokenExpiry(now: number): {
+  expiresAt: string;
+  expiresAtMs: number;
+} {
   const expiresAtMs = now + SLIDE_DEVICE_TOKEN_TTL_MS;
   return { expiresAt: new Date(expiresAtMs).toISOString(), expiresAtMs };
 }
-const DEFAULT_ADMIN_FAMILY_NAME = "Elija Familie";
+
 const DEFAULT_DEVICE_NAME = "Elija iPad";
 const AI_PLANNER_MODEL = "google/gemini-3-flash-preview";
-export const ROOT_ADMIN_EMAIL = "alex@leeberg-group.com";
+/**
+ * Single source of truth for the founder identity lives in
+ * `@elija-os/core/auth/roleTiers` (`FOUNDER_EMAILS`). This alias is kept for
+ * invite bookkeeping call sites only — never edit it directly.
+ */
+export const ROOT_ADMIN_EMAIL = FOUNDER_EMAILS[0];
 
 type AdminRole = "admin" | "caregiver";
 
@@ -266,15 +319,7 @@ function mapCloudStatus(status: string, position: number): PlannerQueueItem["sta
 }
 
 function normalizeCloudQueue(items: PlannerQueueItem[]) {
-  const visible = items
-    .filter((item) => item.status !== "completed")
-    .sort((a, b) => a.position - b.position);
-
-  return visible.map((item, position) => ({
-    ...item,
-    position,
-    status: position === 0 ? "active" : position === 1 ? "next" : "later",
-  })) satisfies PlannerQueueItem[];
+  return normalizeOpenQueue(items);
 }
 
 export async function getVerifiedAdminFamily(accessToken: string) {
@@ -286,14 +331,43 @@ export async function getVerifiedAdminFamily(accessToken: string) {
   const displayName = getAuthDisplayName(user);
   const avatarUrl = getAuthAvatarUrl(user);
 
-  const { data: role } = await supabaseAdmin
+  // Multi-tenant: a user (the PO) can hold roles in several families. The
+  // profile's `active_family_id` decides which one this request resolves to;
+  // it falls back to the first membership when unset or stale.
+  const { data: roleRows, error: roleRowsError } = await supabaseAdmin
     .from("user_roles")
     .select("family_id, role")
     .eq("user_id", userId)
     .eq("is_deleted", false)
     .in("role", ["admin", "caregiver"])
-    .limit(1)
+    .order("created_at", { ascending: true });
+
+  const { data: profileRow } = await (supabaseAdmin as any)
+    .from("profiles")
+    .select("active_family_id, family_id")
+    .eq("id", userId)
     .maybeSingle();
+
+  // A failed lookup must never look like "no membership": that once bootstrapped
+  // empty phantom families for an invited parent and hid her real family.
+  if (roleRowsError) throw new Error("membership-lookup-failed");
+  const memberships = (roleRows ?? []) as Array<{ family_id: string; role: string }>;
+  const activePref = profileRow?.active_family_id ?? null;
+  let contentByFamily: Map<string, number> | undefined;
+  if (memberships.length > 1 && !memberships.some((m) => m.family_id === activePref)) {
+    const ids = [...new Set(memberships.map((m) => m.family_id))];
+    const counts = await Promise.all(
+      ids.map(async (id) => {
+        const { count } = await supabaseAdmin
+          .from("planned_day_items")
+          .select("id", { count: "exact", head: true })
+          .eq("family_id", id);
+        return [id, count ?? 0] as const;
+      }),
+    );
+    contentByFamily = new Map(counts);
+  }
+  const role = resolveActiveMembership(memberships, activePref, contentByFamily);
 
   async function deriveSuperAdmin(familyId: string) {
     const { data } = await supabaseAdmin
@@ -302,6 +376,14 @@ export async function getVerifiedAdminFamily(accessToken: string) {
       .eq("id", familyId)
       .maybeSingle();
     return data?.created_by ? data.created_by === userId : false;
+  }
+
+  // System-level tier. Email-based on purpose: owning a tenant (which every
+  // self-serve customer does) must NEVER grant developer tooling.
+  const isFounder = isFounderEmail(email);
+
+  function tierFor(isFamilyCreator: boolean, familyRole: string): RoleTier {
+    return resolveRoleTier({ email, isFamilyCreator, familyRole });
   }
 
   if (role?.family_id) {
@@ -334,6 +416,7 @@ export async function getVerifiedAdminFamily(accessToken: string) {
       {
         id: userId,
         family_id: role.family_id,
+        ...(profileRow?.active_family_id ? {} : { active_family_id: role.family_id }),
         display_name: displayName,
         avatar_url: avatarUrl,
         updated_by: userId,
@@ -342,32 +425,88 @@ export async function getVerifiedAdminFamily(accessToken: string) {
     );
     await ensureDefaultCloudDevice(role.family_id, userId);
     const isSuperAdmin = await deriveSuperAdmin(role.family_id);
-    return { userId, familyId: role.family_id, email, displayName, role: role.role as AdminRole, isSuperAdmin };
+    return {
+      userId,
+      familyId: role.family_id,
+      email,
+      displayName,
+      role: role.role as AdminRole,
+      isSuperAdmin,
+      isFounder,
+      tier: tierFor(isSuperAdmin, role.role),
+    };
   }
 
   const inviteClient = supabaseAdmin as any;
-  const { data: invite } = await inviteClient
+  const { data: invite, error: inviteError } = await inviteClient
     .from("family_invites")
     .select("id, family_id, role")
     .ilike("email", email)
     .eq("is_deleted", false)
     .is("revoked_at", null)
+    .order("accepted_at", { ascending: true, nullsFirst: false })
     .limit(1)
     .maybeSingle();
+  if (inviteError) throw new Error("invite-lookup-failed");
 
-  let familyId = invite?.family_id as string | undefined;
-  let adminRole = invite?.role === "admin" ? "admin" : "caregiver";
+  // Single source of truth for the branch (unit-tested in
+  // packages/core/src/auth/tenantBootstrap.test.ts).
+  // Prior family = profile still points at a living family, or a (now removed)
+  // role existed. Such accounts are refused instead of self-served.
+  let hasPriorFamily = false;
+  if (!invite?.family_id) {
+    const { count: pastRoles, error: pastRolesError } = await supabaseAdmin
+      .from("user_roles")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId);
+    if (pastRolesError) throw new Error("membership-lookup-failed");
+    hasPriorFamily = (pastRoles ?? 0) > 0 || Boolean(profileRow?.family_id);
+  }
+  const decision = decideBootstrap({
+    hasMembership: false,
+    inviteFamilyId: invite?.family_id ?? null,
+    inviteRole: invite?.role ?? null,
+    hasPriorFamily,
+  });
+  if (decision.kind === "refuse-known-member") throw new Error("family-membership-missing");
 
-  if (!familyId) {
-    if (email !== ROOT_ADMIN_EMAIL) throw new Error("unauthorized-admin-email");
+  let familyId =
+    decision.kind === "join-invited" ? decision.familyId : (undefined as string | undefined);
+  let adminRole: "admin" | "caregiver" =
+    decision.kind === "join-invited" ? decision.role : "caregiver";
 
-    const { data: family, error: familyError } = await supabaseAdmin
-      .from("families")
-      .insert({ name: DEFAULT_ADMIN_FAMILY_NAME, created_by: userId, updated_by: userId })
-      .select("id")
-      .single();
-    if (familyError || !family) throw new Error("family-bootstrap-failed");
-    familyId = family.id;
+  if (decision.kind === "self-serve") {
+    // Self-serve SaaS: any brand-new verified account provisions its OWN
+    // tenant. Previously only ROOT_ADMIN_EMAIL could bootstrap, which made
+    // public sign-up impossible (every stranger hit unauthorized-admin-email).
+    const isRootAdmin = email === ROOT_ADMIN_EMAIL;
+
+    // Duplicate guard: concurrent bootstrap calls for the same account used to
+    // each insert their own `families` row, so one household existed up to 4x
+    // and every cron tick instrumented all of them. Reuse the oldest row this
+    // account already created instead of inserting a second one.
+    const existingOwned = await claimBootstrapFamily(userId);
+    if (existingOwned) {
+      familyId = existingOwned;
+    } else {
+      const { data: family, error: familyError } = await supabaseAdmin
+        .from("families")
+        .insert({
+          name: deriveFamilyName({
+            email,
+            displayName,
+            isRootAdmin,
+          }),
+          created_by: userId,
+          updated_by: userId,
+        })
+        .select("id")
+        .single();
+      if (familyError || !family) throw new Error("family-bootstrap-failed");
+      // Re-read after the insert: if two requests raced, the oldest row wins and
+      // the loser is neutralised so no cron work ever targets it.
+      familyId = (await claimBootstrapFamily(userId)) ?? family.id;
+    }
     adminRole = "admin";
 
     await inviteClient.from("family_invites").insert({
@@ -379,7 +518,8 @@ export async function getVerifiedAdminFamily(accessToken: string) {
       accepted_at: new Date().toISOString(),
       created_by: userId,
       updated_by: userId,
-      metadata: { bootstrap_root_admin: true },
+      // Keep audit logs honest: only the root admin row is a root bootstrap.
+      metadata: isRootAdmin ? { bootstrap_root_admin: true } : { self_serve_bootstrap: true },
     });
   }
 
@@ -416,10 +556,44 @@ export async function getVerifiedAdminFamily(accessToken: string) {
   await ensureDefaultCloudDevice(verifiedFamilyId, userId);
 
   const isSuperAdmin = await deriveSuperAdmin(verifiedFamilyId);
-  return { userId, familyId: verifiedFamilyId, email, displayName, role: adminRole, isSuperAdmin };
+  return {
+    userId,
+    familyId: verifiedFamilyId,
+    email,
+    displayName,
+    role: adminRole,
+    isSuperAdmin,
+    isFounder,
+    tier: tierFor(isSuperAdmin, adminRole),
+  };
+}
+
+/**
+ * Returns the ONE family this account should own, neutralising any duplicate
+ * rows a raced bootstrap left behind (flagged synthetic + goals disabled, never
+ * hard-deleted). Returns null when the account owns no family yet.
+ */
+async function claimBootstrapFamily(userId: string): Promise<string | null> {
+  const client = supabaseAdmin as any;
+  const { data } = await client
+    .from("families")
+    .select("id, created_at, is_deleted, is_synthetic")
+    .eq("created_by", userId)
+    .eq("is_deleted", false);
+  const choice = chooseBootstrapFamily((data ?? []) as any[]);
+  if (!choice.keep) return null;
+  if (choice.duplicates.length > 0) {
+    const dupIds = choice.duplicates.map((r) => r.id);
+    console.warn("[bootstrap] duplicate-family-neutralised", { userId, dupIds });
+    await client.from("families").update({ is_synthetic: true }).in("id", dupIds);
+    await client.from("agent_goals").update({ enabled: false }).in("family_id", dupIds);
+  }
+  return choice.keep.id;
 }
 
 async function ensureDefaultCloudDevice(familyId: string, userId: string) {
+  // Soft-skip: the sandbox visitor must not provision a real paired device.
+  if (isSandboxBlocked(familyId, "device-pairing")) return;
   const { data: existing } = await supabaseAdmin
     .from("elija_devices")
     .select("id")
@@ -481,12 +655,23 @@ async function ensureActivityConcept(
     );
   }
   if (!familyId || !isUuid(familyId)) {
-    throw new Error(
-      `activity-concept-create-failed: invalid familyId (${String(familyId)})`,
-    );
+    throw new Error(`activity-concept-create-failed: invalid familyId (${String(familyId)})`);
   }
   if (!userId) {
     throw new Error("activity-concept-create-failed: missing userId");
+  }
+
+  // Duplicate guard: a freshly created activity may hand us its row UUID
+  // instead of its concept_key (Live-tab "create from search"). Resolve it to
+  // the existing row rather than inserting a key-less copy.
+  if (isUuid(conceptKey)) {
+    const { data: byId } = await supabaseAdmin
+      .from("activity_concepts")
+      .select("id")
+      .eq("family_id", familyId)
+      .eq("id", conceptKey)
+      .maybeSingle();
+    if (byId) return byId.id;
   }
 
   // Explicit select → update (resurrect soft-deleted) → insert. Replaces the
@@ -566,7 +751,9 @@ async function ensureActivityConcept(
 }
 
 async function getAdminPlannerSnapshot(familyId: string) {
-  const today = berlinDateISO();
+  // Honours the parent's display look-ahead ("Morgigen Plan laden") so the
+  // live view and the child device never render different days.
+  const today = await resolveFamilyLiveDayKey(familyId);
   const client = supabaseAdmin as any;
 
   // v4 Slice B — read Store B (planned_day_items) directly. The legacy
@@ -574,7 +761,7 @@ async function getAdminPlannerSnapshot(familyId: string) {
   // the same row shape + mapper the iPad device snapshot uses below.
   const { data: day } = await client
     .from("planned_days")
-    .select("id")
+    .select("id, flow_revision")
     .eq("family_id", familyId)
     .eq("plan_date", today)
     .eq("is_deleted", false)
@@ -582,15 +769,21 @@ async function getAdminPlannerSnapshot(familyId: string) {
 
   if (!day) {
     return {
+      liveDayKey: today,
       plannerQueueToday: DEFAULT_OFFLINE_SNAPSHOT.plannerQueueToday,
+      plannedDayId: null as string | null,
+      flowRevision: 0,
       audit: await getAuditSummary(),
     };
   }
 
+  await ensureFlatDayRoutines(familyId, day.id, today);
+  const { data: freshDay } = await client.from("planned_days").select("flow_revision").eq("id", day.id).maybeSingle();
+  if (freshDay) day.flow_revision = freshDay.flow_revision;
   const { data } = await client
     .from("planned_day_items")
     .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale, completed_at, updated_at",
+      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, saved_routine_id, routine_color, source, is_locked, ai_rationale, completed_at, child_vetoed_at, energy_step_v2, metadata, updated_at",
     )
     .eq("planned_day_id", day.id)
     .eq("family_id", familyId)
@@ -600,7 +793,10 @@ async function getAdminPlannerSnapshot(familyId: string) {
 
   if (!data?.length) {
     return {
+      liveDayKey: today,
       plannerQueueToday: DEFAULT_OFFLINE_SNAPSHOT.plannerQueueToday,
+      plannedDayId: day.id as string,
+      flowRevision: Number(day.flow_revision ?? 0),
       audit: await getAuditSummary(),
     };
   }
@@ -615,6 +811,10 @@ async function getAdminPlannerSnapshot(familyId: string) {
   );
 
   return {
+    liveDayKey: today,
+    plannedDayId: day.id as string,
+    flowRevision: Number(day.flow_revision ?? 0),
+
     plannerQueueToday: normalizeCloudQueue(
       rows.map((row, index) => mapPlannedItemRowToQueueItem(row, index)),
     ),
@@ -624,7 +824,6 @@ async function getAdminPlannerSnapshot(familyId: string) {
     audit: await getAuditSummary(null, latest?.updated_at),
   };
 }
-
 
 type TemplateRow = {
   id: string;
@@ -690,35 +889,31 @@ export async function getDeviceActiveSymbols(familyId: string): Promise<{
   activeSymbols: DeviceActiveSymbol[];
 }> {
   const db = supabaseAdmin as any;
-  const { data: family } = await db
-    .from("families")
-    .select("active_symbol_set_id")
-    .eq("id", familyId)
-    .maybeSingle();
-  const activeSetId = family?.active_symbol_set_id ?? null;
-
-  const [{ data: activeSet }, { data: concepts }, { data: assets }] = await Promise.all([
-    activeSetId
-      ? db.from("symbol_sets").select("id, name, updated_at").eq("id", activeSetId).maybeSingle()
-      : Promise.resolve({ data: null }),
-    db
-      .from("activity_concepts")
-      .select("id, concept_key, label, updated_at")
-      .eq("family_id", familyId)
-      .eq("is_deleted", false)
-      .order("label", { ascending: true }),
-    activeSetId
-      ? db
-          .from("symbol_assets")
-          .select("id, activity_concept_id, storage_path, alt_text, updated_at")
-          .eq("family_id", familyId)
-          .eq("symbol_set_id", activeSetId)
-          .eq("is_deleted", false)
-      : Promise.resolve({ data: [] }),
+  // Themes are subscribed, not copied: the artwork may live under the theme
+  // owner's family, so resolution goes through the shared resolver.
+  const [resolution, { data: concepts }] = await Promise.all([
+    resolveFamilySymbolAssets(familyId),
+    fetchAllRows((from, to) =>
+      db
+        .from("activity_concepts")
+        .select("id, concept_key, label, updated_at")
+        .eq("family_id", familyId)
+        .eq("is_deleted", false)
+        .order("label", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
   ]);
+  const activeSet = resolution.activeSetId
+    ? {
+        id: resolution.activeSetId,
+        name: resolution.activeSetName,
+        updated_at: resolution.activeSetUpdatedAt,
+      }
+    : null;
 
   const assetByConcept = new Map(
-    (assets ?? []).map((asset: any) => [asset.activity_concept_id, asset]),
+    [...resolution.byConceptId.entries()].map(([conceptId, entry]) => [conceptId, entry.row]),
   );
   // HOTFIX (fix/critical-sync-restore): previously this loop awaited
   // `supabase.storage.createSignedUrl(...)` for EVERY concept on EVERY
@@ -750,7 +945,6 @@ export async function getDeviceActiveSymbols(familyId: string): Promise<{
     } satisfies DeviceActiveSymbol;
   });
 
-
   return {
     activeSymbolSet: {
       id: activeSet?.id ?? null,
@@ -780,7 +974,9 @@ function summarizeConceptForLLM(
     k: concept.concept_key,
     n: concept.label,
   };
-  const shortCode = concept.location_id ? locationShortCodeById.get(concept.location_id) : undefined;
+  const shortCode = concept.location_id
+    ? locationShortCodeById.get(concept.location_id)
+    : undefined;
   if (typeof shortCode === "number") out.loc = shortCode;
   if (concept.cognitive_load_int) out.load = concept.cognitive_load_int;
   if (concept.energy_impact) out.nrg = concept.energy_impact;
@@ -830,13 +1026,17 @@ function buildDayTemplateSkeleton(template: DayTemplate | null): string {
   }
   const lines = template.blocks.map((b) => {
     const span = b.endTime ? `${b.startTime}–${b.endTime}` : b.startTime;
-    const mapped = b.activityConceptId ? ` concept_id=${b.activityConceptId}` : " concept_id=(unmapped)";
+    const mapped = b.activityConceptId
+      ? ` concept_id=${b.activityConceptId}`
+      : " concept_id=(unmapped)";
     return `- ${span} [${b.blockKind.toUpperCase()}]${mapped} ${b.title}${b.notes ? ` :: ${b.notes}` : ""}`;
   });
   return `Template: "${template.name}"\n${lines.join("\n")}`;
 }
 
-function buildMetricDefsBlock(defs: Array<{ metric_key: string; label: string; scale_min: number; scale_max: number }>): string {
+function buildMetricDefsBlock(
+  defs: Array<{ metric_key: string; label: string; scale_min: number; scale_max: number }>,
+): string {
   if (!defs.length) return "(no custom day metrics defined)";
   return defs
     .map((d) => `- ${d.metric_key} ("${d.label}"): scale ${d.scale_min}–${d.scale_max}`)
@@ -881,13 +1081,18 @@ function pickConceptForTemplateBlock(
     school: ["schule", "school", "lernen"],
     free: ["spiel", "freizeit", "play", "pause"],
   };
-  const needles = [...haystack.split(/[^\p{L}\p{N}]+/u), ...(kindHints[block.blockKind] ?? [])]
-    .filter((word) => word.length >= 3);
+  const needles = [
+    ...haystack.split(/[^\p{L}\p{N}]+/u),
+    ...(kindHints[block.blockKind] ?? []),
+  ].filter((word) => word.length >= 3);
   return (
     concepts.find((concept) => {
       const label = `${concept.label} ${(concept.tags ?? []).join(" ")}`.toLowerCase();
       return needles.some((needle) => label.includes(needle) || needle.includes(label));
-    }) ?? concepts.find((concept) => concept.cognitive_load_int === 1) ?? concepts[0] ?? null
+    }) ??
+    concepts.find((concept) => concept.cognitive_load_int === 1) ??
+    concepts[0] ??
+    null
   );
 }
 
@@ -902,15 +1107,15 @@ function buildTemplateFallbackDraftItems(
       const concept = pickConceptForTemplateBlock(block, concepts);
       if (!concept) continue;
       fallbackItems.push({
-          activity_concept_id: concept.id,
-          source: "template",
-          day_segment: inferSegmentFromTime(block.startTime),
-          start_time: normalizeTimeAnchor(block.startTime),
-          end_time: normalizeTimeAnchor(block.endTime ?? undefined),
-          min_duration_seconds: concept.default_min_duration_seconds ?? undefined,
-          rationale: `Template fallback: ${block.title}`,
-          location_id: concept.location_id ?? undefined,
-          cognitive_load: concept.cognitive_load_int ?? undefined,
+        activity_concept_id: concept.id,
+        source: "template",
+        day_segment: inferSegmentFromTime(block.startTime),
+        start_time: normalizeTimeAnchor(block.startTime),
+        end_time: normalizeTimeAnchor(block.endTime ?? undefined),
+        min_duration_seconds: concept.default_min_duration_seconds ?? undefined,
+        rationale: `Template fallback: ${block.title}`,
+        location_id: concept.location_id ?? undefined,
+        cognitive_load: concept.cognitive_load_int ?? undefined,
       });
     }
     return fallbackItems;
@@ -953,16 +1158,16 @@ function buildTemplateBackboneDraftItems(
     const concept = pickConceptForTemplateBlock(block, concepts);
     if (!concept) continue;
     items.push({
-        activity_concept_id: concept.id,
-        source: "template" as const,
-        day_segment: inferSegmentFromTime(block.startTime),
-        start_time: normalizeTimeAnchor(block.startTime) ?? undefined,
-        end_time: normalizeTimeAnchor(block.endTime ?? undefined) ?? undefined,
-        min_duration_seconds: concept.default_min_duration_seconds ?? undefined,
-        rationale: `Template backbone: ${block.title}`,
-        location_id: concept.location_id ?? undefined,
-        cognitive_load: concept.cognitive_load_int ?? undefined,
-      });
+      activity_concept_id: concept.id,
+      source: "template" as const,
+      day_segment: inferSegmentFromTime(block.startTime),
+      start_time: normalizeTimeAnchor(block.startTime) ?? undefined,
+      end_time: normalizeTimeAnchor(block.endTime ?? undefined) ?? undefined,
+      min_duration_seconds: concept.default_min_duration_seconds ?? undefined,
+      rationale: `Template backbone: ${block.title}`,
+      location_id: concept.location_id ?? undefined,
+      cognitive_load: concept.cognitive_load_int ?? undefined,
+    });
   }
   return items;
 }
@@ -975,7 +1180,9 @@ function mergeTemplateBackboneWithAiItems(
   const backbone = buildTemplateBackboneDraftItems(template, concepts);
   if (!backbone.length) return aiItems;
   const anchorKeys = new Set(
-    backbone.map((item) => `${item.activity_concept_id}|${normalizeTimeAnchor(item.start_time) ?? ""}`),
+    backbone.map(
+      (item) => `${item.activity_concept_id}|${normalizeTimeAnchor(item.start_time) ?? ""}`,
+    ),
   );
   const fillerCounts = new Map<string, number>();
   const fillers = aiItems.filter((item) => {
@@ -997,7 +1204,12 @@ function buildAiPlannerTaskPrompt(
   template: DayTemplate | null,
   metricDefs: Array<{ metric_key: string; label: string; scale_min: number; scale_max: number }>,
   scheduledFor: string,
-  fixedAnchors: Array<{ start_time: string | null; end_time: string | null; label: string; day_segment: string | null }> = [],
+  fixedAnchors: Array<{
+    start_time: string | null;
+    end_time: string | null;
+    label: string;
+    day_segment: string | null;
+  }> = [],
   capacityMap: DayCapacityMap | null = null,
 ) {
   const locationShortCodeById = new Map<string, number>();
@@ -1122,10 +1334,7 @@ function extractAiDraftItems(aiData: unknown): { items: AiDraftToolItem[]; warni
  * callers. Resolves an active admin user_id for the family and runs the same
  * draft pipeline without requiring a JWT.
  */
-export async function generateAdminPlannerDraftAsService(
-  familyId: string,
-  input: AiDraftInput,
-) {
+export async function generateAdminPlannerDraftAsService(familyId: string, input: AiDraftInput) {
   const client = supabaseAdmin as any;
   const { data: roles } = await client
     .from("user_roles")
@@ -1144,11 +1353,8 @@ export async function generateAdminPlannerDraft(accessToken: string, input: AiDr
   return runPlannerDraft({ familyId: admin.familyId, userId: admin.userId }, input);
 }
 
-async function runPlannerDraft(
-  admin: { familyId: string; userId: string },
-  input: AiDraftInput,
-) {
-  const scheduledFor = input.scheduledFor ?? berlinDateISO();
+async function runPlannerDraft(admin: { familyId: string; userId: string }, input: AiDraftInput) {
+  const scheduledFor = input.scheduledFor ?? elijaDayKey();
   const since = new Date();
   since.setDate(since.getDate() - 7); // 7-day trailing window per Phase 1 refinement
   const sinceDate = since.toISOString().slice(0, 10);
@@ -1173,7 +1379,12 @@ async function runPlannerDraft(
 
   // Pre-fetch fixed anchors (locked items) to pass to the AI as hard constraints
   // and to carry forward verbatim into the regenerated planned_day.
-  let fixedAnchors: Array<{ start_time: string | null; end_time: string | null; label: string; day_segment: string | null }> = [];
+  let fixedAnchors: Array<{
+    start_time: string | null;
+    end_time: string | null;
+    label: string;
+    day_segment: string | null;
+  }> = [];
   let preservedItems: PlannedDayItemPayload[] = [];
   if (input.preserveCompleted && existingDay?.id) {
     // Phase 7 — preserve EVERY non-AI item (manual, template, calendar)
@@ -1212,7 +1423,6 @@ async function runPlannerDraft(
     }));
   }
 
-
   const [
     { data: concepts },
     { data: locationRows },
@@ -1229,6 +1439,8 @@ async function runPlannerDraft(
       )
       .eq("family_id", admin.familyId)
       .eq("is_deleted", false)
+      // Micro-steps are not plannable activities.
+      .is("parent_concept_id", null)
       .order("label", { ascending: true }),
     supabaseAdmin
       .from("locations")
@@ -1271,10 +1483,7 @@ async function runPlannerDraft(
           return d.getHours() * 60 + d.getMinutes();
         })()
       : undefined;
-  const capacityMap = getDayCapacityMap(
-    preservedItems.map(preservedItemToQueueItem),
-    nowMin,
-  );
+  const capacityMap = getDayCapacityMap(preservedItems.map(preservedItemToQueueItem), nowMin);
 
   const taskBody = buildAiPlannerTaskPrompt(
     input,
@@ -1282,7 +1491,12 @@ async function runPlannerDraft(
     locationContexts,
     logbook ?? [],
     template,
-    (metricDefs ?? []) as Array<{ metric_key: string; label: string; scale_min: number; scale_max: number }>,
+    (metricDefs ?? []) as Array<{
+      metric_key: string;
+      label: string;
+      scale_min: number;
+      scale_max: number;
+    }>,
     scheduledFor,
     fixedAnchors,
     capacityMap,
@@ -1293,53 +1507,57 @@ async function runPlannerDraft(
     childProfileBlock: buildChildProfileBlock(childProfile),
   });
 
-  const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: AI_PLANNER_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: `Generate the draft plan for ${scheduledFor}.` },
-      ],
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "propose_daily_plan",
-            description: "Return a reviewable ElijaOS planner draft.",
-            parameters: {
-              type: "object",
-              properties: {
-                items: {
-                  type: "array",
+  const aiResponse = await aiGatewayFetch(
+    AI_CHAT_URL,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: AI_PLANNER_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: `Generate the draft plan for ${scheduledFor}.` },
+        ],
+        tools: [
+          {
+            type: "function",
+            function: {
+              name: "propose_daily_plan",
+              description: "Return a reviewable ElijaOS planner draft.",
+              parameters: {
+                type: "object",
+                properties: {
                   items: {
-                    type: "object",
-                    properties: {
-                      activity_concept_id: { type: "string" },
-                      day_segment: {
-                        type: "string",
-                        enum: ["morning", "late_morning", "noon", "afternoon", "evening"],
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        activity_concept_id: { type: "string" },
+                        day_segment: {
+                          type: "string",
+                          enum: ["morning", "late_morning", "noon", "afternoon", "evening"],
+                        },
+                        start_time: { type: "string" },
+                        end_time: { type: "string" },
+                        min_duration_seconds: { type: "integer", minimum: 0 },
+                        rationale: { type: "string" },
+                        location_id: { type: "string" },
+                        cognitive_load: { type: "integer", enum: [1, 2, 3] },
                       },
-                      start_time: { type: "string" },
-                      end_time: { type: "string" },
-                      min_duration_seconds: { type: "integer", minimum: 0 },
-                      rationale: { type: "string" },
-                      location_id: { type: "string" },
-                      cognitive_load: { type: "integer", enum: [1, 2, 3] },
                     },
                   },
+                  warnings: { type: "array", items: { type: "string" } },
                 },
-                warnings: { type: "array", items: { type: "string" } },
+                required: ["items"],
               },
-              required: ["items"],
             },
           },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: "propose_daily_plan" } },
-    }),
-  });
+        ],
+        tool_choice: { type: "function", function: { name: "propose_daily_plan" } },
+      }),
+    },
+    { familyId: admin.familyId, trigger: "user" },
+  );
   if (aiResponse.status === 429) throw new Error("ai-generation-rate-limited");
   if (aiResponse.status === 402) throw new Error("ai-generation-credits-required");
   if (!aiResponse.ok) {
@@ -1381,9 +1599,7 @@ async function runPlannerDraft(
         dropped: dropCount,
       }),
     );
-    warnings.push(
-      `capacity-rejected:${dropCount}-items-over-budget-by-${overshootMin}m`,
-    );
+    warnings.push(`capacity-rejected:${dropCount}-items-over-budget-by-${overshootMin}m`);
     // Keep only the accepted AI items + all template rows (in original order).
     const acceptedSet = new Set(capacityVerdict.accepted);
     let aiIdx = 0;
@@ -1391,7 +1607,8 @@ async function runPlannerDraft(
       if (it.source === "template") return true;
       const probe = { minDurationSeconds: it.min_duration_seconds ?? 0 };
       const keep = acceptedSet.has(
-        capacityVerdict.accepted[aiIdx] && probe.minDurationSeconds === capacityVerdict.accepted[aiIdx].minDurationSeconds
+        capacityVerdict.accepted[aiIdx] &&
+          probe.minDurationSeconds === capacityVerdict.accepted[aiIdx].minDurationSeconds
           ? capacityVerdict.accepted[aiIdx]
           : probe,
       );
@@ -1483,8 +1700,7 @@ async function runPlannerDraft(
           const concept = conceptsById.get(it.activity_concept_id);
           if (!concept) return null;
           const symbol = symbolsByConcept.get(concept.concept_key);
-          const finalSource: "template" | "ai" =
-            it.source === "template" ? "template" : "ai";
+          const finalSource: "template" | "ai" = it.source === "template" ? "template" : "ai";
           // v4 — idempotency tag on cron-produced AI rows. The cron's next
           // tick can DELETE WHERE metadata->>'origin' LIKE 'ai:<cron>:%'
           // AND status='later' AND NOT is_locked.
@@ -1534,7 +1750,8 @@ async function runPlannerDraft(
       concepts_with_cognitive_load: conceptRows.filter((c) => !!c.cognitive_load_int).length,
       concepts_with_energy_impact: conceptRows.filter((c) => !!c.energy_impact).length,
       concepts_with_hyperfocus: conceptRows.filter((c) => !!c.hyperfocus_risk).length,
-      concepts_with_transition_support: conceptRows.filter((c) => !!c.requires_transition_support).length,
+      concepts_with_transition_support: conceptRows.filter((c) => !!c.requires_transition_support)
+        .length,
       house_graph_location_count: locationContexts.length,
       house_graph_zone_count: new Set(locationContexts.map((l) => l.zone)).size,
       prompt_payload_bytes: systemPrompt.length,
@@ -1683,11 +1900,7 @@ async function persistPlannedDay(input: PersistPlannedDayInput) {
  * Toggle the manual lock on a planned_day. When locked, the cron and
  * regenerator skip the day until it is unlocked.
  */
-export async function setPlannedDayLock(
-  accessToken: string,
-  planDate: string,
-  isLocked: boolean,
-) {
+export async function setPlannedDayLock(accessToken: string, planDate: string, isLocked: boolean) {
   const admin = await getVerifiedAdminFamily(accessToken);
   const client = supabaseAdmin as any;
   const { data: existing } = await client
@@ -1724,16 +1937,15 @@ export async function setPlannedDayLock(
  * Read planned_days (with items) for a date range. Used by the queue/live
  * views to render the rolling 3-day horizon.
  */
-export async function getPlannedDayRange(
-  accessToken: string,
-  fromDate: string,
-  toDate: string,
-) {
+export async function getPlannedDayRange(accessToken: string, fromDate: string, toDate: string) {
   const admin = await getVerifiedAdminFamily(accessToken);
+
   const client = supabaseAdmin as any;
   const { data: days } = await client
     .from("planned_days")
-    .select("id, plan_date, status, is_locked, source, model, generated_at, template_id, day_type, day_type_source")
+    .select(
+      "id, plan_date, status, is_locked, source, model, generated_at, template_id, day_type, day_type_source",
+    )
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
     .gte("plan_date", fromDate)
@@ -1756,7 +1968,10 @@ export async function getPlannedDayRange(
     arr.push(it);
     itemsByDay.set(it.planned_day_id, arr);
   }
-  return dayRows.map((d) => ({ day: d, items: itemsByDay.get(d.id) ?? [] }));
+  const persistedRows = dayRows.map((d) => ({ day: d, items: itemsByDay.get(d.id) ?? [] }));
+  return persistedRows.sort((a: any, b: any) =>
+    a.day.plan_date < b.day.plan_date ? -1 : a.day.plan_date > b.day.plan_date ? 1 : 0,
+  );
 }
 
 /**
@@ -1787,7 +2002,10 @@ export async function injectCalendarEvent(
   let conceptId: string | null = null;
   let conceptKey: string | null = null;
   if (payload.saveAsConcept) {
-    const key = `cal-${payload.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}-${Date.now().toString(36)}`;
+    const key = `cal-${payload.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 40)}-${Date.now().toString(36)}`;
     const { data: inserted, error } = await client
       .from("activity_concepts")
       .insert({
@@ -1882,7 +2100,6 @@ export async function injectCalendarEvent(
   return { ok: true };
 }
 
-
 /**
  * Read the persisted active planned_day (with items) for a given date.
  * Used by the live view, the rolling-horizon cron (skip-if-exists check),
@@ -1890,26 +2107,57 @@ export async function injectCalendarEvent(
  */
 export async function getPlannedDay(familyId: string, planDate: string) {
   const client = supabaseAdmin as any;
+  // The public demo must never show an empty today: a rebuild the worker
+  // killed mid-way is repaired right here, before the read.
+  if (familyId === DEMO_SANDBOX_FAMILY_ID) {
+    try {
+      const { healEmptySandboxToday } = await import("@/server/demoSandboxReset.server");
+      await healEmptySandboxToday(planDate);
+    } catch (err) {
+      console.warn("[getPlannedDay] demo heal failed", err);
+    }
+  }
   const { data: day } = await client
     .from("planned_days")
-    .select("id, plan_date, status, template_id, source, model, generated_at, is_locked, day_type, cleared_at")
+    .select(
+      "id, plan_date, status, template_id, source, model, generated_at, is_locked, day_type, cleared_at, flow_revision",
+    )
     .eq("family_id", familyId)
     .eq("plan_date", planDate)
     .eq("is_deleted", false)
     .maybeSingle();
   if (!day) return null;
-  const { data: items } = await client
-    .from("planned_day_items")
-    .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, cognitive_load, location_id, ai_rationale, source, is_locked, completed_at, completed_by, metadata",
-    )
-    .eq("planned_day_id", day.id)
-    .eq("is_deleted", false)
-    .order("position", { ascending: true });
-  await attachConceptColors(client, (items ?? []) as PlannedItemRow[]);
-  return { day, items: items ?? [] };
-}
 
+  await ensureFlatDayRoutines(familyId, day.id, planDate);
+
+  const COLUMNS =
+    "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, saved_routine_id, routine_color, cognitive_load, location_id, ai_rationale, source, is_locked, completed_at, completed_by, child_vetoed_at, metadata";
+
+  const [{ data: items }, { data: vetoed }] = await Promise.all([
+    client
+      .from("planned_day_items")
+      .select(COLUMNS)
+      .eq("planned_day_id", day.id)
+      .eq("is_deleted", false)
+      .order("position", { ascending: true }),
+    // The live plan is a PROTOCOL: a child veto soft-deletes the row but the
+    // day must still show "this was refused at 08:12". Tombstones carrying
+    // `child_vetoed_at` therefore come back read-only.
+    client
+      .from("planned_day_items")
+      .select(COLUMNS)
+      .eq("planned_day_id", day.id)
+      .eq("is_deleted", true)
+      .not("child_vetoed_at", "is", null)
+      .order("position", { ascending: true }),
+  ]);
+
+  const merged = [...((items ?? []) as PlannedItemRow[]), ...((vetoed ?? []) as PlannedItemRow[])]
+    .slice()
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  await attachConceptColors(client, merged);
+  return { day, items: merged as any[] };
+}
 
 /**
  * List V2 templates with their item counts (and lightweight block previews).
@@ -1917,9 +2165,7 @@ export async function getPlannedDay(familyId: string, planDate: string) {
  * in the legacy `day_template_blocks` table. The Live View / Queue dropdowns
  * use this to show real block counts so the "(0)" bug never returns.
  */
-export async function listDayTemplatesWithItems(
-  accessToken: string,
-): Promise<
+export async function listDayTemplatesWithItems(accessToken: string): Promise<
   Array<{
     id: string;
     name: string;
@@ -2043,7 +2289,7 @@ async function upsertTemplate(familyId: string, userId: string, template: Routin
   }
 }
 
-async function findDeviceSession(deviceToken: string) {
+export async function findDeviceSession(deviceToken: string) {
   const tokenHash = sha256(deviceToken);
   const { data, error } = await supabaseAdmin
     .from("device_sessions")
@@ -2092,6 +2338,7 @@ export async function startDeviceSessionWithPin(pin: string): Promise<DeviceSess
   const device = devices?.[0];
   if (!device) return { ok: false, error: "device-not-found" };
 
+  assertSandboxAllowed(device.family_id as string, "device-pairing");
   const deviceToken = randomBytes(32).toString("hex");
   const expiresAt = new Date(
     Date.now() + DEFAULT_DEVICE_TOKEN_TTL_HOURS * 60 * 60 * 1000,
@@ -2137,12 +2384,19 @@ type PlannedItemRow = {
   start_time_is_fixed: boolean | null;
   parent_item_id: string | null;
   is_routine: boolean | null;
+  saved_routine_id?: string | null;
   routine_color: string | null;
   source: string;
   is_locked: boolean | null;
   ai_rationale: string | null;
   completed_at: string | null;
+  child_vetoed_at?: string | null;
+  energy_step_v2?: string | null;
+  metadata?: Record<string, unknown> | null;
   updated_at: string;
+  /** Set by `attachConceptColors` from `resolveItemDisplay`. */
+  conceptVersion?: number | null;
+  isOlderVersion?: boolean;
   activity_concepts:
     | { concept_key?: string; label?: string; color?: string | null }
     | Array<{ concept_key?: string; label?: string; color?: string | null }>
@@ -2151,34 +2405,49 @@ type PlannedItemRow = {
    *  planned_day_items has no FK to activity_concepts and PostgREST embed
    *  fails with PGRST200). */
   conceptColor?: string | null;
+  childChoiceMode?: "free_choice" | "flexible" | "fixed_anchor";
 };
 
 /**
- * Two-step DataLoader for concept colors: fetches `color` for every
+ * Two-step DataLoader for concept presentation: fetches color and choice mode for every
  * `activity_concept_id` referenced in `rows` and writes a flat
  * `conceptColor` field onto each row (validated against the pastel enum).
  * Avoids the unsupported `activity_concepts(color)` PostgREST embed.
  */
-async function attachConceptColors(
-  client: any,
-  rows: PlannedItemRow[],
-): Promise<void> {
+async function attachConceptColors(client: any, rows: PlannedItemRow[]): Promise<void> {
   if (!rows.length) return;
   const ids = Array.from(
     new Set(rows.map((r) => r.activity_concept_id).filter((v): v is string => !!v)),
   );
   if (!ids.length) return;
-  const { data } = await client
-    .from("activity_concepts")
-    .select("id, color")
-    .in("id", ids);
-  const colorById = new Map<string, string | null>(
-    ((data ?? []) as Array<{ id: string; color: string | null }>).map((c) => [c.id, c.color]),
+  type ConceptPresentation = {
+    id: string;
+    color: string | null;
+    child_choice_mode: string | null;
+    label?: string | null;
+    version?: number | null;
+  };
+  // `*` so `version` is picked up once the concept-versioning migration is
+  // applied, without a second query or a failing select before it.
+  const { data } = await client.from("activity_concepts").select("*").in("id", ids);
+  const conceptById = new Map<string, ConceptPresentation>(
+    ((data ?? []) as ConceptPresentation[]).map((c) => [c.id, c]),
   );
   const allowed = new Set(["blue", "pink", "mint", "peach", "lavender"]);
   for (const row of rows) {
-    const raw = row.activity_concept_id ? colorById.get(row.activity_concept_id) : null;
-    row.conceptColor = typeof raw === "string" && allowed.has(raw) ? raw : null;
+    const concept = row.activity_concept_id ? conceptById.get(row.activity_concept_id) : null;
+    row.conceptColor =
+      typeof concept?.color === "string" && allowed.has(concept.color) ? concept.color : null;
+    row.childChoiceMode = cleanChildChoiceMode(concept?.child_choice_mode) ?? "flexible";
+    // Plans point at the activity; only history and deliberate overrides
+    // keep their own name (resolveItemDisplay).
+    // Routine containers share one generic "routine" activity; their name
+    // belongs to the saved routine, so they never take the activity label.
+    const isContainer = Boolean((row as { is_routine?: boolean | null }).is_routine);
+    const display = resolveItemDisplay(row, isContainer ? null : (concept ?? null));
+    row.label = display.label;
+    row.conceptVersion = display.version;
+    row.isOlderVersion = display.isOlderVersion;
   }
 }
 
@@ -2186,11 +2455,8 @@ function mapPlannedItemRowToQueueItem(row: PlannedItemRow, index: number): Plann
   const concept = Array.isArray(row.activity_concepts)
     ? row.activity_concepts[0]
     : row.activity_concepts;
-  const conceptKey =
-    row.concept_key ?? concept?.concept_key ?? row.activity_concept_id ?? row.id;
-  const defaultSymbol = LEGACY_CONCEPT_GLYPHS.find(
-    (s) => s.conceptId === conceptKey,
-  )?.glyph;
+  const conceptKey = row.concept_key ?? concept?.concept_key ?? row.activity_concept_id ?? row.id;
+  const defaultSymbol = LEGACY_CONCEPT_GLYPHS.find((s) => s.conceptId === conceptKey)?.glyph;
   return {
     id: row.id,
     plannedDayItemId: row.id,
@@ -2213,12 +2479,18 @@ function mapPlannedItemRowToQueueItem(row: PlannedItemRow, index: number): Plann
     startTimeIsFixed: !!row.start_time_is_fixed,
     parentItemId: row.parent_item_id ?? null,
     isRoutine: !!row.is_routine,
+    savedRoutineId: row.saved_routine_id ?? null,
     routineColor: row.routine_color ?? null,
+    routineOrigin: readRoutineOrigin(row.metadata),
     conceptColor: row.conceptColor ?? null,
+    childChoiceMode: row.childChoiceMode ?? "flexible",
     isLocked: !!row.is_locked,
     source: (row.source as PlannerQueueItem["source"]) ?? "manual",
     aiRationale: row.ai_rationale ?? undefined,
+    completedAt: row.completed_at ?? null,
+    vetoedAt: row.child_vetoed_at ?? null,
     updatedAt: row.updated_at,
+    isOlderVersion: row.isOlderVersion ?? false,
   };
 }
 
@@ -2255,7 +2527,8 @@ export async function getDevicePlannerSnapshot(
     };
   }
 
-  const today = getElijaTodayIso();
+  // Same look-ahead the parent live view uses — the child follows the parent.
+  const today = await resolveFamilyLiveDayKey(session.family_id);
   const client = supabaseAdmin as any;
 
   const symbolsP = getDeviceActiveSymbols(session.family_id);
@@ -2285,7 +2558,7 @@ export async function getDevicePlannerSnapshot(
     const { data: rows } = await client
       .from("planned_day_items")
       .select(
-        "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale, completed_at, updated_at",
+        "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale, completed_at, child_vetoed_at, energy_step_v2, metadata, updated_at",
       )
       .eq("planned_day_id", day.id)
       .eq("family_id", session.family_id)
@@ -2334,7 +2607,6 @@ export async function getDevicePlannerSnapshot(
     source: "cloud",
   };
 }
-
 
 export async function completeDevicePlannerItem(
   input: DeviceCompletionInput,
@@ -2473,6 +2745,7 @@ export async function completeDevicePlannerItem(
 }
 
 export async function getAdminPlannerCloudState(accessToken: string) {
+  // Read path — the public demo viewer is allowed here.
   const admin = await getVerifiedAdminFamily(accessToken);
   const [plannerSnapshot, templates] = await Promise.all([
     getAdminPlannerSnapshot(admin.familyId),
@@ -2482,7 +2755,21 @@ export async function getAdminPlannerCloudState(accessToken: string) {
   return {
     ok: true,
     familyId: admin.familyId,
+    // Tier flags travel with the shell state so mounts outside the settings
+    // page (wallet drawer, calendar affordance) stop hardcoding `false`.
+    isFounder: admin.isFounder,
+    isSuperAdmin: admin.isSuperAdmin,
+    tier: admin.tier,
+    // Shared workspace Google connection is founder-only until per-app-user
+    // OAuth lands; the UI hides the calendar entry point when this is false.
+    sharedCalendarAvailable: await familyMayUseSharedGoogle(admin.familyId),
+    // The day the queue belongs to — the child surfaces render this, so a
+    // parent look-ahead moves both screens together.
+    liveDayKey: plannerSnapshot.liveDayKey,
     plannerQueueToday: plannerSnapshot.plannerQueueToday,
+    plannedDayId: plannerSnapshot.plannedDayId ?? null,
+    flowRevision: plannerSnapshot.flowRevision,
+
     routineTemplates: templates,
     audit: plannerSnapshot.audit,
   };
@@ -2508,14 +2795,14 @@ export async function replaceAdminPlannerQueue(accessToken: string, queue: Plann
     _family_id: admin.familyId,
     _items: normalizedQueue,
     _actor_user_id: admin.userId,
-    _scheduled_for: berlinDateISO(),
+    _scheduled_for: elijaDayKey(),
   });
   if (error) throw new Error("planner-queue-replace-failed");
 
   await logPlannerAudit(admin.familyId, admin.userId, "planner_queue_replaced", {
     source: "command_center",
     item_count: normalizedQueue.length,
-    scheduled_for: berlinDateISO(),
+    scheduled_for: elijaDayKey(),
     segment_counts: normalizedQueue.reduce<Record<string, number>>((counts, item) => {
       counts[item.daySegment] = (counts[item.daySegment] ?? 0) + 1;
       return counts;
@@ -2551,8 +2838,7 @@ export async function replaceAdminRoutineTemplates(
   // retired because the client posted a list that was missing them.
   // Genuine bulk-deletion still works via the per-template UI (one save
   // call per removed template, each with retiredIds.length === 1).
-  const wouldRetireEverything =
-    existingIds.length > 0 && retiredIds.length === existingIds.length;
+  const wouldRetireEverything = existingIds.length > 0 && retiredIds.length === existingIds.length;
   const safeRetiredIds = wouldRetireEverything ? [] : retiredIds;
   if (wouldRetireEverything) {
     console.warn(
@@ -2596,10 +2882,7 @@ export async function replaceAdminRoutineTemplates(
  * /admin/live's "Save as Template" calls — it cannot accidentally retire
  * other templates because it never inspects the rest of the table.
  */
-export async function upsertSingleAdminTemplate(
-  accessToken: string,
-  template: RoutineTemplate,
-) {
+export async function upsertSingleAdminTemplate(accessToken: string, template: RoutineTemplate) {
   const admin = await getVerifiedAdminFamily(accessToken);
   if (!template.items?.length) {
     throw new Error("template-items-empty: refusing to save a template with no items");
@@ -2661,7 +2944,7 @@ export async function fetchPlannedItem(itemId: string, familyId: string) {
   const { data: item } = await client
     .from("planned_day_items")
     .select(
-      "id, planned_day_id, template_id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, source, is_locked, parent_item_id, is_routine",
+      "id, planned_day_id, template_id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, source, is_locked, parent_item_id, is_routine, metadata",
     )
     .eq("id", itemId)
     .eq("family_id", familyId)
@@ -2681,7 +2964,6 @@ export async function fetchPlannedItem(itemId: string, familyId: string) {
     planned_days: { plan_date: string; family_id: string; is_locked: boolean } | null;
   };
 }
-
 
 /**
  * Phase 2 (Store B consolidation) — system-level insert helper for cron jobs,
@@ -2821,13 +3103,27 @@ export async function patchPlannedItem(
     ...takeControlPatch(existing.source, existing.is_locked),
   };
   if (input.daySegment !== undefined) patch.day_segment = normalizeDaySegment(input.daySegment);
-  if (input.startTime !== undefined) patch.start_time = normalizeTimeAnchor(input.startTime ?? undefined) ?? null;
-  if (input.endTime !== undefined) patch.end_time = normalizeTimeAnchor(input.endTime ?? undefined) ?? null;
+  if (input.startTime !== undefined)
+    patch.start_time = normalizeTimeAnchor(input.startTime ?? undefined) ?? null;
+  if (input.endTime !== undefined)
+    patch.end_time = normalizeTimeAnchor(input.endTime ?? undefined) ?? null;
   if (input.minDurationSeconds !== undefined) patch.min_duration_seconds = input.minDurationSeconds;
-  if (input.label !== undefined && input.label.trim()) patch.label = input.label.trim();
-  if (input.symbol !== undefined) {
-    const meta = (existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {}) as Record<string, unknown>;
-    patch.metadata = { ...meta, symbol: input.symbol };
+  const baseMeta = (
+    existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {}
+  ) as Record<string, unknown>;
+  const overridden: OverridableField[] = [];
+  if (input.label !== undefined && input.label.trim()) {
+    patch.label = input.label.trim();
+    // Only a real rename counts as a deliberate override; re-sending the
+    // shown name must not pin the row to a stale copy.
+    if (patch.label !== (existing.label ?? "").trim()) overridden.push("label");
+  }
+  if (input.symbol !== undefined) overridden.push("symbol");
+  if (input.estimatedDurationMinutes !== undefined) overridden.push("duration");
+  if (input.symbol !== undefined || overridden.length) {
+    // Deliberate parent edit → this day keeps its own value (PATCH merge).
+    const meta = withOverrideFields(baseMeta, overridden);
+    patch.metadata = input.symbol !== undefined ? { ...meta, symbol: input.symbol } : meta;
   }
   if (input.estimatedDurationMinutes !== undefined) {
     patch.estimated_duration_minutes =
@@ -2862,11 +3158,7 @@ export async function patchPlannedItem(
     const newStart = patch.start_time as string;
     const deltaMin = timeStringToMinutes(newStart) - timeStringToMinutes(oldStart);
     if (deltaMin !== 0) {
-      await shiftRoutineChildren(
-        admin.familyId,
-        input.plannedDayItemId,
-        deltaMin,
-      );
+      await shiftRoutineChildren(admin.familyId, input.plannedDayItemId, deltaMin);
     }
   }
 
@@ -2909,13 +3201,9 @@ async function shiftRoutineChildren(
         updated_at: new Date().toISOString(),
       };
       if (c.start_time)
-        updates.start_time = minutesToTimeString(
-          timeStringToMinutes(c.start_time) + deltaMinutes,
-        );
+        updates.start_time = minutesToTimeString(timeStringToMinutes(c.start_time) + deltaMinutes);
       if (c.end_time)
-        updates.end_time = minutesToTimeString(
-          timeStringToMinutes(c.end_time) + deltaMinutes,
-        );
+        updates.end_time = minutesToTimeString(timeStringToMinutes(c.end_time) + deltaMinutes);
       if (Object.keys(updates).length === 1) return Promise.resolve();
       return client
         .from("planned_day_items")
@@ -2975,6 +3263,54 @@ export async function convertItemToRoutine(
   return { ok: true };
 }
 
+/**
+ * Position for a new row dropped at sibling index `insertAt`.
+ *
+ * Halfway between its neighbours (or 10 past the last one), so no existing row
+ * has to be touched. `day_flow_normalize_order` turns it back into a clean
+ * 0/10/20 sequence and bumps the day revision, which both views watch.
+ */
+export function insertPositionBetween(
+  siblings: ReadonlyArray<{ position: number }>,
+  insertAt: number,
+): number {
+  const sorted = siblings.map((s) => s.position).sort((a, b) => a - b);
+  if (sorted.length === 0) return 0;
+  if (insertAt <= 0) return sorted[0]! - 10;
+  if (insertAt >= sorted.length) return sorted[sorted.length - 1]! + 10;
+  const before = sorted[insertAt - 1]!;
+  const after = sorted[insertAt]!;
+  return after - before > 1 ? Math.floor((before + after) / 2) : before + 1;
+}
+
+/**
+ * Canonical order + revision bump in one statement (SECURITY DEFINER RPC).
+ *
+ * Every writer that changes the SEQUENCE of a day ends here, so the parent and
+ * the kid view converge on the same numbering and both learn about the change
+ * through `day_flow_events`.
+ */
+async function normalizeDayFlowOrder(
+  familyId: string,
+  actorUserId: string,
+  plannedDayId: string,
+  eventType: "item_added" | "reordered",
+  itemId: string | null,
+  payload: Record<string, unknown> = {},
+): Promise<void> {
+  const { error } = await (supabaseAdmin as any).rpc("day_flow_normalize_order", {
+    p_family_id: familyId,
+    p_planned_day_id: plannedDayId,
+    p_actor_user_id: actorUserId,
+    p_idempotency_key: randomUUID(),
+    p_event_type: eventType,
+    p_item_id: itemId,
+    p_payload: payload,
+    p_occurred_at: new Date().toISOString(),
+  });
+  if (error) console.error("[plannerSync] day_flow_normalize_order failed", error.message);
+}
+
 export async function reorderPlannedDay(
   accessToken: string,
   input: { planDate: string; orderedItemIds: string[] },
@@ -3010,7 +3346,9 @@ export async function reorderPlannedDay(
         const row = byId.get(id);
         const moved = row.position !== position;
         const update: Record<string, unknown> = {
-          position,
+          // Stride 10 leaves room between rows; day_flow_normalize_order
+          // renumbers to a gap-free canonical order right after.
+          position: position * 10,
           updated_at: new Date().toISOString(),
         };
         if (moved && row.source === "ai") {
@@ -3025,7 +3363,101 @@ export async function reorderPlannedDay(
       }),
   );
 
+  await normalizeDayFlowOrder(admin.familyId, admin.userId, day.id, "reordered", null);
+
   return { ok: true };
+}
+
+/**
+ * One move for every planner drag: moves a leaf (plain item or routine step)
+ * to a spot and lets `moveWithRoutine` decide its routine membership. Closed
+ * rows/routines are refused; an emptied routine shell is soft-deleted.
+ */
+export async function movePlannedItem(
+  accessToken: string,
+  input: { planDate: string; itemId: string; beforeItemId: string | null; afterItemId?: string | null },
+) {
+  const admin = await getVerifiedAdminFamily(accessToken);
+  const client = supabaseAdmin as any;
+  const { data: day } = await client
+    .from("planned_days")
+    .select("id, is_locked")
+    .eq("family_id", admin.familyId)
+    .eq("plan_date", input.planDate)
+    .eq("is_deleted", false)
+    .maybeSingle();
+  if (!day) throw new Error("planned-day-not-found");
+  if (day.is_locked) throw new Error("move-day-locked");
+  const { data: rows } = await client
+    .from("planned_day_items")
+    .select("id, position, parent_item_id, is_routine, completed_at, child_vetoed_at, created_at")
+    .eq("planned_day_id", day.id)
+    .eq("is_deleted", false)
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: true });
+  const list = ((rows ?? []) as any[]).map((r) => ({
+    id: r.id as string,
+    parentId: (r.parent_item_id as string | null) ?? null,
+    isRoutine: Boolean(r.is_routine),
+    closed: Boolean(r.completed_at || r.child_vetoed_at),
+    position: r.position as number,
+  }));
+  const ids = new Set(list.map((r) => r.id));
+  // Steps whose container is gone are treated as plain rows.
+  for (const r of list) if (r.parentId && !ids.has(r.parentId)) r.parentId = null;
+  const result = moveWithRoutine(list, input.itemId, input.beforeItemId, input.afterItemId ?? null);
+  if (result === "noop") return { ok: true, moved: false };
+  if (typeof result === "string") throw new Error(`move-${result}`);
+  const now = new Date().toISOString();
+  const current = new Map(list.map((r) => [r.id, r]));
+  const updates: Array<{ id: string; position: number; parent: string | null }> = [];
+  result.topLevel.forEach((id, i) => updates.push({ id, position: i * 10, parent: null }));
+  for (const [parent, kids] of Object.entries(result.childrenByParent)) {
+    kids.forEach((id, i) => updates.push({ id, position: i * 10, parent }));
+  }
+  const changed = updates.filter((u) => {
+    const r = current.get(u.id);
+    return r && (r.position !== u.position || r.parentId !== u.parent || u.id === input.itemId);
+  });
+  const write = (id: string, position: number, parent: string | null) =>
+    client
+      .from("planned_day_items")
+      .update({ position, parent_item_id: parent, updated_at: now })
+      .eq("id", id)
+      .eq("family_id", admin.familyId);
+  const results = await Promise.all(changed.map((u) => write(u.id, u.position, u.parent)));
+  if (results.some((r: any) => r?.error)) {
+    // All or nothing: put every touched row back where it was.
+    await Promise.all(
+      changed.map((u) => {
+        const r = current.get(u.id)!;
+        return write(u.id, r.position, r.parentId);
+      }),
+    );
+    throw new Error("move-save-failed");
+  }
+  if (result.emptiedParentId) {
+    const removeShell = () =>
+      client
+        .from("planned_day_items")
+        .update({ is_deleted: true, updated_at: now })
+        .eq("id", result.emptiedParentId)
+        .eq("family_id", admin.familyId);
+    let { error } = await removeShell();
+    if (error) ({ error } = await removeShell());
+    if (error) {
+      console.warn("[movePlannedItem] empty routine shell not removed, rolling back", error);
+      await Promise.all(
+        changed.map((u) => {
+          const r = current.get(u.id)!;
+          return write(u.id, r.position, r.parentId);
+        }),
+      );
+      throw new Error("move-save-failed");
+    }
+  }
+  await normalizeDayFlowOrder(admin.familyId, admin.userId, day.id, "reordered", input.itemId);
+  return { ok: true, moved: true, newParentId: result.newParentId };
 }
 
 export async function addPlannedItem(
@@ -3039,6 +3471,8 @@ export async function addPlannedItem(
     minDurationSeconds?: number;
     estimatedDurationMinutes?: number | null;
     insertAt?: number;
+    /** Wins over `insertAt`: place directly before this sibling. */
+    beforeItemId?: string | null;
     parentItemId?: string | null;
   },
 ) {
@@ -3062,30 +3496,27 @@ export async function addPlannedItem(
     .eq("planned_day_id", day.id)
     .eq("is_deleted", false)
     .order("position", { ascending: true });
-  const all = (rows ?? []) as Array<{ id: string; position: number; parent_item_id: string | null }>;
+  const all = (rows ?? []) as Array<{
+    id: string;
+    position: number;
+    parent_item_id: string | null;
+  }>;
   const siblings = all.filter((r) => (r.parent_item_id ?? null) === siblingFilter);
   const insertAt = Math.max(0, Math.min(input.insertAt ?? siblings.length, siblings.length));
-
-  // Shift sibling positions at/after insertAt down by 1.
-  await Promise.all(
-    siblings
-      .filter((r) => r.position >= insertAt)
-      .sort((a, b) => b.position - a.position)
-      .map((r) =>
-        client
-          .from("planned_day_items")
-          .update({ position: r.position + 1 })
-          .eq("id", r.id)
-          .eq("family_id", admin.familyId),
-      ),
-  );
+  // No sibling shifting: we drop the new row INTO the gap between its
+  // neighbours and let day_flow_normalize_order renumber the day afterwards.
+  // Shifting rows one by one was the source of duplicate positions whenever a
+  // second write landed in between.
+  const slotPosition =
+    (input.beforeItemId ? positionBeforeItem(siblings, input.beforeItemId) : null) ??
+    insertPositionBetween(siblings, insertAt);
 
   const { data: inserted, error } = await client
     .from("planned_day_items")
     .insert({
       planned_day_id: day.id,
       family_id: admin.familyId,
-      position: insertAt,
+      position: slotPosition,
       day_segment: normalizeDaySegment(input.daySegment),
       activity_concept_id: conceptUuid,
       concept_key: input.conceptKey,
@@ -3104,14 +3535,55 @@ export async function addPlannedItem(
     .single();
   if (error || !inserted) throw new Error(`planned-item-insert-failed:${error?.message}`);
 
+  await normalizeDayFlowOrder(
+    admin.familyId,
+    admin.userId,
+    day.id,
+    "item_added",
+    inserted.id as string,
+    { label: input.label },
+  );
+
   return { ok: true, plannedDayItemId: inserted.id as string };
 }
 
-export async function removePlannedItem(accessToken: string, plannedDayItemId: string) {
+/** Internal control-flow marker: "do not stamp suppression for this delete". */
+class SkipSuppression extends Error {}
+
+export async function removePlannedItem(
+  accessToken: string,
+  plannedDayItemId: string,
+  options: {
+    /** Written into `deletion_reason`; defaults to the admin action. */
+    reason?: string;
+    /**
+     * Child vetoes are a *momentary* "not now", not "never again". Skipping the
+     * ghost-delete suppression keeps the concept available on future days.
+     */
+    skipSuppression?: boolean;
+  } = {},
+) {
   const admin = await getVerifiedAdminFamily(accessToken);
   const existing = await fetchPlannedItem(plannedDayItemId, admin.familyId);
   if (!existing) return { ok: true };
   if (existing.planned_days?.is_locked) throw new Error("planned-day-locked");
+
+  // Live-day bookkeeping is one database command: item, routine children,
+  // immutable event and revision either commit together or not at all.
+  const planDate = existing.planned_days?.plan_date ?? null;
+  if (planDate === elijaDayKey() && !options.skipSuppression) {
+    const mutationId = randomUUID();
+    const { data, error } = await (supabaseAdmin as any).rpc("day_flow_apply_item_command", {
+      p_family_id: admin.familyId,
+      p_actor_user_id: admin.userId,
+      p_item_id: plannedDayItemId,
+      p_command: "parent_remove",
+      p_idempotency_key: mutationId,
+      p_occurred_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(`planned-item-delete-failed:${error.message}`);
+    return data ?? { ok: true };
+  }
 
   const client = supabaseAdmin as any;
   const nowIso = new Date().toISOString();
@@ -3124,6 +3596,7 @@ export async function removePlannedItem(accessToken: string, plannedDayItemId: s
   // future) MUST consult this list and skip those children, otherwise the
   // backbone keeps resurrecting concepts the user explicitly deleted.
   try {
+    if (options.skipSuppression) throw new SkipSuppression();
     const { data: childRow } = await client
       .from("planned_day_items")
       .select("parent_item_id, concept_key")
@@ -3141,10 +3614,7 @@ export async function removePlannedItem(accessToken: string, plannedDayItemId: s
         .eq("is_deleted", false)
         .maybeSingle();
       if (parentRow) {
-        const nextMeta = mergeSuppressedChildConceptKey(
-          parentRow.metadata ?? null,
-          conceptKey,
-        );
+        const nextMeta = mergeSuppressedChildConceptKey(parentRow.metadata ?? null, conceptKey);
         await client
           .from("planned_day_items")
           .update({
@@ -3158,7 +3628,9 @@ export async function removePlannedItem(accessToken: string, plannedDayItemId: s
   } catch (err) {
     // Suppression-write is a best-effort hardening step; never block the
     // delete itself on it.
-    console.warn("[removePlannedItem] suppression-stamp failed", err);
+    if (!(err instanceof SkipSuppression)) {
+      console.warn("[removePlannedItem] suppression-stamp failed", err);
+    }
   }
 
   // Cascade soft-delete to any routine children so we never leave an orphan
@@ -3185,7 +3657,7 @@ export async function removePlannedItem(accessToken: string, plannedDayItemId: s
     .from("planned_day_items")
     .update({
       is_deleted: true,
-      deletion_reason: "admin_remove",
+      deletion_reason: options.reason ?? "admin_remove",
       updated_at: nowIso,
     })
     .eq("id", plannedDayItemId)
@@ -3227,10 +3699,30 @@ export async function togglePlannedItemLock(
 export async function completePlannedItem(
   accessToken: string,
   plannedDayItemId: string,
+  idempotencyKey?: string,
 ) {
   const admin = await getVerifiedAdminFamily(accessToken);
   const existing = await fetchPlannedItem(plannedDayItemId, admin.familyId);
   if (!existing) throw new Error("planned-item-not-found");
+
+  if (existing.planned_days?.plan_date === elijaDayKey()) {
+    const { data, error } = await (supabaseAdmin as any).rpc("day_flow_apply_item_command", {
+      p_family_id: admin.familyId,
+      p_actor_user_id: admin.userId,
+      p_item_id: plannedDayItemId,
+      p_command: "complete",
+      p_idempotency_key: idempotencyKey ?? randomUUID(),
+      p_occurred_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(`planned-item-complete-failed:${error.message}`);
+    await maybeRollupRoutineParent(
+      plannedDayItemId,
+      admin.familyId,
+      admin.userId,
+      new Date().toISOString(),
+    );
+    return data ?? { ok: true };
+  }
 
   const nowIso = new Date().toISOString();
   const { error } = await (supabaseAdmin as any)
@@ -3256,10 +3748,7 @@ export async function completePlannedItem(
  * (non-deleted, non-completed) child as completed in a single sweep. Used by
  * the inline ✓ chip on the routine row in the timeline.
  */
-export async function completeRoutineParent(
-  accessToken: string,
-  plannedDayItemId: string,
-) {
+export async function completeRoutineParent(accessToken: string, plannedDayItemId: string) {
   const admin = await getVerifiedAdminFamily(accessToken);
   const existing = await fetchPlannedItem(plannedDayItemId, admin.familyId);
   if (!existing) throw new Error("planned-item-not-found");
@@ -3326,13 +3815,24 @@ async function maybeRollupRoutineParent(
     .is("completed_at", null);
 }
 
-export async function undoCompletePlannedItem(
-  accessToken: string,
-  plannedDayItemId: string,
-) {
+export async function undoCompletePlannedItem(accessToken: string, plannedDayItemId: string) {
   const admin = await getVerifiedAdminFamily(accessToken);
   const existing = await fetchPlannedItem(plannedDayItemId, admin.familyId);
   if (!existing) throw new Error("planned-item-not-found");
+
+  if (existing.planned_days?.plan_date === elijaDayKey()) {
+    const { data, error } = await (supabaseAdmin as any).rpc("day_flow_apply_item_command", {
+      p_family_id: admin.familyId,
+      p_actor_user_id: admin.userId,
+      p_item_id: plannedDayItemId,
+      p_command: "undo_complete",
+      p_idempotency_key: randomUUID(),
+      p_occurred_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(`planned-item-undo-complete-failed:${error.message}`);
+    await reopenRoutineParent(admin.familyId, existing.parent_item_id);
+    return data ?? { ok: true };
+  }
 
   const { error } = await (supabaseAdmin as any)
     .from("planned_day_items")
@@ -3344,8 +3844,21 @@ export async function undoCompletePlannedItem(
     .eq("id", plannedDayItemId)
     .eq("family_id", admin.familyId);
   if (error) throw new Error(`planned-item-undo-complete-failed:${error.message}`);
+  await reopenRoutineParent(admin.familyId, existing.parent_item_id);
 
   return { ok: true };
+}
+
+/** A reopened step reopens its routine container too (mirrors kid_streak_resolve). */
+async function reopenRoutineParent(familyId: string, parentId: string | null | undefined) {
+  if (!parentId) return;
+  await (supabaseAdmin as any)
+    .from("planned_day_items")
+    .update({ completed_at: null, completed_by: null, updated_at: new Date().toISOString() })
+    .eq("id", parentId)
+    .eq("family_id", familyId)
+    .eq("is_deleted", false)
+    .not("completed_at", "is", null);
 }
 /**
  * Day-rollover cleanup. For a given family, soft-deletes any uncompleted,
@@ -3358,32 +3871,12 @@ export async function rolloverStalePlannedItems(
   cutoffDate: string,
 ): Promise<{ swept: number }> {
   const client = supabaseAdmin as any;
-  const { data: stale } = await client
-    .from("planned_day_items")
-    .select("id, planned_days!inner(plan_date, family_id)")
-    .eq("family_id", familyId)
-    .eq("is_deleted", false)
-    .eq("is_locked", false)
-    .is("completed_at", null)
-    .lt("planned_days.plan_date", cutoffDate);
-  const ids = ((stale ?? []) as any[]).map((r) => r.id as string);
-  if (ids.length === 0) return { swept: 0 };
-  await client
-    .from("planned_day_items")
-    .update({
-      is_deleted: true,
-      deletion_reason: "rollover_sweep",
-      updated_at: new Date().toISOString(),
-    })
-    .in("id", ids);
-  await client.from("family_events").insert({
-    family_id: familyId,
-    event_type: "day_rollover_skip",
-    severity: "info",
-    source: "system",
-    payload: { swept: ids.length, cutoffDate },
+  const { data, error } = await client.rpc("rollover_stale_planned_items", {
+    p_family_id: familyId,
+    p_cutoff_date: cutoffDate,
   });
-  return { swept: ids.length };
+  if (error) throw new Error(`rollover-stale-items-failed:${error.message}`);
+  return { swept: typeof data === "number" ? data : Number(data ?? 0) };
 }
 
 /* ============================================================
@@ -3395,12 +3888,7 @@ export async function rolloverStalePlannedItems(
 
 export type DayType = "standard" | "holiday_home" | "holiday_trip" | "holiday_transit";
 
-export const DAY_TYPES: DayType[] = [
-  "standard",
-  "holiday_home",
-  "holiday_trip",
-  "holiday_transit",
-];
+export const DAY_TYPES: DayType[] = ["standard", "holiday_home", "holiday_trip", "holiday_transit"];
 
 function normalizeDayType(v: unknown): DayType {
   return DAY_TYPES.includes(v as DayType) ? (v as DayType) : "standard";
@@ -3415,6 +3903,8 @@ export type DayTemplateMeta = {
   /** @deprecated use dayType */
   appliesOnVacation: boolean;
   isActive: boolean;
+  /** Learned by the bear from a lived day (`metadata.learned`). */
+  learnedFrom?: string | null;
 };
 
 export async function listDayTemplatesV2(accessToken: string): Promise<DayTemplateMeta[]> {
@@ -3422,7 +3912,7 @@ export async function listDayTemplatesV2(accessToken: string): Promise<DayTempla
   const client = supabaseAdmin as any;
   const { data } = await client
     .from("day_templates")
-    .select("id, name, description, default_weekdays, applies_on_vacation, day_type, is_active")
+    .select("id, name, description, default_weekdays, applies_on_vacation, day_type, is_active, metadata")
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
     .order("name", { ascending: true });
@@ -3434,6 +3924,7 @@ export async function listDayTemplatesV2(accessToken: string): Promise<DayTempla
     dayType: normalizeDayType(t.day_type),
     appliesOnVacation: !!t.applies_on_vacation,
     isActive: !!t.is_active,
+    learnedFrom: t.metadata?.learned ? (typeof t.metadata.learned.from_date === "string" ? t.metadata.learned.from_date : "") : null,
   }));
 }
 
@@ -3545,7 +4036,7 @@ export async function duplicateDayTemplateV2(
   const { data: items } = await client
     .from("planned_day_items")
     .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale",
+      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale, energy_delta",
     )
     .eq("template_id", input.templateId)
     .eq("family_id", admin.familyId)
@@ -3582,6 +4073,7 @@ export async function duplicateDayTemplateV2(
         source: p.source ?? "template",
         is_locked: !!p.is_locked,
         ai_rationale: p.ai_rationale,
+        energy_delta: p.energy_delta ?? null,
       })
       .select("id")
       .single();
@@ -3610,6 +4102,7 @@ export async function duplicateDayTemplateV2(
       source: c.source ?? "template",
       is_locked: !!c.is_locked,
       ai_rationale: c.ai_rationale,
+      energy_delta: c.energy_delta ?? null,
     });
     if (error) throw new Error(`duplicate-child-failed:${error.message}`);
   }
@@ -3628,12 +4121,14 @@ export async function pushTemplateToFutureDays(
 ): Promise<{ updatedDays: number; skippedLocked: number }> {
   const admin = await getVerifiedAdminFamily(accessToken);
   const client = supabaseAdmin as any;
-  const fromDate = input.fromDate ?? berlinDateISO();
+  // "From today" means the Elija day (03:00 Berlin rollover); the calendar
+  // date would have swept the still-running evening between 00:00 and 03:00.
+  const fromDate = input.fromDate ?? elijaDayKey();
 
   const { data: tmplItems } = await client
     .from("planned_day_items")
     .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, is_routine, routine_color, parent_item_id, is_locked",
+      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, is_routine, routine_color, parent_item_id, is_locked, energy_delta",
     )
     .eq("template_id", input.templateId)
     .eq("family_id", admin.familyId)
@@ -3681,12 +4176,8 @@ export async function pushTemplateToFutureDays(
     );
 
     // 2. Snapshot non-template + completed (preserve)
-    const preserved = rows.filter(
-      (r) => r.source !== "template" || r.completed_at != null,
-    );
-    const oldTemplateRows = rows.filter(
-      (r) => r.source === "template" && r.completed_at == null,
-    );
+    const preserved = rows.filter((r) => r.source !== "template" || r.completed_at != null);
+    const oldTemplateRows = rows.filter((r) => r.source === "template" && r.completed_at == null);
 
     // 3. Soft-delete old template backbone (non-completed)
     if (oldTemplateRows.length > 0) {
@@ -3710,13 +4201,9 @@ export async function pushTemplateToFutureDays(
     let pos = 0;
     for (const p of parents) {
       const parentConceptKey: string | null = p.concept_key ?? null;
-      const suppressedList = parentConceptKey
-        ? suppressionMap.get(parentConceptKey) ?? []
-        : [];
+      const suppressedList = parentConceptKey ? (suppressionMap.get(parentConceptKey) ?? []) : [];
       const parentMetadata =
-        suppressedList.length > 0
-          ? { suppressed_child_concept_keys: suppressedList }
-          : null;
+        suppressedList.length > 0 ? { suppressed_child_concept_keys: suppressedList } : null;
       const { data: ins, error } = await client
         .from("planned_day_items")
         .insert({
@@ -3737,6 +4224,7 @@ export async function pushTemplateToFutureDays(
           routine_color: p.routine_color,
           source: "template",
           is_locked: !!p.is_locked,
+          energy_delta: p.energy_delta ?? null,
           metadata: parentMetadata,
         })
         .select("id")
@@ -3746,19 +4234,13 @@ export async function pushTemplateToFutureDays(
       if (parentConceptKey) tmplIdToParentConceptKey.set(p.id, parentConceptKey);
     }
     for (const c of children) {
-      const newParent = c.parent_item_id ? tmplIdMap.get(c.parent_item_id) ?? null : null;
+      const newParent = c.parent_item_id ? (tmplIdMap.get(c.parent_item_id) ?? null) : null;
       const parentConceptKey = c.parent_item_id
-        ? tmplIdToParentConceptKey.get(c.parent_item_id) ?? null
+        ? (tmplIdToParentConceptKey.get(c.parent_item_id) ?? null)
         : null;
       const childConceptKey: string | null = c.concept_key ?? null;
       // Phase 5b — skip children the user tombstoned on this parent.
-      if (
-        isChildConceptSuppressed(
-          parentConceptKey,
-          childConceptKey,
-          suppressionMap,
-        )
-      ) {
+      if (isChildConceptSuppressed(parentConceptKey, childConceptKey, suppressionMap)) {
         continue;
       }
       await client.from("planned_day_items").insert({
@@ -3780,6 +4262,7 @@ export async function pushTemplateToFutureDays(
         routine_color: c.routine_color,
         source: "template",
         is_locked: !!c.is_locked,
+        energy_delta: c.energy_delta ?? null,
       });
     }
 
@@ -3792,6 +4275,9 @@ export async function pushTemplateToFutureDays(
         .eq("id", r.id)
         .eq("family_id", admin.familyId);
     }
+    const { error: flattenError } = await client.rpc("flatten_day_routines", { p_family_id: admin.familyId, p_day_id: d.id });
+    if (flattenError) throw new Error(`template-push-flatten-failed:${flattenError.message}`);
+    await normalizeDayFlowOrder(admin.familyId, admin.userId, d.id, "reordered", null);
     updated++;
   }
 
@@ -3862,7 +4348,7 @@ export async function getDayTemplateItems(accessToken: string, templateId: strin
   const { data: items } = await client
     .from("planned_day_items")
     .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, routine_color, source, is_locked, ai_rationale, completed_at",
+      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, parent_item_id, is_routine, saved_routine_id, routine_color, source, is_locked, ai_rationale, completed_at",
     )
     .eq("template_id", templateId)
     .eq("family_id", admin.familyId)
@@ -3902,7 +4388,11 @@ export async function addDayTemplateItem(
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
     .order("position", { ascending: true });
-  const all = (rows ?? []) as Array<{ id: string; position: number; parent_item_id: string | null }>;
+  const all = (rows ?? []) as Array<{
+    id: string;
+    position: number;
+    parent_item_id: string | null;
+  }>;
   const siblings = all.filter((r) => (r.parent_item_id ?? null) === siblingFilter);
   const insertAt = Math.max(0, Math.min(input.insertAt ?? siblings.length, siblings.length));
 
@@ -4003,7 +4493,8 @@ export async function listSavedRoutines(
   }
   const { data: routines } = await query.order("updated_at", { ascending: false });
   const rows = (routines ?? []) as SavedRoutineRow[];
-  if (rows.length === 0) return { routines: [] as Array<SavedRoutineRow & { items: SavedRoutineItemRow[] }> };
+  if (rows.length === 0)
+    return { routines: [] as Array<SavedRoutineRow & { items: SavedRoutineItemRow[] }> };
 
   const ids = rows.map((r) => r.id);
   const { data: itemsData } = await client
@@ -4034,9 +4525,7 @@ export async function saveItemAsRoutine(
 
   const { data: parent } = await client
     .from("planned_day_items")
-    .select(
-      "id, family_id, label, symbol, routine_color, is_routine, parent_item_id",
-    )
+    .select("id, family_id, label, symbol, routine_color, is_routine, parent_item_id")
     .eq("id", input.plannedDayItemId)
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
@@ -4091,6 +4580,13 @@ export async function saveItemAsRoutine(
     const { error: itemsErr } = await client.from("saved_routine_items").insert(payload);
     if (itemsErr) throw new Error(`saved-routine-items-insert-failed:${itemsErr.message}`);
   }
+
+  // Link the source container so later edits of this routine flow forward.
+  await client
+    .from("planned_day_items")
+    .update({ saved_routine_id: inserted.id })
+    .eq("id", input.plannedDayItemId)
+    .eq("family_id", admin.familyId);
 
   return { ok: true, savedRoutineId: inserted.id as string };
 }
@@ -4182,7 +4678,8 @@ export async function instantiateSavedRoutine(
   accessToken: string,
   input: {
     savedRoutineId: string;
-    target: { kind: "plan"; planDate: string; insertAt?: number }
+    target:
+      | { kind: "plan"; planDate: string; insertAt?: number; beforeItemId?: string | null }
       | { kind: "template"; templateId: string; insertAt?: number };
   },
 ) {
@@ -4194,6 +4691,17 @@ export async function instantiateSavedRoutine(
     input.savedRoutineId,
   );
 
+  if (input.target.kind === "plan") {
+    const day = await ensurePlannedDayId(admin.familyId, admin.userId, input.target.planDate);
+    const { data: result, error } = await client.rpc("insert_flat_saved_routine", {
+      p_family_id: admin.familyId, p_day_id: day.id, p_routine_id: routine.id,
+      p_index: input.target.insertAt ?? null, p_before_id: input.target.beforeItemId ?? null,
+      p_actor: admin.userId,
+    });
+    if (error) throw new Error(`routine-instantiate-failed:${error.message}`);
+    return result as { ok: true; parentItemId: string; itemIds: string[]; instanceId: string };
+  }
+
   // Ensure activity concept for the parent (label-based fallback uses key "routine").
   const parentConceptUuid = await ensureActivityConcept(admin.familyId, admin.userId, {
     conceptId: "routine",
@@ -4202,18 +4710,7 @@ export async function instantiateSavedRoutine(
     minDurationSeconds: 0,
   } as any);
 
-  let parentScopeFilter: { column: "planned_day_id" | "template_id"; value: string };
-  let plannedDayId: string | null = null;
-  let planDate: string | null = null;
-  if (input.target.kind === "plan") {
-    const day = await ensurePlannedDayId(admin.familyId, admin.userId, input.target.planDate);
-    if (day.isLocked) throw new Error("planned-day-locked");
-    plannedDayId = day.id;
-    planDate = input.target.planDate;
-    parentScopeFilter = { column: "planned_day_id", value: day.id };
-  } else {
-    parentScopeFilter = { column: "template_id", value: input.target.templateId };
-  }
+  const parentScopeFilter = { column: "template_id", value: input.target.templateId };
 
   // Compute parent insert position among top-level siblings of the same scope.
   const { data: siblingsRows } = await client
@@ -4233,39 +4730,36 @@ export async function instantiateSavedRoutine(
     Math.min(input.target.insertAt ?? topSiblings.length, topSiblings.length),
   );
 
-  await Promise.all(
-    topSiblings
-      .filter((r) => r.position >= insertAt)
-      .sort((a, b) => b.position - a.position)
-      .map((r) =>
-        client
-          .from("planned_day_items")
-          .update({ position: r.position + 1 })
-          .eq("id", r.id)
-          .eq("family_id", admin.familyId),
-      ),
-  );
+  // `insertAt` is an INDEX, never a position value: after every normalisation
+  // positions run 0, 10, 20 … so writing the index as a position dropped the
+  // routine near the top of the day. We drop it into the gap between its
+  // neighbours instead — exactly like `addPlannedItem` — and let
+  // `day_flow_normalize_order` renumber (and bump the revision) afterwards.
+  // Shifting siblings by +1 one-by-one was the old source of duplicate
+  // positions and of routine children colliding with the flat level.
+  const beforeItemId = null;
+  const slotPosition =
+    (beforeItemId ? positionBeforeItem(topSiblings, beforeItemId) : null) ??
+    insertPositionBetween(topSiblings, insertAt);
 
   const parentInsertPayload: Record<string, unknown> = {
     family_id: admin.familyId,
-    position: insertAt,
+    position: slotPosition,
+
     day_segment: "morning",
     activity_concept_id: parentConceptUuid,
     concept_key: "routine",
     label: routine.name,
     symbol: routine.symbol,
     min_duration_seconds: 0,
-    source: input.target.kind === "plan" ? "manual" : "template",
+    source: "template",
     is_locked: false,
     parent_item_id: null,
     is_routine: true,
     routine_color: routine.routine_color,
+    saved_routine_id: routine.id,
   };
-  if (input.target.kind === "plan") {
-    parentInsertPayload.planned_day_id = plannedDayId;
-  } else {
-    parentInsertPayload.template_id = input.target.templateId;
-  }
+  parentInsertPayload.template_id = input.target.templateId;
 
   const { data: parentInserted, error: parentErr } = await client
     .from("planned_day_items")
@@ -4287,7 +4781,10 @@ export async function instantiateSavedRoutine(
     } as any);
     const childPayload: Record<string, unknown> = {
       family_id: admin.familyId,
-      position: idx,
+      // 10er steps mirror the canonical numbering, so a child never shares a
+      // position value with a top-level row before normalisation runs.
+      position: idx * 10,
+
       day_segment: child.day_segment,
       activity_concept_id: conceptUuid,
       concept_key: child.concept_key,
@@ -4295,18 +4792,314 @@ export async function instantiateSavedRoutine(
       symbol: child.symbol,
       min_duration_seconds: child.min_duration_seconds,
       estimated_duration_minutes: child.estimated_duration_minutes,
-      source: input.target.kind === "plan" ? "manual" : "template",
+      source: "template",
       is_locked: false,
       parent_item_id: parentInserted.id,
     };
-    if (input.target.kind === "plan") {
-      childPayload.planned_day_id = plannedDayId;
-    } else {
-      childPayload.template_id = input.target.templateId;
-    }
+    childPayload.template_id = input.target.templateId;
     const { error: childErr } = await client.from("planned_day_items").insert(childPayload);
     if (childErr) throw new Error(`routine-child-insert-failed:${childErr.message}`);
   }
 
   return { ok: true, parentItemId: parentInserted.id as string };
+}
+
+// ─── Routine editing & forward propagation ───────────────────────────────
+// Saved routine = master. Edits flow to templates, future days and the
+// not-yet-started part of today. Past days are never rewritten.
+
+export type SavedRoutineStepInput = {
+  conceptKey: string;
+  label: string;
+  symbol: string;
+  minDurationSeconds: number;
+  estimatedDurationMinutes: number | null;
+};
+
+export async function replaceSavedRoutineSteps(
+  accessToken: string,
+  input: { savedRoutineId: string; steps: SavedRoutineStepInput[] },
+) {
+  const admin = await getVerifiedAdminFamily(accessToken);
+  const client = supabaseAdmin as any;
+  const { data: routine } = await client
+    .from("saved_routines")
+    .select("id")
+    .eq("id", input.savedRoutineId)
+    .eq("family_id", admin.familyId)
+    .eq("is_deleted", false)
+    .maybeSingle();
+  if (!routine) throw new Error("saved-routine-not-found");
+  const { error: delErr } = await client
+    .from("saved_routine_items")
+    .delete()
+    .eq("saved_routine_id", input.savedRoutineId);
+  if (delErr) throw new Error(`saved-routine-items-delete-failed:${delErr.message}`);
+  if (input.steps.length > 0) {
+    const payload = input.steps.map((s, idx) => ({
+      saved_routine_id: input.savedRoutineId,
+      family_id: admin.familyId,
+      position: idx,
+      concept_key: s.conceptKey,
+      label: s.label,
+      symbol: s.symbol || "□",
+      day_segment: "morning",
+      min_duration_seconds: s.minDurationSeconds ?? 0,
+      estimated_duration_minutes: s.estimatedDurationMinutes ?? null,
+    }));
+    const { error } = await client.from("saved_routine_items").insert(payload);
+    if (error) throw new Error(`saved-routine-items-insert-failed:${error.message}`);
+  }
+  await client
+    .from("saved_routines")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", input.savedRoutineId);
+  return { ok: true };
+}
+
+/** Counts of instances an edit would reach (for the confirm dialog). */
+export async function previewSavedRoutineReach(accessToken: string, savedRoutineId: string) {
+  const admin = await getVerifiedAdminFamily(accessToken);
+  const instances = await loadRoutineInstances(admin.familyId, savedRoutineId);
+  const today = elijaDayKey();
+  const counts = { template: 0, future: 0, today: 0, past: 0 };
+  for (const inst of instances) counts[classifyRoutineInstance(inst.scope, today)] += 1;
+  return counts;
+}
+
+async function loadRoutineInstances(familyId: string, savedRoutineId: string) {
+  const client = supabaseAdmin as any;
+  const { data } = await client
+    .from("planned_day_items")
+    .select("id, planned_day_id, template_id, planned_days(plan_date, is_locked)")
+    .eq("family_id", familyId)
+    .eq("saved_routine_id", savedRoutineId)
+    .eq("is_routine", true)
+    .eq("is_deleted", false);
+  return (
+    (data ?? []) as Array<{
+      id: string;
+      planned_day_id: string | null;
+      template_id: string | null;
+      planned_days: { plan_date: string; is_locked: boolean | null } | null;
+    }>
+  )
+    .filter((r) => r.template_id || r.planned_days)
+    .map((r) => ({
+      id: r.id,
+      plannedDayId: r.planned_day_id,
+      templateId: r.template_id,
+      locked: !!r.planned_days?.is_locked,
+      scope: (r.template_id
+        ? { kind: "template" }
+        : { kind: "day", planDate: r.planned_days!.plan_date }) as RoutineInstanceScope,
+    }));
+}
+
+export async function propagateSavedRoutine(
+  accessToken: string,
+  input: {
+    savedRoutineId: string;
+    targets: { templates: boolean; futureDays: boolean; today: boolean };
+    /** Instance that already holds the new steps (the one just edited live). */
+    skipItemId?: string;
+  },
+) {
+  const admin = await getVerifiedAdminFamily(accessToken);
+  const client = supabaseAdmin as any;
+  const { routine, items } = await loadSavedRoutineForInstantiate(
+    client,
+    admin.familyId,
+    input.savedRoutineId,
+  );
+  const today = elijaDayKey();
+  const instances = await loadRoutineInstances(admin.familyId, input.savedRoutineId);
+  const conceptCache = new Map<string, string>();
+  async function conceptFor(step: (typeof items)[number]) {
+    const hit = conceptCache.get(step.concept_key);
+    if (hit) return hit;
+    const uuid = await ensureActivityConcept(admin.familyId, admin.userId, {
+      conceptId: step.concept_key,
+      label: step.label,
+      symbol: step.symbol,
+      minDurationSeconds: step.min_duration_seconds,
+    } as any);
+    conceptCache.set(step.concept_key, uuid);
+    return uuid;
+  }
+
+  const touchedDays = new Set<string>();
+  const result = { templates: 0, futureDays: 0, today: 0, skippedPast: 0, skippedClosed: 0 };
+  for (const inst of instances) {
+    if (inst.id === input.skipItemId) continue;
+    const target = classifyRoutineInstance(inst.scope, today);
+    if (target === "past") {
+      result.skippedPast += 1;
+      continue;
+    }
+    if (target === "template" && !input.targets.templates) continue;
+    if (target === "future" && !input.targets.futureDays) continue;
+    if (target === "today" && !input.targets.today) continue;
+    if (inst.locked) continue;
+
+    const { data: childRows } = await client
+      .from("planned_day_items")
+      .select("id, position, completed_at, child_vetoed_at")
+      .eq("parent_item_id", inst.id)
+      .eq("family_id", admin.familyId)
+      .eq("is_deleted", false)
+      .order("position", { ascending: true });
+    const existing = (
+      (childRows ?? []) as Array<{
+        id: string;
+        position: number;
+        completed_at: string | null;
+        child_vetoed_at: string | null;
+      }>
+    ).map((c) => ({
+      id: c.id,
+      position: c.position,
+      completed: !!c.completed_at,
+      started: !!c.completed_at || !!c.child_vetoed_at,
+    }));
+    let containerActive = false;
+    let containerClosed = false;
+    if (target === "today") {
+      const { data: parentRow } = await client
+        .from("planned_day_items")
+        .select("start_time, completed_at, child_vetoed_at")
+        .eq("id", inst.id)
+        .maybeSingle();
+      const startMin = hhmmToMinutes(parentRow?.start_time ?? null);
+      containerActive = startMin !== null && startMin <= berlinMinutesOfDay();
+      containerClosed = !!parentRow?.completed_at || !!parentRow?.child_vetoed_at;
+    }
+    const planChange = planRoutineChildReplace(
+      target,
+      existing,
+      items.length,
+      containerActive,
+      containerClosed,
+    );
+    if (!planChange) {
+      if (containerClosed) result.skippedClosed += 1;
+      continue;
+    }
+
+    const nowIso = new Date().toISOString();
+    if (planChange.retireIds.length > 0) {
+      const { error } = await client
+        .from("planned_day_items")
+        .update({ is_deleted: true, deleted_at: nowIso, deletion_reason: "routine_master_update" })
+        .in("id", planChange.retireIds)
+        .eq("family_id", admin.familyId);
+      if (error) throw new Error(`routine-propagate-retire-failed:${error.message}`);
+    }
+    const keptMax = existing
+      .filter((c) => !planChange.retireIds.includes(c.id))
+      .reduce((m, c) => Math.max(m, c.position), -10);
+    const fresh = items.slice(planChange.appendFromIndex);
+    for (let idx = 0; idx < fresh.length; idx += 1) {
+      const step = fresh[idx];
+      const payload: Record<string, unknown> = {
+        family_id: admin.familyId,
+        position: keptMax + 10 * (idx + 1),
+        day_segment: step.day_segment,
+        activity_concept_id: await conceptFor(step),
+        concept_key: step.concept_key,
+        label: step.label,
+        symbol: step.symbol,
+        min_duration_seconds: step.min_duration_seconds,
+        estimated_duration_minutes: step.estimated_duration_minutes,
+        source: inst.templateId ? "template" : "manual",
+        is_locked: false,
+        parent_item_id: inst.id,
+      };
+      if (inst.templateId) payload.template_id = inst.templateId;
+      else payload.planned_day_id = inst.plannedDayId;
+      const { error } = await client.from("planned_day_items").insert(payload);
+      if (error) throw new Error(`routine-propagate-insert-failed:${error.message}`);
+    }
+    // Container look (name, symbol, colour) follows the master too.
+    await client
+      .from("planned_day_items")
+      .update({ label: routine.name, symbol: routine.symbol, routine_color: routine.routine_color })
+      .eq("id", inst.id)
+      .eq("family_id", admin.familyId);
+
+    if (target === "template") result.templates += 1;
+    else if (target === "future") result.futureDays += 1;
+    else result.today += 1;
+    if (inst.plannedDayId) touchedDays.add(inst.plannedDayId);
+  }
+
+  for (const dayId of touchedDays) {
+    await normalizeDayFlowOrder(admin.familyId, admin.userId, dayId, "reordered", null, {
+      routine: true,
+      label: routine.name,
+      source: "routine_master_update",
+    });
+  }
+  await logPlannerAudit(admin.familyId, admin.userId, "saved_routine.propagate", {
+    savedRoutineId: input.savedRoutineId,
+    targets: input.targets,
+    fromLiveItemId: input.skipItemId ?? null,
+    ...result,
+  });
+  return { ok: true, ...result };
+}
+
+/**
+ * Live → master: copy the edited day routine's steps into its saved routine
+ * (creating + linking one when none exists), then flow forward.
+ */
+export async function syncRoutineFromDayItem(
+  accessToken: string,
+  input: { plannedDayItemId: string },
+) {
+  const admin = await getVerifiedAdminFamily(accessToken);
+  const client = supabaseAdmin as any;
+  const { data: parent } = await client
+    .from("planned_day_items")
+    .select("id, label, symbol, routine_color, is_routine, saved_routine_id")
+    .eq("id", input.plannedDayItemId)
+    .eq("family_id", admin.familyId)
+    .eq("is_deleted", false)
+    .maybeSingle();
+  if (!parent?.is_routine) throw new Error("planned-item-not-routine");
+  let savedRoutineId = parent.saved_routine_id as string | null;
+  if (!savedRoutineId) {
+    const created = await saveItemAsRoutine(accessToken, { plannedDayItemId: parent.id });
+    savedRoutineId = created.savedRoutineId;
+  } else {
+    const { data: children } = await client
+      .from("planned_day_items")
+      .select("concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes")
+      .eq("parent_item_id", parent.id)
+      .eq("family_id", admin.familyId)
+      .eq("is_deleted", false)
+      .order("position", { ascending: true });
+    await replaceSavedRoutineSteps(accessToken, {
+      savedRoutineId,
+      steps: ((children ?? []) as any[]).map((c) => ({
+        conceptKey: c.concept_key ?? "activity",
+        label: c.label,
+        symbol: c.symbol ?? "□",
+        minDurationSeconds: c.min_duration_seconds ?? 0,
+        estimatedDurationMinutes: c.estimated_duration_minutes ?? null,
+      })),
+    });
+    await updateSavedRoutine(accessToken, {
+      savedRoutineId,
+      name: parent.label,
+      symbol: parent.symbol ?? undefined,
+      routineColor: parent.routine_color ?? undefined,
+    });
+  }
+  const propagated = await propagateSavedRoutine(accessToken, {
+    savedRoutineId,
+    targets: { templates: true, futureDays: true, today: false },
+    skipItemId: parent.id,
+  });
+  return { ...propagated, savedRoutineId };
 }

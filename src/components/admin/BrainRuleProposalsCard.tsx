@@ -68,8 +68,8 @@ export function BrainRuleProposalsCard({ isSuperAdmin }: { isSuperAdmin: boolean
 
   if (loading) {
     return (
-      <section className="rounded-3xl border border-border bg-card p-4">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <section className="rounded-3xl border border-border glass-slate p-4">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("settings:agent.proposals.loading")}
         </div>
       </section>
@@ -77,23 +77,21 @@ export function BrainRuleProposalsCard({ isSuperAdmin }: { isSuperAdmin: boolean
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-4 space-y-3">
+    <section className="rounded-3xl border border-border glass-slate p-4 space-y-3">
       <header className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
           <Lightbulb className="h-4 w-4" />
         </div>
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-foreground">
             {t("settings:agent.proposals.title")}
           </h3>
-          <p className="text-xs text-muted-foreground">
-            {t("settings:agent.proposals.subtitle")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("settings:agent.proposals.subtitle")}</p>
         </div>
       </header>
 
       {!rows || rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-background/60 p-3 text-xs text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border bg-background/60 p-3 text-sm text-muted-foreground">
           {t("settings:agent.proposals.empty")}
         </p>
       ) : (
@@ -101,16 +99,19 @@ export function BrainRuleProposalsCard({ isSuperAdmin }: { isSuperAdmin: boolean
           {rows.map((p) => {
             const entries = Object.entries(p.proposed_patch ?? {});
             return (
-              <li key={p.id} className="rounded-xl border border-border bg-background/60 p-3 space-y-2">
+              <li
+                key={p.id}
+                className="rounded-xl border border-border bg-background/60 p-3 space-y-2"
+              >
                 {p.rationale ? (
-                  <p className="text-[13px] leading-5 text-foreground">{p.rationale}</p>
+                  <p className="text-sm leading-5 text-foreground">{p.rationale}</p>
                 ) : null}
                 {entries.length > 0 ? (
                   <ul className="space-y-1">
                     {entries.map(([k, v]) => (
                       <li
                         key={k}
-                        className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2 py-1 text-[12px]"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2 py-1 text-sm"
                       >
                         <span className="text-muted-foreground">
                           {t(FIELD_LABEL_KEY[k] ?? k, { defaultValue: k })}
@@ -153,7 +154,7 @@ export function BrainRuleProposalsCard({ isSuperAdmin }: { isSuperAdmin: boolean
                     </AsyncButton>
                   </div>
                 ) : (
-                  <p className="pt-1 text-[11px] text-muted-foreground">
+                  <p className="pt-1 text-sm text-muted-foreground">
                     {t("settings:agent.proposals.adminOnly")}
                   </p>
                 )}

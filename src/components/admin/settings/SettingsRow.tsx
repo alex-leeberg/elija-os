@@ -1,13 +1,19 @@
 import { ChevronRight, type LucideIcon } from "lucide-react";
+
+import { lightHueClass, type LightHue } from "@/components/ui/light-drawer";
 import { cn } from "@/lib/utils";
 
 /**
- * Apple iOS Settings-style list row.
- * Tinted square icon + title + optional trailing value/badge + chevron.
+ * Apple iOS Settings-style list row: pastel icon tile in the row's own
+ * signature hue (or an avatar), title, optional trailing value, chevron.
+ * The same hue colours the drawer the row opens.
+ *
+ * Accessibility floors: 44px+ row, `text-base` title, visible focus ring.
  */
 export function SettingsRow({
   icon: Icon,
-  iconClassName,
+  hue = "slate",
+  avatar,
   title,
   subtitle,
   trailing,
@@ -17,6 +23,10 @@ export function SettingsRow({
   noChevron = false,
 }: {
   icon: LucideIcon;
+  hue?: LightHue;
+  /** Replaces the icon tile (e.g. the child's round photo). */
+  avatar?: React.ReactNode;
+  /** @deprecated colour comes from `hue`. */
   iconClassName?: string;
   title: string;
   subtitle?: string;
@@ -32,32 +42,30 @@ export function SettingsRow({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
-        "hover:bg-accent/40 active:bg-accent/60 disabled:opacity-50 disabled:cursor-not-allowed",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "focus-ring flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors",
+        "hover:bg-white/50 active:bg-white/70 disabled:opacity-50 disabled:cursor-not-allowed",
       )}
     >
-      <span
-        className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
-          iconClassName,
-        )}
-      >
-        <Icon className="h-4 w-4" aria-hidden />
-      </span>
+      {avatar ?? (
+        <span
+          aria-hidden
+          className={cn(
+            "settings-hue-chip inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl [&_svg]:h-5 [&_svg]:w-5",
+            lightHueClass(hue),
+          )}
+        >
+          <Icon />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-foreground">{title}</span>
+        <span className="block truncate text-base font-medium text-slate-900">{title}</span>
         {subtitle ? (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{subtitle}</span>
+          <span className="mt-0.5 block truncate text-sm text-slate-600">{subtitle}</span>
         ) : null}
       </span>
       {badge ? <span className="shrink-0">{badge}</span> : null}
-      {trailing ? (
-        <span className="shrink-0 text-sm text-muted-foreground">{trailing}</span>
-      ) : null}
-      {!noChevron ? (
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden />
-      ) : null}
+      {trailing ? <span className="shrink-0 text-base text-slate-600">{trailing}</span> : null}
+      {!noChevron ? <ChevronRight className="h-5 w-5 shrink-0 text-slate-500" aria-hidden /> : null}
     </button>
   );
 }

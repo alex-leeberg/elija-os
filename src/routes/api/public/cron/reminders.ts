@@ -7,9 +7,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 
+import { assertCronCaller } from "@/server/cronAuth.server";
+
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { withGoalRun } from "@/server/agentWatchdog.server";
 import { resolveReminderPhones } from "@/server/outboundSms.logic";
+import { isSandboxBlocked } from "@/lib/demo/sandboxPolicy";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
 
@@ -73,6 +76,8 @@ export const Route = createFileRoute("/api/public/cron/reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const denied = await assertCronCaller(request);
+        if (denied) return denied;
         const wrapped = await withGoalRun("custom_reminders", async () => {
           const client = supabaseAdmin as any;
 
@@ -143,7 +148,7 @@ export const Route = createFileRoute("/api/public/cron/reminders")({
                 });
               }
               const targetPhones = resolution.phones;
-              const body = `🐻 Erinnerung: ${item.title}`;
+              const body = `Erinnerung: ${item.title}`;
 
               if (channel === "web" || channel === "both") {
                 await client
@@ -180,6 +185,7 @@ export const Route = createFileRoute("/api/public/cron/reminders")({
                   });
                 } else {
                   for (const p of targetPhones) {
+                    if (isSandboxBlocked(familyId, "sms-send")) break;
                     const res = await sendSms(p.phone_e164, p.twilio_number, body);
                     if (res.ok) {
                       smsFires++;

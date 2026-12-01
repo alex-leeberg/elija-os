@@ -20,7 +20,7 @@ function classifyView(pathname: string): ChatClientContext["view"] {
 
 /**
  * Extracts implicit UI context (route, view, focus date, selected item) so the
- * Bear-Brother chat can inject it as a system-level hint to the LLM.
+ * Bear chat can inject it as a system-level hint to the LLM.
  */
 export function useRouteContext(): ChatClientContext {
   const location = useLocation();

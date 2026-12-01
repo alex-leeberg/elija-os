@@ -60,6 +60,11 @@ type Props = {
   isFiltering: boolean;
   familyDisplayName: string;
   filterSummary?: string | null;
+  /** Controlled mode — used when the trigger lives in the header dropdown. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Hides the built-in circular trigger button (headless mode). */
+  hideTrigger?: boolean;
 };
 
 function last30Range(today: string): { fromDate: string; toDate: string } {
@@ -87,6 +92,9 @@ export function TimelineExportMenu({
   isFiltering,
   familyDisplayName,
   filterSummary,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: Props) {
   const { t, i18n } = useTranslation(["history", "common"]);
   const exportFn = useServerFn(exportTimelineCsvFn);
@@ -94,7 +102,12 @@ export function TimelineExportMenu({
     hasMedicationsExportFn ? exportTimelineMedicationsFn : medicationsExportNoop,
   );
   const [busy, setBusy] = useState<null | string>(null);
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
 
   const today = days[0]?.dayDate ?? new Date().toISOString().slice(0, 10);
 
@@ -213,20 +226,22 @@ export function TimelineExportMenu({
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <button
-          type="button"
-          aria-label={t("history:timeline.export.triggerAria", {
-            defaultValue: "Export timeline data",
-          })}
-          title={t("history:timeline.export.triggerLabel", {
-            defaultValue: "Export",
-          })}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted/40"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </DrawerTrigger>
+      {!hideTrigger && (
+        <DrawerTrigger asChild>
+          <button
+            type="button"
+            aria-label={t("history:timeline.export.triggerAria", {
+              defaultValue: "Export timeline data",
+            })}
+            title={t("history:timeline.export.triggerLabel", {
+              defaultValue: "Export",
+            })}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border glass-slate text-foreground transition-colors hover:glass-slate"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </DrawerTrigger>
+      )}
       <DrawerContent className="max-h-[85vh]">
         <div className="mx-auto w-full max-w-xl">
           <DrawerHeader className="text-left">
@@ -244,13 +259,13 @@ export function TimelineExportMenu({
             {presets.map((preset) => (
               <div
                 key={preset.id}
-                className="rounded-lg border border-border bg-card p-3"
+                className="rounded-lg border border-border glass-slate p-3"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-sm font-semibold text-foreground">
                     {preset.label}
                   </span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] tabular-nums text-foreground">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-sm tabular-nums text-foreground">
                     {preset.count}
                   </span>
                 </div>

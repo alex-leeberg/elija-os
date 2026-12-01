@@ -10,6 +10,8 @@
  * `ai_proposals` for audit + future training signal.
  */
 
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
+import { writeDayLogbookEntry } from "./logbookRow.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { composeSystemPrompt } from "./aiCore.server";
@@ -17,7 +19,7 @@ import { recordFamilyEvent } from "./familyEvents.server";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
 
 const AI_ORCHESTRATOR_MODEL = "google/gemini-3-flash-preview";
-const AI_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY_URL = AI_CHAT_URL;
 
 type ZoneKey =
   | "ground_floor"
@@ -205,7 +207,7 @@ export async function extractConceptMetadata(
   const taskPrompt = buildExtractorPrompt(input.conceptLabel || "(unnamed)", trimmed, locations);
   const { prompt: systemPrompt, coreId } = await composeSystemPrompt(admin.familyId, taskPrompt);
 
-  const aiResponse = await fetch(AI_GATEWAY_URL, {
+  const aiResponse = await aiGatewayFetch(AI_GATEWAY_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -268,7 +270,7 @@ export async function extractConceptMetadata(
         function: { name: "extract_concept_metadata" },
       },
     }),
-  });
+  }, { familyId: admin.familyId, trigger: "user" });
 
   if (aiResponse.status === 429) throw new Error("ai-orchestrator-rate-limited");
   if (aiResponse.status === 402) throw new Error("ai-orchestrator-credits-required");
@@ -415,7 +417,7 @@ export type ReplyToSmsResult = {
 
 const SMS_TASK_PROMPT = `# TASK: REPLY TO INBOUND SMS
 
-You are receiving a text message from one of Elija's parents/caregivers on
+You are receiving a text message from one of the child's parents/caregivers on
 their personal phone. They might be:
 - logging the day's mood / sleep ("slept badly", "great morning, mood 4/5")
 - logging a notable moment ("meltdown at the supermarket", "ate a full lunch")
@@ -435,7 +437,7 @@ worth keeping, call ONE tool:
   rating (e.g. "meltdown at the supermarket", "first time tied his shoes").
 
 After a tool call, the system will run it and you will produce a SHORT
-TwiML-friendly confirmation in your bear-brother voice (e.g. "Noted — sleep
+TwiML-friendly confirmation in your bear voice (e.g. "Noted — sleep
 2/5, mood 3. I am watching over him.").
 
 If the message is just a question or chitchat, do NOT call a tool — just reply.
@@ -444,7 +446,7 @@ If the message is just a question or chitchat, do NOT call a tool — just reply
 - Reply in ONE SMS. Hard limit: 320 characters. Aim for under 160.
 - No markdown, no bullet points, no emoji unless the parent used one first.
 - Mirror the parent's language (DE/EN). If unclear, use English.
-- Always sound like the bear-brother: warm, short, present, never clinical.
+- Always sound like the bear: warm, short, present, never clinical.
 `;
 
 const SMS_TOOLS = [
@@ -453,7 +455,7 @@ const SMS_TOOLS = [
     function: {
       name: "log_daily_entry",
       description:
-        "Upsert today's daily logbook entry for Elija (sleep + mood + notes). Use when the parent reports the day's overall state.",
+        "Upsert today's daily logbook entry for the child (sleep + mood + notes). Use when the parent reports the day's overall state.",
       parameters: {
         type: "object",
         properties: {
@@ -534,49 +536,18 @@ async function executeSmsTool(
       typeof call.args.notes === "string" ? call.args.notes.trim() : "";
     const entryDate = todayIsoDate();
 
-    const { data: existing } = await client
-      .from("daily_logbook_entries")
-      .select("id")
-      .eq("family_id", ctx.familyId)
-      .eq("entry_date", entryDate)
-      .eq("is_deleted", false)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const payload: Record<string, unknown> = {
-      family_id: ctx.familyId,
-      entry_date: entryDate,
-      updated_by: ctx.userId,
-    };
-    if (sleepRating !== null) payload.sleep_rating = sleepRating;
-    if (moodRating !== null) payload.mood_rating = moodRating;
-    if (notes) payload.notes = notes;
-
-    let entryId: string | null = existing?.id ?? null;
-    let isNew = false;
-    if (existing?.id) {
-      await client
-        .from("daily_logbook_entries")
-        .update(payload)
-        .eq("id", existing.id)
-        .eq("family_id", ctx.familyId);
-    } else {
-      isNew = true;
-      const { data: created, error } = await client
-        .from("daily_logbook_entries")
-        .insert({ ...payload, created_by: ctx.userId })
-        .select("id")
-        .single();
-      if (error) {
+    const { id: entryId, isNew, error: writeErr } = await writeDayLogbookEntry(
+      client,
+      { familyId: ctx.familyId, userId: ctx.userId, dayKey: entryDate },
+      { sleepRating, moodRating, notes: notes || null },
+    );
+    if (writeErr) {
         return {
           toolName: call.name,
           ok: false,
           message: "Could not save daily logbook entry.",
           payload: { sleepRating, moodRating, notes, entryDate },
         };
-      }
-      entryId = created?.id ?? null;
     }
 
     const summary = `SMS log (${entryDate})${
@@ -691,7 +662,7 @@ export async function replyToSms(input: ReplyToSmsInput): Promise<ReplyToSmsResu
   const toolResults: SmsToolResult[] = [];
 
   async function callGateway(includeTools: boolean) {
-    return fetch(AI_GATEWAY_URL, {
+    return aiGatewayFetch(AI_GATEWAY_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -702,7 +673,7 @@ export async function replyToSms(input: ReplyToSmsInput): Promise<ReplyToSmsResu
         messages,
         ...(includeTools ? { tools: SMS_TOOLS, tool_choice: "auto" } : {}),
       }),
-    });
+    }, { familyId: input.familyId, moduleSlug: "bear_chat", trigger: "user" });
   }
 
   try {
@@ -715,7 +686,7 @@ export async function replyToSms(input: ReplyToSmsInput): Promise<ReplyToSmsResu
         statusText: first.statusText,
       });
       if (status === 429)
-        replyText = "I'm a little overloaded — try again in a minute. 🐻";
+        replyText = "I'm a little overloaded — try again in a minute.";
       else if (status === 402)
         replyText = "ElijaOS AI is out of credits for now. Please check the app.";
     } else {
@@ -775,7 +746,7 @@ export async function replyToSms(input: ReplyToSmsInput): Promise<ReplyToSmsResu
           });
         }
 
-        // Round 2 — bear-brother confirmation, no further tools.
+        // Round 2 — bear confirmation, no further tools.
         const second = await callGateway(false);
         if (second.ok) {
           const data2 = (await second.json()) as {
@@ -784,10 +755,10 @@ export async function replyToSms(input: ReplyToSmsInput): Promise<ReplyToSmsResu
           const raw2 = data2.choices?.[0]?.message?.content?.trim();
           if (raw2) replyText = truncateSmsBody(raw2);
           else if (toolResults.every((r) => r.ok))
-            replyText = "Noted in his history. I am watching over him. 🐻";
+            replyText = "Noted in his history. I am watching over him.";
         } else {
           replyText = toolResults.every((r) => r.ok)
-            ? "Noted in his history. I am watching over him. 🐻"
+            ? "Noted in his history. I am watching over him."
             : "I tried to log that but something failed. Please try in the app.";
         }
       } else {

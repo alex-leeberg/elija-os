@@ -1,0 +1,77 @@
+{
+  "page": {
+    "eyebrow": "Trust & Security",
+    "title": "Security and privacy at Elija OS",
+    "subtitle": "Elija OS handles the most sensitive data a family has. This page is maintained by the Elija OS team and explains, in plain language, the controls that are switched on today.",
+    "disclaimer": "This page is app-owned editable content, not an independent audit or certification. It describes controls implemented in Elija OS and capabilities provided by our hosting platform. Responsibility is shared: we operate the app, our platform provider operates the infrastructure, and you control what you enter.",
+    "updated": "Last reviewed: September 2026",
+    "backHome": "Back to app"
+  },
+  "pillars": {
+    "tenant": {
+      "title": "Isolated family data",
+      "body": "Every row of data carries a family_id. Database-level Row Level Security policies allow a signed-in account to read or write only rows belonging to its own family — the filter lives in the database, not in app code, so a bug in the UI cannot widen it.",
+      "bullets": [
+        "Row Level Security enabled on all family-scoped tables",
+        "Server-side requests act as the signed-in user, never as an admin key",
+        "An automated hourly canary runs unfiltered queries and alerts if a single foreign row ever becomes visible"
+      ]
+    },
+    "autonomy": {
+      "title": "Data autonomy (GDPR Art. 15 & 17)",
+      "body": "You can export or erase your family's data yourself, from inside the app, without writing us an email.",
+      "bullets": [
+        "One-tap export of every family-scoped table as a downloadable archive",
+        "Self-service account erasure with a typed confirmation",
+        "30-day grace period after erasure, then permanent deletion by an automated job"
+      ]
+    },
+    "recovery": {
+      "title": "Backups and disaster recovery",
+      "body": "Data loss is treated as a first-class risk, not an afterthought.",
+      "bullets": [
+        "Point-in-time recovery on the managed database",
+        "Independent weekly off-instance backups of database and files",
+        "Automated freshness and content checks that verify backups actually contain your core records"
+      ]
+    },
+    "encryption": {
+      "title": "Encryption",
+      "body": "Data is encrypted in transit (TLS) and at rest on the managed platform. The most sensitive free-text fields get an additional layer.",
+      "bullets": [
+        "Field-level encryption for caregiver phone numbers, emergency contacts and clinical notes",
+        "The encryption key is held in server-side secrets, never in the database",
+        "Admin master PIN stored as a bcrypt hash (cost 12) with rate-limited attempts"
+      ]
+    },
+    "ai-privacy": {
+      "title": "AI & privacy",
+      "body": "Before any text reaches the AI, a filter replaces names, phone numbers and addresses with placeholders. The AI never learns who your child is.",
+      "bullets": [
+        "Every AI call passes through a single filter — names, phone numbers and addresses are replaced with placeholders",
+        "The AI's answer restores the real name only on your device",
+        "An automated test flags any AI call that bypasses the filter",
+        "We read documents ourselves — only the anonymized text reaches the AI, never the PDF file",
+        "Your own protected-words list for nicknames, school or therapist",
+        "Scanned pages without text only reach the AI with your one-by-one approval"
+      ]
+    },
+    "changes": {
+      "title": "Safe changes",
+      "body": "Elija OS is built and shipped by a small team, so change safety is automated.",
+      "bullets": [
+        "Destructive database statements are blocked unless explicitly annotated",
+        "New sensitive columns must declare that access rules cover them",
+        "Cross-tenant isolation tests run before changes go out",
+        "New or risky features can be enabled per family behind feature flags"
+      ]
+    },
+    "contact": {
+      "title": "Reporting a problem",
+      "body": "If you believe you found a vulnerability or a data issue, contact us and we will respond. Please do not test against other families' accounts.",
+      "bullets": [
+        "Security contact: security@elija.life"
+      ]
+    }
+  }
+}

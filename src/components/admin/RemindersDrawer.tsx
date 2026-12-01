@@ -205,7 +205,7 @@ export function RemindersDrawer({
           <div className="flex flex-col gap-6">
             {buckets.map((bucket) => (
               <section key={bucket.label} className="flex flex-col gap-2">
-                <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 className="px-1 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   {bucket.label}
                 </h3>
                 <ul className="flex flex-col gap-2">
@@ -213,7 +213,7 @@ export function RemindersDrawer({
                     <li
                       key={r.id}
                       className={cn(
-                        "rounded-2xl border border-border bg-card p-3 shadow-sm transition-opacity",
+                        "rounded-2xl border border-border glass-slate p-3 shadow-sm transition-opacity",
                         busyId === r.id && "opacity-60",
                       )}
                     >
@@ -222,12 +222,12 @@ export function RemindersDrawer({
                           <p className="truncate text-sm font-medium text-foreground">
                             {r.title}
                           </p>
-                          <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
                             <Clock3 className="h-3 w-3" aria-hidden="true" />
                             {formatWhen(r)}
                           </p>
                           {r.notes && (
-                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                               {r.notes}
                             </p>
                           )}
@@ -250,7 +250,7 @@ export function RemindersDrawer({
                           variant="outline"
                           disabled={busyId === r.id}
                           onClick={() => handleSnooze(r, 15)}
-                          className="h-7 rounded-full px-2.5 text-xs"
+                          className="h-7 rounded-full px-2.5 text-sm"
                         >
                           <Clock3 className="mr-1 h-3 w-3" /> 15m
                         </Button>
@@ -260,7 +260,7 @@ export function RemindersDrawer({
                           variant="outline"
                           disabled={busyId === r.id}
                           onClick={() => handleSnooze(r, 60)}
-                          className="h-7 rounded-full px-2.5 text-xs"
+                          className="h-7 rounded-full px-2.5 text-sm"
                         >
                           1h
                         </Button>
@@ -270,7 +270,7 @@ export function RemindersDrawer({
                           variant="outline"
                           disabled={busyId === r.id}
                           onClick={() => handleSnooze(r, 60 * 3)}
-                          className="h-7 rounded-full px-2.5 text-xs"
+                          className="h-7 rounded-full px-2.5 text-sm"
                         >
                           3h
                         </Button>
@@ -280,7 +280,7 @@ export function RemindersDrawer({
                           variant="outline"
                           disabled={busyId === r.id}
                           onClick={() => handleSnooze(r, 60 * 24)}
-                          className="h-7 rounded-full px-2.5 text-xs"
+                          className="h-7 rounded-full px-2.5 text-sm"
                         >
                           <MoonStar className="mr-1 h-3 w-3" /> Tomorrow
                         </Button>

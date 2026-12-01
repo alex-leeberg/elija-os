@@ -1,0 +1,131 @@
+{
+  "science": {
+    "eyebrow": "Science Hub",
+    "title": "Die Forschung hinter Elija OS",
+    "intro": "Visuelle Struktur, Reizreduktion, Routinen: was die Studienlage sagt — und wie Elija OS das im Familienalltag umsetzt.",
+    "empty": "Die ersten Beiträge erscheinen in Kürze.",
+    "back": "Zurück zur Demo",
+    "loadError": "Der Science Hub konnte gerade nicht geladen werden. Bitte lade die Seite neu."
+  },
+  "drawer": {
+    "back": "Zurück zur Übersicht",
+    "loading": "Wird geladen …"
+  },
+  "page": {
+    "draft": "Entwurf",
+    "notFound": "Seite nicht gefunden",
+    "loadError": "Diese Seite konnte nicht geladen werden. Bitte neu laden.",
+    "notFoundBody": "Dieser Inhalt ist noch nicht veröffentlicht oder wurde verschoben.",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "loadErrorRetry": "Diese Seite konnte gerade nicht geladen werden. Bitte lade sie neu.",
+    "notFoundShort": "Seite nicht gefunden.",
+    "allFeatures": "Alle Features"
+  },
+  "info": {
+    "studiesTitle": "Die Studien dahinter",
+    "studiesLead": "Kein Bauchgefühl: Diese Arbeiten tragen das Prinzip. Tippe, um die Zusammenfassung zu lesen."
+  },
+  "inline": {
+    "title": "Text bearbeiten",
+    "position": "Text {{index}} von {{total}}",
+    "prev": "Vorheriger Text",
+    "next": "Nächster Text",
+    "language": "Sprache",
+    "versions": "Versionen",
+    "save": "Speichern",
+    "saved": "Gespeichert – jetzt live",
+    "reset": "Original",
+    "resetDone": "Originaltext wiederhergestellt",
+    "loadError": "Text konnte nicht geladen werden.",
+    "discardConfirm": "Ungespeicherte Änderungen verwerfen?",
+    "lovableNotice": "Diesen Text pflegt Lovable mit. Deine Änderung gilt sofort als neuester Stand. Bei einer späteren Überarbeitung durch Lovable kann sie ersetzt werden – deine Fassung bleibt dann in den Versionen.",
+    "missingInLocale": "Diesen Abschnitt gibt es in dieser Sprache noch nicht.",
+    "fieldLabel": "Ganzer Text",
+    "noVersions": "Noch keine früheren Fassungen.",
+    "bySystem": "Elija OS (automatisch)",
+    "byYou": "Du",
+    "originalText": "(eingebauter Originaltext)",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "restore": "Wiederherstellen",
+    "editSelection": "Markierten Text bearbeiten",
+    "notAllowed": "Nur der Founder darf hier speichern – in der Public Demo ist das gesperrt.",
+    "saveError": "Speichern hat nicht geklappt. Bitte noch einmal versuchen.",
+    "notTranslated": "Noch nicht übersetzt: Hier steht der Text der anderen Sprache. Beim Speichern wird dieser Abschnitt in dieser Sprache angelegt.",
+    "format": {
+      "toolbar": "Formatierung",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "ref": "Bildverweis",
+      "color": "Farbmarker",
+      "paragraph": "Neuer Absatz",
+      "clear": "Formatierung entfernen",
+      "placeholder": "Text",
+      "preview": "Vorschau",
+      "tone": {
+        "gold": "Gold",
+        "alarm": "Rot-Gold (Alarm)",
+        "cyan": "Cyan / Blau",
+        "muted": "Gedämpft"
+      },
+      "quote": "Gesprochen"
+    },
+    "hidden": {
+      "hide": "Absatz verbergen",
+      "show": "Wieder einblenden",
+      "notice": "Dieser Absatz ist verborgen – Besucher sehen ihn nicht. Der Text bleibt erhalten.",
+      "pending": "Wird nach dem Speichern verborgen. Der Text bleibt erhalten.",
+      "previewHidden": "(verborgen – für Besucher unsichtbar)",
+      "prev": "Der Absatz davor ist verborgen – öffnen",
+      "next": "Der Absatz danach ist verborgen – öffnen",
+      "strip": "Verborgener Absatz – markieren zum Bearbeiten"
+    },
+    "byJson": "JSON-Import"
+  },
+  "images": {
+    "title": "Bild bearbeiten & Versionen",
+    "current": "Aktuelles Bild",
+    "earlier": "Früheres Bild",
+    "none": "Noch keine früheren Bilder. Ab jetzt wird jedes Ersetzen hier festgehalten.",
+    "restored": "Bild wiederhergestellt – jetzt live",
+    "restoreError": "Wiederherstellen hat nicht geklappt. Bitte noch einmal versuchen.",
+    "sharedSource_one": "Dieses Foto ist die gemeinsame Quelle und wird an {{count}} Stelle verwendet. Eine Änderung gilt überall.",
+    "sharedSource_other": "Dieses Foto ist die gemeinsame Quelle und wird an {{count}} Stellen verwendet. Eine Änderung gilt überall.",
+    "replaceHint": "Ein neues Bild lädst du über den Stift im Abschnitt hoch. Ersetzte Bilder werden nie gelöscht.",
+    "openVersions": "Bildversionen öffnen",
+    "editPicture": "Bild ersetzen oder Versionen öffnen",
+    "uploadTitle": "Neues Bild hochladen",
+    "uploadHint": "Wird automatisch für Retina-Displays als WebP verkleinert und optimiert. Frühere Bilder bleiben erhalten.",
+    "uploadAction": "Bild auswählen",
+    "uploading": "Wird optimiert …",
+    "uploaded": "Neues Bild gespeichert – jetzt live",
+    "uploadError": "Hochladen hat nicht geklappt. Bitte noch einmal versuchen.",
+    "uploadSaved": "Optimiert gespeichert: {{format}}, {{width}}×{{height}} px ({{size}})",
+    "resetBuiltIn": "Standardbild wiederherstellen",
+    "resetBuiltInDone": "Standardbild wieder aktiv"
+  },
+  "richRef": {
+    "left": "links im Bild",
+    "right": "rechts im Bild",
+    "center": "Bildmitte"
+  },
+  "guideJson": {
+    "open": "Texte als JSON",
+    "title": "Seitentexte als JSON",
+    "desc": "Alle Texte dieser Seite auf Deutsch und Englisch – zum Überarbeiten mit KI.",
+    "copy": "In Zwischenablage kopieren",
+    "download": "Als Datei laden",
+    "copied": "JSON kopiert",
+    "count": "{{count}} Texte auf dieser Seite",
+    "paste": "Bearbeitetes JSON hier einfügen",
+    "check": "Prüfen",
+    "apply": "{{count}} Änderungen live schalten",
+    "none": "Keine Änderungen gefunden.",
+    "unchanged": "{{count}} Texte unverändert",
+    "done": "{{count}} Texte live – im Versionsverlauf als JSON-Import markiert",
+    "failed": "Import fehlgeschlagen",
+    "errors": "Nicht übernommen – bitte prüfen:",
+    "before": "Vorher",
+    "after": "Nachher"
+  }
+}

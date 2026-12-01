@@ -1,0 +1,374 @@
+/**
+ * science-hub.css — the editorial reading surface of the Science Hub.
+ *
+ * Layer model of one card (see ScienceCardShell):
+ *   .sci-art        full-bleed artwork, blurred/scaled by --sci-veil
+ *   .sci-scrim      dark gradient guardrail so white text always reads
+ *   .sci-tint       global darkening, opacity driven by --sci-veil
+ *   .sci-seq        oversized watermark numeral
+ *   .sci-reader     full-height scroll container (text glides over the card)
+ *
+ * `--sci-veil` (0→1) is written by rAF from JS; nothing here uses React state.
+ *
+ * Never hand-write `-webkit-backdrop-filter` next to the standard property —
+ * Lightning CSS would dedupe and drop the standard one in the production build.
+ */
+
+.sci-card {
+  --sci-veil: 0;
+}
+
+/* Artwork layer: blurs and gently pushes in as the text is scrolled up. */
+.sci-art {
+  transform: scale(calc(1 + var(--sci-veil) * 0.04));
+  filter: blur(calc(var(--sci-veil) * 14px));
+  transition: filter 90ms linear;
+  will-change: filter, transform;
+}
+
+/* Contrast guardrail for generated artwork of unknown brightness. */
+.sci-scrim {
+  background: linear-gradient(
+    to bottom,
+    oklch(0.16 0.02 260 / 0) 0%,
+    oklch(0.16 0.02 260 / 0.15) 34%,
+    oklch(0.14 0.02 260 / 0.62) 62%,
+    oklch(0.09 0.015 260 / 0.9) 100%
+  );
+}
+
+/* Cover uses a taller, softer ramp so the artwork stays majestic. */
+.sci-scrim-cover {
+  background: linear-gradient(
+    to bottom,
+    oklch(0.16 0.02 260 / 0) 0%,
+    oklch(0.16 0.02 260 / 0.1) 42%,
+    oklch(0.13 0.02 260 / 0.55) 72%,
+    oklch(0.09 0.015 260 / 0.92) 100%
+  );
+}
+
+/* Cover artwork dissolves into the solid hub background at the bottom. */
+.sci-cover-fade {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--science-paper) 0%, transparent) 0%,
+    color-mix(in oklab, var(--science-paper) 45%, transparent) 55%,
+    var(--science-paper) 100%
+  );
+}
+
+/* Global darkening tied to the scroll veil. */
+.sci-tint {
+  background: oklch(0.11 0.015 260);
+  opacity: calc(var(--sci-veil) * 0.55);
+  transition: opacity 90ms linear;
+}
+
+/* Oversized editorial sequence numeral. */
+.sci-seq {
+  font-family: var(--font-display);
+  font-size: clamp(140px, 42vw, 220px);
+  font-weight: 700;
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  color: oklch(1 0 0 / 0.14);
+  text-shadow: 0 2px 24px oklch(0 0 0 / 0.25);
+}
+
+.sci-scroll-hidden {
+  scrollbar-width: none;
+}
+
+.sci-scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sci-art {
+    filter: blur(6px);
+    transform: none;
+    transition: none;
+  }
+
+  .sci-tint {
+    opacity: 0.35;
+    transition: none;
+  }
+}
+
+/* Snap tracks: gentle but mandatory, and never skipping a card on a flick.
+ * On phones the reader rail is start-aligned with an asymmetric right gutter so
+ * the next card visibly peeks; from `sm:` up it returns to a centred gallery. */
+.sci-track {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: 4vw;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sci-track > [data-card-index] {
+  scroll-snap-stop: always;
+}
+
+@media (min-width: 640px) {
+  .sci-track {
+    scroll-padding-inline: 7vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sci-track {
+    scroll-behavior: auto;
+  }
+}
+
+/* Soft edge dissolve so the rail reads as "continues off-screen".
+ * Plain class (not @utility): this file is imported by the reader module, not
+ * by the Tailwind entry stylesheet. */
+.sci-rail-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4vw,
+    black calc(100% - 3.5vw),
+    transparent 100%
+  );
+}
+
+
+@media (min-width: 640px) {
+  .sci-rail-mask {
+    mask-image: none;
+  }
+}
+
+/* Desktop-only arrows: mouse users get affordances, touch users never do. */
+.sci-arrow-layer {
+  display: none;
+}
+
+@media (pointer: fine) {
+  .sci-arrow-layer {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Founder CMS drawers — deep navy shell, white content cards.
+ *
+ * ARCHITECTURE (do not go back to per-component patches): both `.cms-shell`
+ * and `.cms-card` re-bind the *shadcn semantic tokens* locally. Every button
+ * variant, input, ring and muted label inside them therefore resolves to a
+ * legible pair automatically — there is no need to add a new selector each
+ * time a control turns up white-on-white. Contrast is a property of the
+ * surface, never of a developer remembering an override.
+ * ------------------------------------------------------------------------- */
+.cms-shell {
+  /* Navy context. */
+  --background: var(--science-band);
+  --foreground: var(--science-band-foreground);
+  --card: color-mix(in oklab, var(--science-band-foreground) 8%, var(--science-band));
+  --card-foreground: var(--science-band-foreground);
+  --popover: var(--science-band);
+  --popover-foreground: var(--science-band-foreground);
+  --primary: var(--science-band-foreground);
+  --primary-foreground: var(--science-band);
+  --secondary: color-mix(in oklab, var(--science-band-foreground) 14%, var(--science-band));
+  --secondary-foreground: var(--science-band-foreground);
+  --muted: color-mix(in oklab, var(--science-band-foreground) 12%, var(--science-band));
+  --muted-foreground: var(--science-band-muted);
+  --accent: color-mix(in oklab, var(--science-band-foreground) 16%, var(--science-band));
+  --accent-foreground: var(--science-band-foreground);
+  --border: color-mix(in oklab, var(--science-band-foreground) 20%, transparent);
+  --input: color-mix(in oklab, var(--science-band-foreground) 24%, transparent);
+  --ring: var(--science-band-muted);
+
+  background: var(--science-band);
+  color: var(--science-band-foreground);
+}
+
+.cms-shell [data-vaul-drawer] {
+  background: transparent;
+}
+
+.cms-shell .cms-title,
+.cms-shell h2,
+.cms-shell h3 {
+  color: var(--science-band-foreground);
+}
+
+.cms-shell .cms-muted,
+.cms-shell .cms-caption {
+  color: var(--science-band-muted);
+}
+
+/* The white "paper" surfaces that carry every input, prompt and content row. */
+.cms-card {
+  /* Paper context — overrides the navy bindings above for anything nested. */
+  --background: var(--science-paper);
+  --foreground: var(--science-paper-foreground);
+  --card: var(--science-paper);
+  --card-foreground: var(--science-paper-foreground);
+  --popover: var(--science-paper);
+  --popover-foreground: var(--science-paper-foreground);
+  --primary: var(--science-band);
+  --primary-foreground: var(--science-band-foreground);
+  --secondary: color-mix(in oklab, var(--science-paper-foreground) 7%, var(--science-paper));
+  --secondary-foreground: var(--science-paper-foreground);
+  --muted: color-mix(in oklab, var(--science-paper-foreground) 6%, var(--science-paper));
+  --muted-foreground: var(--science-paper-muted);
+  --accent: color-mix(in oklab, var(--science-paper-foreground) 9%, var(--science-paper));
+  --accent-foreground: var(--science-paper-foreground);
+  --border: color-mix(in oklab, var(--science-paper-foreground) 16%, transparent);
+  --input: color-mix(in oklab, var(--science-paper-foreground) 18%, transparent);
+  --ring: color-mix(in oklab, var(--science-paper-foreground) 45%, transparent);
+
+  background: var(--science-paper);
+  color: var(--science-paper-foreground);
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cms-card .cms-muted,
+.cms-card .cms-caption {
+  color: var(--science-paper-muted);
+}
+
+/* Inputs / textareas / prompt blocks inside a CMS card stay light. */
+.cms-card input,
+.cms-card textarea,
+.cms-card pre,
+.cms-card .cms-input {
+  background: var(--science-paper);
+  color: var(--science-paper-foreground);
+}
+
+.cms-card pre,
+.cms-card .cms-input,
+.cms-card input,
+.cms-card textarea {
+  border: 1px solid color-mix(in oklab, var(--science-paper-foreground) 18%, transparent);
+  border-radius: 1rem;
+}
+
+.cms-card input,
+.cms-card textarea {
+  padding: 0.625rem 0.75rem;
+}
+
+.cms-card input:focus-visible,
+.cms-card textarea:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--science-paper-foreground) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/**
+ * Disabled controls must stay VISIBLE, just inert. `opacity-50` on a white
+ * paper card fades text to an unreadable grey, so both contexts get an
+ * explicit muted surface plus a foreground above the contrast floor.
+ */
+.cms-shell button:disabled,
+.cms-shell [aria-disabled="true"],
+.cms-card button:disabled,
+.cms-card [aria-disabled="true"] {
+  opacity: 1;
+  cursor: not-allowed;
+  background: var(--muted);
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted));
+  border-color: var(--border);
+}
+
+/* The grabber handle needs to be visible on navy. */
+.cms-shell > div:first-child[class*="bg-muted"] {
+  background: color-mix(in oklab, var(--science-band-foreground) 45%, transparent);
+}
+
+/**
+ * Legible secondary button on either surface: it simply uses the local token
+ * context, so the same class works on navy and on paper.
+ */
+.cms-button {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+}
+
+.cms-button:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Field triggers (`TextDrawerField`, `SmartInput`, wheel pickers) follow the
+ * surface they sit on — no per-component override needed. */
+.cms-card [data-smart-input-trigger],
+.cms-card [data-number-field-trigger],
+.cms-card [data-text-drawer-trigger] {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+}
+
+/* Long labels must clamp instead of widening the drawer. */
+.cms-shell .cms-card button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/**
+ * Chips (taxonomy terms, export fields, formats). Token-driven, so the same
+ * class is legible on the navy shell and on a white paper card. Selection is
+ * never colour-only: surface, border and weight all change.
+ */
+.cms-chip {
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.cms-chip:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.cms-chip[aria-pressed="true"],
+.cms-chip[aria-checked="true"],
+.cms-chip[data-selected="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Nested block (per-link editor, list rows) on either surface. */
+.cms-subtle {
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Filter rails — soft edge dissolve instead of a hard vertical cut-off.
+ * The mask only engages on an edge the rail can actually scroll toward, so the
+ * first pill is never dimmed at rest. Plain classes: this file is a module
+ * stylesheet, not the Tailwind entry.
+ * ------------------------------------------------------------------------- */
+.sci-rail-fade[data-fade="right"] {
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 40px), transparent 100%);
+}
+
+.sci-rail-fade[data-fade="left"] {
+  mask-image: linear-gradient(to right, transparent 0, black 24px, black 100%);
+}
+
+.sci-rail-fade[data-fade="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 24px,
+    black calc(100% - 40px),
+    transparent 100%
+  );
+}

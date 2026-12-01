@@ -6,7 +6,7 @@
  * keep working across the tenant/kernel split.
  *
  * Geometry-first placeholders tuned to Elija OS's Apple-Premium tokens.
- * Every primitive renders the same `bg-muted/60 dark:bg-white/[0.06]` tint so
+ * Every primitive renders the same `bg-muted/60` tint so
  * dark and light surfaces feel identical, and standard radii match the
  * real components they stand in for:
  *   - chip:   rounded-full
@@ -43,7 +43,7 @@ function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "rounded-md bg-muted/60 dark:bg-white/[0.06]",
+"rounded-md bg-muted/60",
         shimmer
           ? "relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.8s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent"
           : "animate-pulse",

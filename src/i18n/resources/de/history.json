@@ -11,9 +11,10 @@
     "events_one": "{{count}} Ereignis",
     "events_other": "{{count}} Ereignisse",
     "addEntryAria": "Eintrag für {{date}} hinzufügen",
+    "openDayAria": "Tagesansicht für {{date}} öffnen",
     "empty": {
       "title": "Noch keine Ereignisse",
-      "body": "Sobald Elija einen Schritt erledigt, du eine Notiz schreibst oder die KI etwas vorschlägt, erscheint es hier. Du kannst auch rückwirkend eintragen.",
+      "body": "Sobald {{childName}} einen Schritt erledigt, du eine Notiz schreibst oder die KI etwas vorschlägt, erscheint es hier. Du kannst auch rückwirkend eintragen.",
       "logToday": "Heute eintragen"
     }
   },
@@ -81,6 +82,11 @@
     "yearAnchors": "Jahres-Anker",
     "pickDateRange": "Gültigen Zeitraum wählen (von ≤ bis).",
     "today": "Heute",
+    "live": "Live",
+    "openingLive": "Live-Ansicht wird geöffnet …",
+    "futureSection": "Zukunft",
+    "presentSection": "Gegenwart",
+    "pastSection": "Vergangenheit",
     "yesterday": "Gestern",
     "medical": "Medizin",
     "markersAria": "{{count}} Marker",
@@ -174,7 +180,48 @@
     "somatogram": "Somatogramm",
     "openSomatogram": "Somatogramm öffnen",
     "openInfo": "Info & Vorhersage öffnen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "moreActions": "Weitere Aktionen",
+    "sectionFuture": "Zukunft",
+    "sectionPresent": "Heute",
+    "sectionPast": "Langzeit-Gedächtnis",
+    "futureSubtitle": "Kommende Termine",
+    "walletSections": "Zukunft, Heute und Vergangenheit",
+    "all": "Alle",
+    "todayExpandedHint": "Kindnachrichten und Einträge bleiben in der Live-Ansicht vollständig lesbar.",
+    "todayEmpty": "Heute wurden noch keine Nachrichten oder Einträge festgehalten.",
+    "loadOlder": "Ältere Tage laden",
+    "loadingOlder": "Ältere Tage werden geladen",
+    "filters": {
+      "meltdown": "Meltdown",
+      "clinic": "Klinik",
+      "holiday": "Urlaub",
+      "document": "Dokument",
+      "medical": "Medizin",
+      "planner": "Geplant",
+      "mood": "Stimmung",
+      "sleep": "Schlaf",
+      "expand": "Filter ausklappen",
+      "collapse": "Filter einklappen",
+      "reset": "Filter zurücksetzen",
+      "deep": "{{label}} genauer filtern",
+      "matches_one": "{{count}} passender Tag",
+      "matches_other": "{{count}} passende Tage"
+    },
+    "upcoming": "Kommende Termine",
+    "gripToday": "Heute-Karte nach vorn ziehen",
+    "gripUpcoming": "Termin-Karte nach vorn ziehen",
+    "gripPast": "Verlauf-Karte nach vorn ziehen",
+    "momentsValue": "{{count}} Momente",
+    "energyValue": "Energie {{value}} %",
+    "upcomingUnnamed": "Termin",
+    "showOlderEntries": "Ältere Einträge anzeigen",
+    "noMatchesLoaded": "Noch keine passenden Tage geladen – ältere Einträge laden.",
+    "searchingArchive": "Archiv wird durchsucht …",
+    "energyReadOnly": "Energie dieses Tages, unveränderlich gespeichert.",
+    "energyUnavailable": "Keine Energiebilanz",
+    "closeHistory": "Schließen",
+    "unpinHistory": "Langzeit-Gedächtnis lösen"
   },
   "bowel": {
     "title": "Stuhlgang",
@@ -275,7 +322,7 @@
   },
   "somatogram": {
     "title": "Somatogramm",
-    "subtitle": "KiGGS-Perzentilen (P3–P97). Elijas Verlauf über der deutschen klinischen Referenz.",
+    "subtitle": "KiGGS-Perzentilen (P3–P97). {{childNamePossessive}} Verlauf über der deutschen klinischen Referenz.",
     "metricLabel": "Messwert",
     "metric": {
       "weight": "Gewicht",
@@ -285,7 +332,7 @@
     "loading": "Lade Wachstumsdaten…",
     "error": "Wachstumsdaten konnten nicht geladen werden.",
     "missingDob": "Geburtsdatum im Profil hinterlegen, um altersbezogene Perzentilen zu zeichnen.",
-    "noObservations": "Noch keine Gewichts-/Größenmessung — trage eine ein, um Elijas Kurve zu sehen.",
+    "noObservations": "Noch keine Gewichts-/Größenmessung — trage eine ein, um {{childNamePossessive}} Kurve zu sehen.",
     "chart": {
       "ageRange": "Altersbereich",
       "ageYears": "Alter (Jahre)",
@@ -382,7 +429,6 @@
     "subtitle": "Deine Daten liegen in Lovable Cloud. Hier den neuesten Stand laden.",
     "lastUpdated": "Zuletzt aktualisiert",
     "updatedPrefix": "Aktualisiert",
-
     "never": "Noch nie synchronisiert",
     "justNow": "Gerade eben",
     "secondsAgo_one": "vor {{count}} Sekunde",
@@ -406,6 +452,22 @@
     "device": "Gerät",
     "agent": "Assistent",
     "rollup": "Aufgezeichneter Wert"
+  },
+  "dayFeed": {
+    "subtitle": "Der Tag, genau wie er im Live-Bereich aussah.",
+    "filterLabel": "Ansicht wählen",
+    "empty": "An diesem Tag wurde nichts protokolliert.",
+    "filter": {
+      "all": "Alles",
+      "plan": "Plan",
+      "spoken": "Gesprochen",
+      "food": "Essen",
+      "health": "Gesundheit"
+    }
+  },
+  "upcomingMedical": {
+    "title": "Termine & Arztbriefe",
+    "subtitle": "Heute wichtig",
+    "daySubtitle": "Termine und Dokumente für diesen zukünftigen Tag."
   }
 }
-

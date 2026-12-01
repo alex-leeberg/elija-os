@@ -55,6 +55,7 @@ import {
   Pill,
   Plane,
   Plus,
+  RefreshCw,
   Puzzle,
   School,
   Shirt,
@@ -79,12 +80,14 @@ import {
   User,
   Users,
   Utensils,
+  Volume2,
   Wrench,
   X,
   type LucideProps,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_CATALOG } from "@/components/admin/iconCatalog";
 
 /**
  * Static allowlist mapping kebab-case names (stored in DB) to Lucide icon
@@ -165,10 +168,12 @@ const ICON_MAP = {
   check: Check,
   x: X,
   plus: Plus,
+  "refresh-cw": RefreshCw,
   minus: Minus,
   wrench: Wrench,
   trash: Trash,
   users: Users,
+  "volume-2": Volume2,
   user: User,
   baby: Baby,
   dog: Dog,
@@ -179,9 +184,17 @@ const ICON_MAP = {
 
 export type TagIconName = keyof typeof ICON_MAP;
 
-export const TAG_ICON_ALLOWLIST: ReadonlyArray<TagIconName> = Object.keys(
-  ICON_MAP,
-) as TagIconName[];
+/** Legacy curated names + the full central catalog (`iconCatalog.ts`). */
+const FULL_MAP: Record<string, ComponentType<LucideProps>> = {
+  ...(ICON_MAP as Record<string, ComponentType<LucideProps>>),
+  ...Object.fromEntries(ICON_CATALOG.map((e) => [e.name, e.Icon])),
+};
+
+export const TAG_ICON_ALLOWLIST: ReadonlyArray<TagIconName> = Object.keys(FULL_MAP) as TagIconName[];
+
+export function isKnownIconName(name: string | null | undefined): boolean {
+  return !!name && name.trim().toLowerCase() in FULL_MAP;
+}
 
 export const SAFE_TAG_ICONS: ReadonlyArray<TagIconName> = TAG_ICON_ALLOWLIST;
 
@@ -203,7 +216,7 @@ export function LucideDynamicIcon({
   ...props
 }: LucideDynamicIconProps) {
   const key = (name ?? "").trim().toLowerCase();
-  const Icon = (ICON_MAP as Record<string, ComponentType<LucideProps>>)[key];
+  const Icon = FULL_MAP[key];
   if (!Icon) return <>{fallback}</>;
   return <Icon className={cn(className)} {...props} />;
 }
@@ -226,7 +239,7 @@ export function TagOrSymbolIcon({
   glyphClassName?: string;
 }) {
   const key = (name ?? "").trim().toLowerCase();
-  const isLucide = key in (ICON_MAP as Record<string, unknown>);
+  const isLucide = key in FULL_MAP;
   if (isLucide) {
     return <LucideDynamicIcon name={key} className={className} {...props} />;
   }

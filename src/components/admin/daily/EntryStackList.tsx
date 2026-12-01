@@ -29,7 +29,7 @@ export type EntryStackListProps = {
 export function EntryStackList({ entries, onEdit, emptyLabel, className }: EntryStackListProps) {
   if (entries.length === 0) {
     return emptyLabel ? (
-      <p className={cn("text-xs text-muted-foreground", className)}>{emptyLabel}</p>
+      <p className={cn("text-sm text-muted-foreground", className)}>{emptyLabel}</p>
     ) : null;
   }
 
@@ -45,7 +45,7 @@ export function EntryStackList({ entries, onEdit, emptyLabel, className }: Entry
               type={interactive ? "button" : undefined}
               onClick={interactive ? () => onEdit?.(entry) : undefined}
               className={cn(
-                "flex w-full items-center gap-2 rounded-xl border border-border/60 bg-card px-2.5 py-1.5 text-left text-xs",
+                "flex w-full items-center gap-2 rounded-xl border border-border/60 glass-slate px-2.5 py-1.5 text-left text-sm",
                 interactive && "transition-colors hover:bg-accent",
               )}
             >
@@ -53,7 +53,7 @@ export function EntryStackList({ entries, onEdit, emptyLabel, className }: Entry
                 {entry.avatarUrl ? (
                   <AvatarImage src={entry.avatarUrl} alt={entry.createdByName ?? ""} />
                 ) : null}
-                <AvatarFallback className="text-[10px]">{initial}</AvatarFallback>
+                <AvatarFallback className="text-sm">{initial}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium text-foreground">
@@ -62,7 +62,7 @@ export function EntryStackList({ entries, onEdit, emptyLabel, className }: Entry
                 <div className="truncate text-muted-foreground">{entry.summary}</div>
               </div>
               {entry.meta ? (
-                <span className="shrink-0 text-[10px] text-muted-foreground">{entry.meta}</span>
+                <span className="shrink-0 text-sm text-muted-foreground">{entry.meta}</span>
               ) : null}
             </Tag>
           </li>

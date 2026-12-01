@@ -3,6 +3,7 @@ import { Loader2, Check } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { BearBrandMark } from "@/components/branding/BearBrandMark";
 
 export type SaveFeedbackState = "idle" | "saving" | "bear" | "done" | "error";
 
@@ -20,7 +21,7 @@ export type SaveFeedbackBadgeProps = {
 };
 
 /**
- * State machine: idle → saving (spinner) → bear (🐻, 700ms) → done (✅ + avatar).
+ * State machine: idle → saving (spinner) → bear logo (700ms) → done (check + avatar).
  * Pure presentational; the parent owns the state transitions, but we self-advance
  * the `bear → done` step on a timer if `onBearHoldComplete` is provided.
  */
@@ -69,7 +70,7 @@ export function SaveFeedbackBadge({
         role="status"
         aria-label="Save failed"
         className={cn(
-          "inline-flex h-6 items-center rounded-full bg-destructive/10 px-2 text-xs font-semibold text-destructive",
+          "inline-flex h-6 items-center rounded-full bg-destructive/10 px-2 text-sm font-semibold text-destructive",
           className,
         )}
       >
@@ -88,7 +89,7 @@ export function SaveFeedbackBadge({
           className,
         )}
       >
-        🐻
+        <BearBrandMark size={24} shape="circle" />
       </span>
     );
   }
@@ -100,14 +101,14 @@ export function SaveFeedbackBadge({
       role="status"
       aria-label={`Saved by ${adminName ?? "admin"}`}
       className={cn(
-        "inline-flex h-6 animate-fade-in items-center gap-1.5 rounded-full bg-primary/10 pl-1.5 pr-2 text-xs font-medium text-primary",
+        "inline-flex h-6 animate-fade-in items-center gap-1.5 rounded-full bg-primary/10 pl-1.5 pr-2 text-sm font-medium text-primary",
         className,
       )}
     >
       <Check className="h-3 w-3" strokeWidth={3} />
       <Avatar className="h-4 w-4">
         {adminAvatarUrl ? <AvatarImage src={adminAvatarUrl} alt={adminName ?? ""} /> : null}
-        <AvatarFallback className="text-[8px]">{initial}</AvatarFallback>
+        <AvatarFallback className="text-sm">{initial}</AvatarFallback>
       </Avatar>
     </span>
   );

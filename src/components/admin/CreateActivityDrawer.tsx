@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { requestContentTranslation } from "@/lib/i18n/requestTranslation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +17,7 @@ import {
 import { listAdminLocations } from "@/server/adminLocations.functions";
 import { createAdminActivityConcept } from "@/server/adminSymbols.functions";
 import { listFamilyConceptsForPickerFn } from "@/server/dayTemplates.functions";
+import { SmartInput } from "@/components/ui/smart-input";
 
 export type CreatedConcept = { id: string; label: string };
 
@@ -25,6 +27,8 @@ type Props = {
   getAccessToken: () => Promise<string>;
   defaultLabel?: string;
   onCreated: (concept: CreatedConcept) => void;
+  /** Extra classes for the sheet, e.g. a higher layer above the kid view. */
+  contentClassName?: string;
 };
 
 const ENERGY = ["charge", "drain", "neutral"] as const;
@@ -36,6 +40,7 @@ export function CreateActivityDrawer({
   getAccessToken,
   defaultLabel,
   onCreated,
+  contentClassName,
 }: Props) {
   const createFn = useServerFn(createAdminActivityConcept);
   const listConceptsFn = useServerFn(listFamilyConceptsForPickerFn);
@@ -90,6 +95,7 @@ export function CreateActivityDrawer({
           ? null
           : Math.max(0, Math.min(1440, parseInt(estParsed, 10) || 0));
 
+      requestContentTranslation(); // after the save below settles, the sweep translates it
       await createFn({
         data: {
           accessToken: token,
@@ -131,7 +137,7 @@ export function CreateActivityDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent side="right" className={`w-full overflow-y-auto sm:max-w-md ${contentClassName ?? ""}`}>
         <SheetHeader>
           <SheetTitle>New activity</SheetTitle>
           <SheetDescription>
@@ -142,12 +148,12 @@ export function CreateActivityDrawer({
         <div className="mt-4 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="ca-label">Title</Label>
-            <Input
+            <SmartInput
               id="ca-label"
               value={label}
-              onChange={(e) => setLabel(e.target.value.slice(0, 120))}
+              onChange={(next) => setLabel(next.slice(0, 120))}
               placeholder="Morning routine"
-              autoFocus
+              title="Title"
             />
           </div>
 
@@ -159,7 +165,7 @@ export function CreateActivityDrawer({
                   key={e}
                   type="button"
                   onClick={() => setEnergyImpact(e)}
-                  className={`flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${
+                  className={`flex-1 rounded-full border px-3 py-1.5 text-sm font-semibold capitalize ${
                     energyImpact === e
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-accent"
@@ -179,7 +185,7 @@ export function CreateActivityDrawer({
                   key={n}
                   type="button"
                   onClick={() => setCognitiveLoadInt(n)}
-                  className={`flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                  className={`flex-1 rounded-full border px-3 py-1.5 text-sm font-semibold ${
                     cognitiveLoadInt === n
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-accent"

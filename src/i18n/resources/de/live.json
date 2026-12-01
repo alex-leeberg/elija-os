@@ -1,4 +1,38 @@
 {
+  "streak": {
+    "title": "Durchklick-Schutz",
+    "banner": "Hui, {{count}} Karten in {{seconds}} Sek. abgehakt – haben wir etwas übersprungen?",
+    "rewind": "Zurückdrehen",
+    "review": "Prüfen",
+    "detected": "Schnelles Abhaken in der Kinderansicht erkannt.",
+    "description": "Stiller Schutz vor versehentlich übersprungenen Aktivitäten.",
+    "remaining": "Mindestzeit · noch {{seconds}} Sek.",
+    "expired": "Mindestzeit abgelaufen · Hinweis bleibt zum Prüfen",
+    "restoreHint": "Die Karten werden an ihrem ursprünglichen Platz wieder geöffnet – vor der jetzigen Aktivität. Nichts wird kopiert oder gelöscht.",
+    "restore": "{{count}} Karten zurückholen",
+    "keep": "War absichtlich · Schutz aufheben",
+    "enabled": "Durchklick-Schutz aktiv",
+    "on": "An",
+    "off": "Aus",
+    "rule": "Standardmäßig an. Drei Karten in Folge in unter 40 Sekunden: Die nächste Karte erhält 60 Sekunden Mindestzeit. Haken und Herunterziehen sind gesperrt. Ohne Ansage. Im Pro-Modus ausgenommen. Ausschalten hebt die Schutzsperre auf, nicht die selbst eingestellte Mindestzeit.",
+    "failed": "Nicht gespeichert. Bitte erneut versuchen."
+  },
+  "commandBar": {
+    "live": "Live",
+    "phase": {
+      "earlier": "Zuvor",
+      "now": "Jetzt",
+      "forecast": "Vorhersage"
+    },
+    "energyCurrent": "Energie aktuell: {{value}} Prozent",
+    "energyPreview": "Energie bei {{label}}: {{value}} Prozent",
+    "energyDetails": "Energie von {{childName}}",
+    "addActivity": "Aktivität hinzufügen",
+    "kidView": "Zur Kinderansicht",
+    "energy": "Energie",
+    "kidViewShort": "Kinder",
+    "kidViewNamed": "Zur Ansicht von {{name}}"
+  },
   "calendar": {
     "trigger": "Geteilter Kalender",
     "tapToView": "Tippen für heute",
@@ -10,7 +44,7 @@
   },
   "routing": {
     "title": "Live Plan",
-    "subtitle": "Jede Änderung erscheint sofort auf Elijas iPad.",
+    "subtitle": "Jede Änderung erscheint sofort auf {{childNamePossessive}} iPad.",
     "actions": "Plan-Aktionen",
     "loadTemplate": "Vorlage laden",
     "generateAi": "KI-Entwurf erstellen",
@@ -27,11 +61,11 @@
   "engine": {
     "menuTitle": "Tages-Engine",
     "noTemplates": "Noch keine Standardtage",
-    "aiFillGaps": "🐻 Lücken mit KI füllen",
+    "aiFillGaps": "Lücken mit KI füllen",
     "applyingTemplate": "Wende Vorlage „{{name}}“ an…",
     "templateApplied": "Vorlage angewendet · {{preserved}} behalten, {{inserted}} eingefügt",
     "templateFailed": "Vorlage konnte nicht angewendet werden",
-    "aiFilling": "🐻 Fülle Lücken…",
+    "aiFilling": "Fülle Lücken…",
     "aiFilled": "KI hat {{inserted}} Lücke(n) gefüllt · {{rejected}} außerhalb der Fenster abgelehnt",
     "aiUnknownConcepts": "KI schlug {{count}} unbekannte Konzept(e) vor und übersprang sie: {{keys}}",
     "aiFailed": "KI-Lückenfüllung fehlgeschlagen",
@@ -52,7 +86,7 @@
     "cancel": "Abbrechen"
   },
   "gapFill": {
-    "button": "🐻 Lücke füllen",
+    "button": "Lücke füllen",
     "loading": "Fülle…"
   },
   "device": {
@@ -120,7 +154,7 @@
     "description": "Heute erledigte Schritte. Tippe „Rückgängig“, um einen Schritt zurück in die Warteschlange zu legen.",
     "empty": "Noch nichts erledigt."
   },
-  "upNext": "Als nächstes auf Elijas iPad",
+  "upNext": "Als nächstes auf {{childNamePossessive}} iPad",
   "replan": {
     "locked": "Heute ist gesperrt. Vor dem Neuplanen entsperren.",
     "success": "Tag um erledigte Schritte neu geplant",
@@ -129,7 +163,7 @@
   "staging": {
     "aiTitle": "KI-Entwurf vorbereiten",
     "templateTitle": "Vorlage vorbereiten",
-    "descriptionPrefix": "Vorschlag prüfen. Nichts erreicht Elijas iPad, bis du auf ",
+    "descriptionPrefix": "Vorschlag prüfen. Nichts erreicht {{childNamePossessive}} iPad, bis du auf ",
     "descriptionAction": "In Live-Tag übernehmen",
     "descriptionSuffix": " tippst.",
     "pickTemplate": "Vorlage wählen",
@@ -155,7 +189,11 @@
   "offline": {
     "kidIndicator": "Offline – nutzt zwischengespeicherten Plan",
     "adultBadgeStale": "Snapshot veraltet ({{ago}})",
-    "adultBadgeFresh": "Snapshot frisch ({{ago}})"
+    "adultBadgeFresh": "Snapshot frisch ({{ago}})",
+    "readyAria": "Offline bereit: alles auf dem Gerät",
+    "loadingAria": "Offline-Vorrat: {{percent}} % geladen",
+    "dividerAria": "Offline-Status zeigen",
+    "proOffline": "Offline · Plan geschützt"
   },
   "completedStrip": {
     "label": "heute erledigt",
@@ -170,6 +208,870 @@
     "copyFailed": "Konnte nicht kopiert werden"
   },
   "kiosk": {
-    "exitToAdmin": "Halten oder 8× tippen, um zum Admin zu wechseln"
+    "exitToAdmin": "Halten oder 8× tippen, um zum Admin zu wechseln",
+    "reloadDay": "Tag neu laden",
+    "reloadOffline": "Offline – später erneut",
+    "completeActivity": "{{label}} als erledigt markieren",
+    "completionFailed": "Das hat nicht geklappt. Versuch es noch einmal."
+  },
+  "kidChoice": {
+    "veto": "Etwas anderes machen",
+    "flowTitle": "Was tut dir jetzt gut?"
+  },
+  "kidPause": {
+    "title": "Was brauchst du jetzt?",
+    "talk": "Etwas sagen",
+    "parents": "Mama oder Papa"
+  },
+  "kidControls": {
+    "pause": "Pause und sprechen",
+    "play": "Weitermachen",
+    "skip": "Erledigt",
+    "continue": "Doch weitermachen",
+    "later": "Später machen",
+    "laterFailed": "Das hat nicht geklappt. Sag es Mama oder Papa.",
+    "timer": "Warte noch",
+    "locked": "Mama oder Papa fragen",
+    "flow": "Flow-Zeit",
+    "startNight": "Nachtmodus starten"
+  },
+  "kidTheme": {
+    "open": "Andere Bilder",
+    "title": "Andere Bilder",
+    "switching": "Bilder werden gewechselt …"
+  },
+  "voice": {
+    "toggleOn": "Bär-Stimme an",
+    "toggleOff": "Bär-Stimme aus"
+  },
+  "kidMessages": {
+    "queueNext": "Als Nächstes einplanen",
+    "queuedNext": "Kommt als Nächstes: {{label}}",
+    "queueFailed": "Konnte nicht eingeplant werden",
+    "pillTitle": "{{name}} hat etwas gesagt",
+    "drawerTitle": "Nachrichten von {{name}}",
+    "drawerDescription": "Was dein Kind in der letzten Stunde gesagt hat.",
+    "kindRefuse": "Ablehnung",
+    "kindWant": "Wunsch",
+    "urgent": "Bitte jetzt hinschauen",
+    "important": "Wichtiger Hinweis",
+    "dismissOne": "Nachricht ausblenden",
+    "dismissAll": "Alle gelesen",
+    "groupExpand": "Ausklappen",
+    "groupCollapse": "Einklappen",
+    "kindPause": "Pause",
+    "kindContinue": "Macht weiter",
+    "kindHelp": "Braucht Hilfe",
+    "kindDelay": "Später",
+    "kindFlow": "Flow-Zeit",
+    "moreActions": "Mehr Optionen",
+    "logFailed": "Speichern hat nicht geklappt",
+    "logAte": "{{name}} hat das gegessen",
+    "logDrank": "{{name}} hat das getrunken",
+    "loggedFood": "Essen gespeichert",
+    "loggedDrink": "Getränk gespeichert",
+    "logUndo": "Eintrag zurücknehmen",
+    "energyUndo": "Energie zurücknehmen",
+    "energyBooked": "{{value}} Energie gebucht",
+    "stackCount": "{{count}}×",
+    "stackExpand": "aufklappen",
+    "stackCollapse": "zuklappen"
+  },
+  "microSteps": {
+    "title": "Schritt für Schritt",
+    "showMe": "Zeig mir wie",
+    "close": "Schließen",
+    "back": "Zurück",
+    "energyHint": {
+      "good": "Gerade läuft es gut — das trägt ein Stück.",
+      "calm": "Hinweis: Vielleicht braucht es gerade weniger Tempo.",
+      "reduce": "Hinweis: Vielleicht gerade Reize oder Anforderungen reduzieren.",
+      "support": "Hinweis: Vielleicht braucht es gerade mehr Unterstützung.",
+      "body": "Hinweis: Bitte zuerst das Körperbedürfnis beachten.",
+      "rest": "Hinweis: Vielleicht ist jetzt eine Pause passend."
+    },
+    "next": "Weiter",
+    "finish": "Fertig",
+    "hasSteps": "Diese Aktivität hat Schritte",
+    "autoPlay": "Automatisch weiter",
+    "autoPause": "Automatik anhalten"
+  },
+  "rollover": {
+    "title": "Tageswechsel",
+    "showingToday": "Heute ist {{date}}",
+    "showingTomorrow": "Du siehst schon {{date}}",
+    "countdown": "Wechsel in {{hours}} Std {{minutes}} Min (3 Uhr Berliner Zeit)",
+    "tomorrowBadge": "morgen",
+    "tomorrowWithTemplate": "Morgen: {{template}} · {{count}} Aktivitäten",
+    "tomorrowCount": "Morgen: {{count}} Aktivitäten geplant",
+    "tomorrowEmpty": "Morgen ist noch leer",
+    "tomorrowHint": "Im Plan-Tab kannst du morgen anpassen.",
+    "viewTomorrow": "Morgigen Plan ansehen",
+    "loadTomorrowTitle": "Tag früher beenden",
+    "loadTomorrow": "Morgigen Plan laden",
+    "loadTomorrowHint": "Zeigt hier sofort den morgigen Plan. Der heutige Tag bleibt vollständig im Protokoll.",
+    "loadTomorrowBlockedEarly": "Möglich von 18 Uhr bis 2:50 Berliner Zeit",
+    "loadTomorrowBlockedEmpty": "Für morgen ist noch nichts geplant",
+    "loadTomorrowDone": "Morgiger Plan wird angezeigt",
+    "backToTodayTitle": "Zurück zum heutigen Tag",
+    "backToTodayHint": "Der Wechsel passiert sowieso um 3 Uhr Berliner Zeit.",
+    "backToToday": "Zurück zu heute",
+    "backToTodayDone": "Wieder auf dem heutigen Tag",
+    "notSignedIn": "Nicht angemeldet",
+    "demoHint": "Die Demo zeigt immer denselben kuratierten Tag.",
+    "tomorrowClearedTitle": "Morgen ist von dir geleert",
+    "tomorrowClearedHint": "Dort legt die Automatik nichts nach. Plane morgen selbst oder wähle eine Vorlage.",
+    "confirmTitle": "Jetzt auf {{date}} wechseln?",
+    "confirmBody": "Der heutige Tag wird abgeschlossen und bleibt im Verlauf erhalten. Nichts wird gelöscht. Kinderansicht und Live-Plan zeigen danach den morgigen Plan.",
+    "confirmCta": "Ja, morgigen Plan laden"
+  },
+  "talk": {
+    "speaking": "Wird gesprochen",
+    "title": "Was möchtest du sagen?",
+    "open": "Sprechen",
+    "close": "Schließen",
+    "back": "Zurück",
+    "area": {
+      "feeling": "Mir geht es …",
+      "body": "Mein Körper",
+      "food": "Ich möchte essen",
+      "wish": "Ich möchte …",
+      "people": "Menschen",
+      "topic": "Mein Thema",
+      "wrong": "Etwas stimmt nicht",
+      "repair": "Nochmal / anders",
+      "autolog": "Der Tag fragt",
+      "medicine": "Medizin",
+      "pause": "Pause & Hilfe",
+      "focus": "Focus Mode"
+    },
+    "emptyArea": "Hier ist noch nichts. Deine Eltern füllen diesen Platz.",
+    "areaUnavailable": "Das lädt gerade nicht. Versuch es später nochmal.",
+    "parentButton": "Mama und Papa",
+    "energyHint": {
+      "good": "Gerade läuft es gut — das trägt ein Stück.",
+      "calm": "Vielleicht braucht es gerade weniger Tempo.",
+      "reduce": "Vielleicht gerade Reize oder Anforderungen reduzieren.",
+      "support": "Vielleicht braucht es gerade mehr Unterstützung.",
+      "body": "Bitte zuerst das Körperbedürfnis beachten.",
+      "rest": "Vielleicht ist jetzt eine Pause passend."
+    },
+    "energy": {
+      "undo": "Zurücknehmen",
+      "undone": "Zurückgenommen",
+      "notBooked": "hat nichts gebucht",
+      "said": "{{name}} hat gesagt",
+      "openAccount": "Energie-Konto öffnen"
+    },
+    "speakActive": "Aktivität vorlesen",
+    "openBoard": "Sprechen",
+    "wishTitle": "Was möchtest du?",
+    "pro": {
+      "show": "Einblenden",
+      "hide": "Ausblenden",
+      "add": "Neuer Satz",
+      "addPlaceholder": "Was soll der Satz sagen?",
+      "addConfirm": "Anlegen",
+      "saving": "Wird gespeichert",
+      "badge": "Pro",
+      "exit": "Pro-Modus beenden",
+      "exitShort": "Pro beenden",
+      "drag": "Verschieben",
+      "silentHint": "Im Pro-Modus werden Sätze nicht abgespielt.",
+      "wishAction": "Antwort für {{label}} vorbereiten"
+    }
+  },
+  "interpreter": {
+    "title": "Was mir aufgefallen ist",
+    "subtitle": "Gezählt aus den letzten {{days}} Tagen. Keine Diagnose.",
+    "toggle": "Hinweise",
+    "evidence": "{{count}}× in {{days}} Tagen",
+    "peak": "meist gegen {{hour}}",
+    "hint": {
+      "sensoryLoad": "Es war oft zu laut oder zu hell.",
+      "needsBreak": "Es wurde oft eine Pause gebraucht.",
+      "askedForHelp": "Es wurde ausdrücklich um Hilfe gebeten.",
+      "notUnderstood": "Sätze mussten oft wiederholt werden.",
+      "hungryEarlier": "Hunger kam oft zur gleichen Zeit."
+    }
+  },
+  "dayLog": {
+    "railLabel": "Was heute protokolliert wurde",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "nutritionToday": "Ernährung heute",
+    "healthToday": "Gesundheit heute",
+    "emptyNutrition": "Heute noch nichts gegessen eingetragen.",
+    "emptyHealth": "Heute noch keine Gesundheitsdaten.",
+    "detail": {
+      "fromChild": "Vom Kind gesagt",
+      "fromParent": "Von Eltern nachgetragen",
+      "amount": "Menge",
+      "unit": "Einheit",
+      "units": {
+        "piece": "Stück",
+        "pack": "Packung",
+        "g": "Gramm",
+        "glass": "Glas",
+        "ml": "ml",
+        "kg": "Kilogramm"
+      },
+      "rememberUnit": "Diese Einheit wird für dieses Essen als Familienstandard gespeichert.",
+      "keepUnit": "Die bisherige Einheit bleibt unverändert, bis du bewusst eine andere auswählst.",
+      "weightKg": "Kilo",
+      "weightG": "Gramm",
+      "sleep": "Schlaf (1 = ganz schlecht, 6 = super)",
+      "text": "Eintrag",
+      "readOnly": "Dieser Eintrag wird an seiner Quelle gepflegt.",
+      "saved": "Eintrag korrigiert",
+      "delete": "Eintrag löschen",
+      "deleteConfirm": "Ja, löschen",
+      "deleted": "Eintrag gelöscht",
+      "deleteWarning": "Der Eintrag verschwindet aus dem Tag und aus den Tagesboxen. Das lässt sich hier nicht rückgängig machen.",
+      "glassMl": "≈ {{ml}} ml (1 Glas = {{per}} ml)",
+      "packGrams": "≈ {{g}} g",
+      "packSize": "1 Packung hat",
+      "glassSize": "1 Glas hat"
+    },
+    "buttonTitle": "Heute protokolliert",
+    "countFood": "{{count}} × Essen",
+    "countHealth": "{{count}} × Gesundheit",
+    "buttonEmpty": "Noch nichts eingetragen",
+    "addEntry": "Etwas eintragen"
+  },
+  "autolog": {
+    "question": {
+      "food": "Was hast du gegessen?",
+      "weight": "Wie viel wiegst du?",
+      "medication": "Welche Medizin?",
+      "sleep": "Wie hast du geschlafen?",
+      "bowel": "War Toilette?",
+      "note": "Wie war’s?"
+    },
+    "chip": {
+      "food": "Essen",
+      "weight": "Gewicht",
+      "medication": "Medizin",
+      "sleep": "Schlaf",
+      "bowel": "Toilette",
+      "note": "Notiz"
+    },
+    "scale": {
+      "sleep": {
+        "1": {
+          "emoji": "😖",
+          "label": "ganz schlecht"
+        },
+        "2": {
+          "emoji": "😟",
+          "label": "schlecht"
+        },
+        "3": {
+          "emoji": "😐",
+          "label": "okay"
+        },
+        "4": {
+          "emoji": "🙂",
+          "label": "gut"
+        },
+        "5": {
+          "emoji": "😄",
+          "label": "sehr gut"
+        },
+        "6": {
+          "emoji": "🤩",
+          "label": "super"
+        }
+      },
+      "bowel": {
+        "1": {
+          "emoji": "💧",
+          "label": "Pipi"
+        },
+        "2": {
+          "emoji": "💩",
+          "label": "Kaka"
+        },
+        "3": {
+          "emoji": "🚽",
+          "label": "beides"
+        }
+      }
+    },
+    "afterActivity": "Nach „{{label}}“",
+    "freeEntry": "Ohne Aktivität – gehört zum Tag",
+    "showAll": "Alle anzeigen",
+    "voiceOn": "Stimme an",
+    "voiceOff": "Stimme aus",
+    "save": "Speichern",
+    "done": "Fertig",
+    "noOptions": "Hier gibt es noch keine Auswahl. Du kannst direkt etwas anderes eintragen.",
+    "other": "Etwas anderes",
+    "otherLabel": "Eigener Eintrag",
+    "otherPlaceholder": {
+      "food": "z. B. Kartoffelsuppe",
+      "medication": "z. B. Melatonin"
+    },
+    "loadFailed": "Auswahl konnte nicht geladen werden.",
+    "saveFailed": "Nicht gespeichert – nochmal versuchen.",
+    "noteLabel": "Notiz",
+    "notePlaceholder": "Ein oder zwei Sätze …",
+    "brainPlus": "Brain + eintragen",
+    "brainPlusTitle": "Was möchtest du eintragen?",
+    "wheel": {
+      "kg": "Kilogramm",
+      "g": "Gramm"
+    },
+    "doneWithCount": "Fertig · {{count}} ausgewählt",
+    "savedAt": "Gespeichert · {{time}}",
+    "signInAgain": "Bitte neu anmelden – die Anmeldung auf diesem Gerät ist abgelaufen.",
+    "signInAgainAction": "Neu anmelden",
+    "retry": "Nochmal versuchen",
+    "hiddenTile": "Ausgeblendet – nur für Eltern sichtbar"
+  },
+  "parentTalk": {
+    "open": "Sprechen mit {{childName}}",
+    "short": "Sprechen",
+    "title": "Sprechen",
+    "announce": "Ansagen",
+    "error": "Senden hat nicht geklappt. Bitte nochmal.",
+    "status": {
+      "queued": "Wird abgespielt …",
+      "needs_tap": "Wartet auf Tippen am Gerät",
+      "played": "Gehört",
+      "missed": "Kein Kindergerät erreicht",
+      "not_found": "Bär-Satz nicht gefunden"
+    },
+    "confirm": {
+      "headline": "Gleich bei {{childName}} zu hören",
+      "subline": "Auf jedem Gerät mit {{childNamePossessive}} Ansicht – wenn der Ton an ist.",
+      "voicePreview": "Sprachnachricht",
+      "title": "Jetzt abspielen?",
+      "body": "Die Nachricht ist gleich auf allen Geräten zu hören, auf denen {{childName}}s Ansicht offen ist – sofern der Ton an ist.",
+      "skip": "Nicht mehr fragen",
+      "cancel": "Abbrechen",
+      "play": "Senden"
+    },
+    "bear": {
+      "title": "Aktivitäten ansagen",
+      "empty": "Gerade läuft keine Aktivität."
+    },
+    "parent": {
+      "title": "Sprachnachricht senden",
+      "hint": "Bis zu 10 Sekunden – mit deiner echten Stimme.",
+      "recording": "Aufnahme … {{seconds}} / {{max}} s",
+      "ready": "Bereit: {{seconds}} s",
+      "record": "Aufnehmen",
+      "stop": "Stopp",
+      "listen": "Anhören",
+      "stopListen": "Anhören stoppen",
+      "loadingAudio": "Lädt …",
+      "discard": "Verwerfen",
+      "send": "Abspielen",
+      "caption": "Sprachnachricht",
+      "micDenied": "Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben.",
+      "favorites": "Favoriten",
+      "play": "Senden"
+    },
+    "bubble": {
+      "bear": "Bär-Ansage",
+      "voice": "Sprachnachricht",
+      "expired": "Sprachnachricht abgelaufen"
+    },
+    "kid": {
+      "fromBear": "Der Bär möchte etwas sagen",
+      "fromParent": "Nachricht von {{name}}",
+      "tapToHear": "Tippen zum Anhören",
+      "dismiss": "Schließen",
+      "bearSpeaking": "Der Bär spricht",
+      "parentSpeaking": "{{name}} spricht",
+      "demoTitle": "Sprachnachricht von {{name}}",
+      "demoBody": "In der Demo spielen wir zum Schutz der Privatsphäre keine echten Aufnahmen ab."
+    },
+    "history": {
+      "open": "Verlauf",
+      "title": "Deine Sprachnachrichten",
+      "retention": "Nicht gepinnte Nachrichten werden nach {{count}} Tagen automatisch gelöscht.",
+      "recent": "Verlauf",
+      "empty": "Noch keine Sprachnachrichten.",
+      "pinned": "Favorit, bleibt",
+      "deletesToday": "wird heute gelöscht",
+      "deletesIn_one": "wird in {{count}} Tag gelöscht",
+      "deletesIn_other": "wird in {{count}} Tagen gelöscht",
+      "pin": "Als Favorit merken",
+      "unpin": "Favorit entfernen",
+      "titleLabel": "Titel für den Favoriten",
+      "delete": "Sprachnachricht löschen",
+      "titlePlaceholder": "z. B. Ich komme gleich",
+      "save": "Merken"
+    },
+    "close": "Schließen",
+    "notice": {
+      "bear": "Der Bär sagt an",
+      "audio": "Deine Sprachnachricht",
+      "audioBody": "Wird auf dem Kindergerät abgespielt."
+    },
+    "subtitle": "Ansagen und Sprachnachrichten"
+  },
+  "adultMode": {
+    "badge": "Pro",
+    "exit": "Pro-Modus beenden",
+    "add": "Einfügen",
+    "addTitle": "Was kommt als Nächstes?",
+    "remove": "Entfernen",
+    "move": "Verschieben",
+    "failed": "Hat nicht geklappt. Bitte noch einmal.",
+    "routineLocked": "Diese Routine ist abgeschlossen.",
+    "search": "Suchen",
+    "searchPlaceholder": "Aktivität suchen …",
+    "noResults": "Nichts gefunden",
+    "createNew": "Neu anlegen",
+    "newActivity": "Neue Aktivität",
+    "mutedInPro": "Im Pro-Modus stumm",
+    "dragActive": "Hier ablegen: wird jetzt"
+  },
+  "parentTalker": {
+    "many": "{{count}} neue Sätze von {{name}}",
+    "heldHint": "Talker stumm. Nicht laut abgespielt.",
+    "acknowledge": "Gesehen",
+    "listen": "Satz anhören",
+    "mute": "Talker stummschalten",
+    "unmute": "Talker lautschalten",
+    "playing": "Wird abgespielt",
+    "play": "Abspielen",
+    "soundRow": "Talker-Ton",
+    "soundOn": "An",
+    "soundOff": "Aus",
+    "unmuteHere": "Ton wieder an"
+  },
+  "voiceLog": {
+    "open": "Ansagen-Verlauf",
+    "title": "Ansagen-Verlauf",
+    "refresh": "Neu laden",
+    "retention": "Alle Ansagen und Talker-Sätze der letzten {{count}} Stunden, auf allen Geräten.",
+    "allDevices": "Alle Geräte",
+    "thisDevice": "dieses",
+    "onlyPlayed": "Nur gespielt",
+    "empty": "Noch keine Einträge.",
+    "viewKid": "Kinderansicht",
+    "viewParent": "Elternansicht",
+    "reason": "Grund",
+    "kind": {
+      "all": "Alles",
+      "bear": "Bär",
+      "talker": "Talker",
+      "preview": "Vorschau"
+    },
+    "outcome": {
+      "queued": "wartet",
+      "played": "gespielt",
+      "muted": "stumm",
+      "skipped": "übersprungen",
+      "failed": "fehlgeschlagen",
+      "interrupted": "unterbrochen"
+    },
+    "origin": {
+      "plan": "Plan",
+      "child": "Kind",
+      "parent": "Elternteil",
+      "preview": "Vorschau"
+    },
+    "toThisDevice": "dieses Gerät",
+    "toDevices": "{{count}} Geräte",
+    "filterDevice": "Gerät",
+    "filterKind": "Art",
+    "emptyHint": "Sobald der Bär oder der Talker etwas sagt, steht es hier.",
+    "device": "Gerät",
+    "message": "Sprachnachricht",
+    "messageFrom": "Sprachnachricht von {{name}}",
+    "detail": {
+      "time": "Uhrzeit",
+      "kind": "Art",
+      "device": "Gerät",
+      "from": "Ausgelöst von",
+      "to": "Gespielt auf",
+      "rule": "Regel"
+    }
+  },
+  "voiceRules": {
+    "open": "Regeln",
+    "title": "So spricht der Bär",
+    "intro": "Diese Regeln gelten für Talker, Bär-Ansagen, Sprachnachrichten und die Wiedergabe auf dem Eltern-Handy.",
+    "onlyFlagged": "Nur Auffälligkeiten ({{count}})",
+    "flag": {
+      "applied": "Regel {{code}}",
+      "violation": "Verstoß {{code}}"
+    },
+    "order": {
+      "title": "Reihenfolge",
+      "body": "Eltern-Sprachnachrichten zuerst, dann der Bär, dann der Talker. Es spricht immer nur eine Stimme."
+    },
+    "R1": {
+      "title": "R1 · Ein Satz nur einmal",
+      "body": "Wartet derselbe Satz schon, zählt ein weiterer Tipp nicht. Ist er gesprochen, darf er sofort wieder kommen."
+    },
+    "R2": {
+      "title": "R2 · Kurze Warteschlange",
+      "body": "Höchstens 3 Kind-Tipps warten. Bei mehr fällt der älteste weg. Eltern-Nachrichten und „fertig/jetzt“ fallen nie weg."
+    },
+    "R3": {
+      "title": "R3 · Unruhe erkennen",
+      "body": "Mehr als 4 Tipps in 5 Sekunden: Nur der letzte wird gesprochen, der Rest fällt weg."
+    },
+    "R4": {
+      "title": "R4 · Erst fertig, dann jetzt",
+      "body": "Wird etwas abgehakt, sagt der Bär „X ist fertig“ und dann „Jetzt Y“. Fehlt „fertig“, wird das im Verlauf rot markiert."
+    },
+    "devices": {
+      "title": "Welches Gerät spricht",
+      "body": "Talker-Sätze spricht das Kind-Gerät. Das Eltern-Handy zeigt sie nur an, außer du tippst auf Abspielen."
+    },
+    "skipped": {
+      "title": "Warum etwas übersprungen wird",
+      "body": "Ton aus, Ansicht stumm, Ruhezeit oder eine Regel oben. Der Grund steht immer im Eintrag."
+    },
+    "flags": {
+      "title": "Markierungen",
+      "body": "Blau: eine Regel hat eingegriffen. Rot: etwas lief gegen die Regeln – bitte melden."
+    }
+  },
+  "kidNight": {
+    "cardFallback": "Schlafen im Bett",
+    "talk": "Etwas sagen",
+    "talkTitle": "Was brauchst du?",
+    "bannerTitle": "{{childName}} schläft",
+    "bannerMorning": "iPad zeigt noch die Nacht · Tag freigeben, wenn ihr wach seid",
+    "bannerEvening": "Bär & Töne stumm · iPad dunkel",
+    "startDay": "Starten",
+    "endNight": "Beenden",
+    "released": "Der Tag ist in der Kinderansicht freigegeben.",
+    "releaseFailed": "Freigeben hat nicht geklappt. Bitte nochmal.",
+    "wishTile": {
+      "book": "Buch lesen",
+      "tv": "Fernsehen",
+      "ipad": "iPad-Zeit",
+      "cuddle": "Kuscheln",
+      "diaper": "Wickeln"
+    },
+    "wish": {
+      "book": "Buch lesen",
+      "tv": "fernsehen",
+      "ipad": "iPad-Zeit",
+      "cuddle": "kuscheln",
+      "diaper": "gewickelt werden"
+    },
+    "note": "Notiz",
+    "confirmDayStart": "Es ist Morgen oder Tag. Nachtmodus auf dem Kinder-iPad wirklich starten?",
+    "started": "Nachtmodus auf dem Kinder-iPad aktiviert",
+    "pauseButton": "Pausieren",
+    "pausedTitle": "Nacht pausiert",
+    "pausedBody": "{{childName}} ist wach · Plan & Talker aktiv",
+    "resume": "Fortsetzen",
+    "resumed": "Die Kinderansicht ruht wieder.",
+    "pause": {
+      "title": "Nachtmodus pausieren",
+      "lead": "Für nächtliches Aufstehen – nichts wird beendet oder abgehakt.",
+      "point1": "Das Kinder-iPad zeigt wieder den normalen Plan und den vollen Talker.",
+      "point2": "„Schlafen im Bett“ bleibt offen – nichts wird abgehakt oder gelöscht, der Bär fragt nichts.",
+      "point3": "Schläft {{childName}} wieder, tippst du im Banner auf „Nacht fortsetzen“.",
+      "cta": "Nacht jetzt pausieren",
+      "done": "Nacht pausiert. Die Kinderansicht ist wach.",
+      "failed": "Hat nicht geklappt. Bitte nochmal.",
+      "quickTitle": "Pausieren und einplanen",
+      "quickDone": "{{label}} ist vor dem Schlafen eingeplant.",
+      "quickHint": "Was ihr nachts einplant, erscheint hier beim nächsten Mal zuerst.",
+      "quiet": {
+        "bear": "Bär stumm",
+        "sounds": "Töne aus",
+        "talker": "Talker leise an (50 %)",
+        "dim": "Bildschirm gedimmt"
+      },
+      "more": "Mehr Details",
+      "point4": "Nachts sagt der Bär nichts an, Klicktöne sind aus und der Bildschirm bleibt gedimmt. Nur der Talker spricht – mit halber Lautstärke."
+    }
+  },
+  "focus": {
+    "edit": "Satz bearbeiten",
+    "open": "Focus Mode öffnen",
+    "exit": "Zurück zum Plan",
+    "add": "Satz hinzufügen",
+    "addGroup": "Alle hinzufügen",
+    "remove": "Entfernen",
+    "pickerTitle": "Sätze für diese Aktivität",
+    "search": "Satz suchen …",
+    "empty": "Keine weiteren Sätze gefunden.",
+    "failed": "Hat nicht geklappt. Bitte noch einmal.",
+    "next": "Danach:",
+    "groups": {
+      "all": "Alle",
+      "wish": "Wünsche",
+      "focus": "Situation",
+      "feeling": "Gefühle",
+      "body": "Körper",
+      "wrong": "Etwas stimmt nicht",
+      "repair": "Nochmal",
+      "food": "Essen & Trinken",
+      "custom": "Eigene Sätze",
+      "people": "Menschen",
+      "topic": "Themen"
+    },
+    "talk": "Sätze zu {{activity}}",
+    "close": "Schließen"
+  },
+  "promise": {
+    "stripLabel": "Versprochen",
+    "close": "Schließen",
+    "today": "Heute",
+    "todayShort": "Heute!",
+    "sleeps_one": "1x schlafen",
+    "sleeps_other": "{{count}}x schlafen",
+    "sleepN_one": "1x schlafen",
+    "sleepN_other": "{{count}}x schlafen",
+    "weekday": {
+      "0": "Sonntag",
+      "1": "Montag",
+      "2": "Dienstag",
+      "3": "Mittwoch",
+      "4": "Donnerstag",
+      "5": "Freitag",
+      "6": "Samstag"
+    },
+    "bear": {
+      "minutes_one": "{{label}} kommt nachher. Die Sanduhr läuft. Noch etwa eine Minute.",
+      "minutes_other": "{{label}} kommt nachher. Die Sanduhr läuft. Noch etwa {{count}} Minuten.",
+      "hours_one": "{{label}} kommt nachher. Die Sanduhr läuft. Noch etwa eine Stunde.",
+      "hours_other": "{{label}} kommt nachher. Die Sanduhr läuft. Noch etwa {{count}} Stunden.",
+      "soon": "Gleich ist der Sand durch. Bald kommt {{label}}!",
+      "due": "Der Sand ist durch! Jetzt machen wir uns bereit für {{label}}.",
+      "paused": "Die Sanduhr macht kurz Pause. {{label}} kommt später.",
+      "today": "Heute ist {{label}}!",
+      "day_one": "{{label}} ist am {{weekday}}. Noch einmal schlafen.",
+      "day_other": "{{label}} ist am {{weekday}}. Noch {{count}}-mal schlafen.",
+      "chainToday": "Heute ist {{weekday}}.",
+      "chainDay_one": "Morgen ist {{weekday}}.",
+      "chainDay_other": "Dann ist {{weekday}}. Noch {{count}}-mal schlafen.",
+      "timeless": "Die Sanduhr läuft für {{label}} – es kommt danach."
+    },
+    "parent": {
+      "later": "Später – Sanduhr starten",
+      "future": "Für anderen Tag versprechen",
+      "manage": "Versprechen anpassen",
+      "timerTitle": "Sanduhr für {{label}}",
+      "dayTitle": "{{label}} versprechen",
+      "manageTitle": "{{label}} – Versprechen",
+      "hint": "{{childName}} sieht es mit Bild, der Bär sagt wann. Der Plan bleibt unverändert.",
+      "minutes_one": "1 Minute",
+      "minutes_other": "{{count}} Minuten",
+      "hours_one": "1 Stunde",
+      "hours_other": "{{count}} Stunden",
+      "soon": "Gleich durch",
+      "due": "Sand ist durch – jetzt als Nächstes einplanen?",
+      "paused": "Pausiert",
+      "tomorrow": "Morgen",
+      "dayStatus_one": "Am {{weekday}} · noch 1x schlafen",
+      "dayStatus_other": "Am {{weekday}} · noch {{count}}x schlafen",
+      "extend": "Mehr Sand",
+      "pause": "Sanduhr pausieren",
+      "resume": "Sanduhr weiterlaufen lassen",
+      "moveTo": "Auf {{weekday}} verschieben",
+      "end": "Absagen – ohne Ersatz",
+      "cancelExplain": "Klappt nicht – {{childName}} erklären",
+      "changeHint": "Verschieben und mehr Sand erklärt der Bär {{childName}} ruhig.",
+      "timeTitle": "Wann am {{weekday}}?",
+      "timePreset": {
+        "1000": "Vormittags · {{time}}",
+        "1500": "Nachmittags · {{time}}",
+        "1730": "Vor dem Abendessen · {{time}}"
+      },
+      "timeDefault": "Empfohlen",
+      "timeCustom": "Eigene Uhrzeit",
+      "timeCustomSave": "Um {{time}}",
+      "timeNone": "Ohne Uhrzeit",
+      "timeHint": "Mit Uhrzeit kommt es an dem Tag automatisch in den Plan und {{childName}} sieht morgens die Sanduhr.",
+      "atTime": "um {{time}}",
+      "moveTime": "Auf {{time}} verschieben",
+      "replaceOffer": "Klappt nicht – Ersatz anbieten",
+      "replaceNone": "Ohne Ersatz – nur erklären",
+      "replaceTitle": "Was macht {{childName}} stattdessen?",
+      "replaceHint": "Der Ersatz kommt direkt als Nächstes in den Plan. Der Bär erklärt die Änderung ruhig.",
+      "timerCustom": "Eigene Minuten",
+      "timerCustomSave": "{{count}} Min wählen",
+      "dueQueue": "Sand ist durch – jetzt als Nächstes",
+      "replace": "Klappt nicht – Alternative anbieten",
+      "gentleEnd": "Sanftes Nein beenden",
+      "gentleEndHint": "{{childName}} kann den Wunsch wieder normal äußern. Nichts wird angesagt.",
+      "gentleTitle": "Sanftes Nein: {{label}}",
+      "gentlePick": "Was geht stattdessen?",
+      "gentleWhen": "Wann gibt es {{replacement}}?",
+      "gentleNext": "Sofort als Nächstes",
+      "gentleLater": "Später – Sanduhr",
+      "gentleDay": "Anderer Tag – Kalender",
+      "gentleHint": "{{childName}} sieht den Wechsel mit Bild, der Bär erklärt ihn ruhig.",
+      "gentleAll": "Alle Aktivitäten",
+      "gentleSearch": "Suchen …",
+      "gentleRecent": "Hat schon gut geklappt",
+      "gentleFavourites": "Bewährte Alternativen",
+      "gentleSearchOpen": "Alle Aktivitäten durchsuchen",
+      "gentleChosen": "Alternative: {{replacement}}",
+      "gentleNone": "Nichts gefunden",
+      "dueBannerTitle": "Sanduhr für {{label}} ist abgelaufen",
+      "dueBannerHint": "{{childName}} kann es selbst als Nächstes einplanen – oder du entscheidest:",
+      "dueExtend": "+{{count}} Min",
+      "dueAlternative": "Alternative anbieten",
+      "dueQueueShort": "Als Nächstes einplanen",
+      "dueEnd": "Erledigt – Versprechen erfüllt",
+      "stripHours": "Noch {{n}} Std.",
+      "stripMinutes": "Noch {{n}} Min.",
+      "stripDue": "Sand ist durch",
+      "pauseAction": "Macht Pause",
+      "pauseTitle": "{{label}} macht Pause",
+      "pauseIntro": "Kein Ersatz, kein Datum: {{childName}} sieht ein ruhiges Grau und hört den Grund vom Bären.",
+      "pauseWhy": "Warum geht es nicht?",
+      "pauseHowLong": "Wie lange?",
+      "pauseHint": "{{childName}} sieht nie eine große Zahl. Bei jedem Tippen erklärt der Bär den Grund.",
+      "pauseSave": "Pause speichern",
+      "pauseLift": "Pause aufheben",
+      "pauseReason": {
+        "general": "Macht Pause",
+        "season": "Falsche Jahreszeit",
+        "closed": "Hat geschlossen",
+        "distance": "Zu weit weg",
+        "weather": "Wetter passt nicht",
+        "maintenance": "Wird repariert",
+        "not_today": "Heute nicht machbar"
+      },
+      "pauseDuration": {
+        "today": "Heute",
+        "week": "7 Tage",
+        "month": "1 Monat",
+        "threeMonths": "3 Monate",
+        "summer": "Bis Sommer",
+        "open": "Bis ich sie aufhebe",
+        "spring": "Bis Frühling",
+        "autumn": "Bis Herbst",
+        "winter": "Bis Winter"
+      },
+      "pauseStatus": "Macht Pause: {{reason}} · {{until}}",
+      "pauseUntilDate": "bis {{date}}",
+      "pauseUntilOpen": "bis auf Weiteres",
+      "timerPick": "Wie lange warten?",
+      "dayPick": "Welcher Tag?",
+      "dayBack": "Anderen Tag wählen",
+      "manageChange": "Ändern",
+      "manageEnd": "Beenden",
+      "update": "Aktualisieren",
+      "extendTitle": "Mehr Sand",
+      "extendMin": "+{{count}} Min",
+      "announce": "Bär sagt Planänderung an",
+      "announceHint": "Aus: Die Zeit wird still länger, der Sand rieselt nur langsamer. An: Der Bär erklärt es ohne Zahlen.",
+      "previewTitle": "So sieht {{childName}} es",
+      "previewSilent": "Still – keine Ansage",
+      "doneTitle": "Erledigt – Versprechen erfüllt",
+      "doneHint": "Hat geklappt, die Karte verschwindet ruhig.",
+      "cancelTitle": "Absagen – ohne Ersatz",
+      "cancelHint": "Klappt nicht. Der Bär sagt sanft, dass es heute nicht geht.",
+      "timeless": "Ohne Zeitangaben – nur Sanduhr",
+      "timelessHint": "{{childName}} sieht und hört keine Minuten, nur den Sand.",
+      "timerPickFirst": "Wähle zuerst eine Dauer.",
+      "previewNoChange": "Keine Änderung – wähle Minuten oder einen Schalter.",
+      "gentlePickWhen": "Wähle, wann die Alternative kommt.",
+      "previewMinutesBack": "Zeitangaben werden wieder angezeigt.",
+      "backToPromise": "Zurück zum Versprechen",
+      "removeTime": "Keine feste Uhrzeit",
+      "noExtend": "Keine Verlängerung"
+    },
+    "saveFailed": "Konnte nicht gespeichert werden.",
+    "joy": {
+      "later": "Ich freue mich auf {{label}} nachher!",
+      "due": "Jetzt ist {{label}}!",
+      "today": "Heute ist {{label}}! Ich freue mich!",
+      "day": "Ich freue mich auf {{label}} am {{weekday}}!"
+    },
+    "change": {
+      "moved": "Planänderung: {{label}} kommt anders als gedacht.",
+      "cancelled": "{{label}} klappt heute leider nicht. Das ist schade. Mama oder Papa finden mit dir etwas anderes.",
+      "replaced": "{{label}} klappt heute leider nicht. Aber guck mal: Wir machen gleich als Nächstes {{replacement}}!",
+      "replacedTimer": "{{label}} klappt heute leider nicht. Aber guck mal: Wir machen nachher {{replacement}}! Die Sanduhr läuft schon.",
+      "replacedDay": "{{label}} klappt heute leider nicht. Aber guck mal: Wir machen {{replacement}} am {{weekday}}!",
+      "movedTimer": "Planänderung: {{label}} dauert noch ein bisschen. Die Sanduhr läuft – es kommt danach."
+    },
+    "dayKind": {
+      "school": "Schule",
+      "school_holiday": "Ferien",
+      "public_holiday": "Feiertag",
+      "weekend": "Wochenende"
+    },
+    "timerShort": {
+      "due": "Fertig!",
+      "paused": "Pause",
+      "soon": "Gleich",
+      "minutes_one": "~1 Min",
+      "minutes_other": "~{{count}} Min",
+      "hours_one": "~1 Std",
+      "hours_other": "~{{count}} Std",
+      "running": "Läuft"
+    },
+    "timerLong": {
+      "due": "Der Sand ist durch!",
+      "paused": "Die Sanduhr macht Pause",
+      "soon": "Gleich ist der Sand durch",
+      "minutes_one": "Noch etwa 1 Minute",
+      "minutes_other": "Noch etwa {{count}} Minuten",
+      "hours_one": "Noch etwa 1 Stunde",
+      "hours_other": "Noch etwa {{count}} Stunden",
+      "running": "Die Sanduhr läuft"
+    },
+    "wantAgain": "Ich möchte {{label}}.",
+    "kidQueueNext": "{{label}} als Nächstes zum Plan hinzufügen",
+    "kidQueueNextShort": "Als Nächstes",
+    "pauseJoy": {
+      "joy": "Ich freue mich auf {{label}}.",
+      "rest": "{{label}} macht gerade Pause."
+    },
+    "pauseBear": {
+      "season": "{{label}} ist in einer anderen Jahreszeit wieder dran.",
+      "closed": "{{label}} hat gerade zu. Es macht Pause.",
+      "distance": "{{label}} ist ganz weit weg. Im Urlaub fahren wir wieder hin.",
+      "weather": "Das Wetter passt heute nicht für {{label}}. Wir bleiben gemütlich.",
+      "maintenance": "{{label}} wird gerade repariert. Es macht Pause.",
+      "not_today": "{{label}} schaffen wir heute nicht. An einem anderen Tag wieder.",
+      "general": "{{label}} macht gerade Pause. Wir machen das ein andermal.",
+      "season_spring": "{{label}} ist im Frühling wieder dran. Jetzt ist eine andere Jahreszeit.",
+      "season_summer": "{{label}} ist im Sommer wieder dran. Jetzt ist eine andere Jahreszeit.",
+      "season_autumn": "{{label}} ist im Herbst wieder dran. Jetzt ist eine andere Jahreszeit.",
+      "season_winter": "{{label}} ist im Winter wieder dran. Jetzt ist eine andere Jahreszeit."
+    },
+    "badge": {
+      "timer": "Sanduhr läuft",
+      "day": "Ist versprochen",
+      "replace": "Heute gibt es etwas anderes",
+      "pause": "Macht gerade Pause"
+    }
+  },
+  "bearPresence": {
+    "pill": "Bär zeigen",
+    "title": "Bär bei Ansagen",
+    "subtitle": "Wie der Bär in der Kinderansicht erscheint, wenn er spricht.",
+    "modes": {
+      "off": {
+        "label": "Nur Stimme",
+        "hint": "Wie bisher, ohne Bild."
+      },
+      "picture": {
+        "label": "Mit Bild",
+        "hint": "Alles wird ruhig abgedunkelt, der Bär erscheint mit seinem Satz."
+      },
+      "animated": {
+        "label": "Animiert",
+        "hint": "Wie „Mit Bild“, der Bär bewegt sich im Video."
+      }
+    },
+    "previewLine": "Jetzt Zähne putzen.",
+    "failed": "Konnte nicht gespeichert werden.",
+    "previewCaption": {
+      "off": "Vorschau · nur Stimme",
+      "picture": "Vorschau · mit Bild",
+      "animated": "Vorschau · animiert"
+    }
   }
 }

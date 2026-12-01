@@ -38,13 +38,13 @@ export function ViewSwitcher({
     <div
       role="tablist"
       aria-label={t("history:view.label")}
-      className="relative inline-flex h-9 items-center rounded-full border border-border bg-muted/60 p-0.5"
+      className="relative inline-flex h-11 items-center rounded-full border border-border glass-slate p-0.5"
     >
       {/* Sliding thumb */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-9 w-9 rounded-full bg-foreground shadow-sm transition-transform duration-200 ease-out"
-        style={{ transform: `translateX(${idx * 2.25}rem)` }}
+        className="pointer-events-none absolute left-0 top-0 h-11 w-11 rounded-full bg-foreground shadow-sm transition-transform duration-200 ease-out"
+        style={{ transform: `translateX(${idx * 2.75}rem)` }}
       />
       {OPTIONS.map(({ v, Icon, labelKey }) => {
         const isActive = v === active;
@@ -59,7 +59,7 @@ export function ViewSwitcher({
             title={label}
             onClick={() => onSelect(v)}
             className={cn(
-              "relative z-10 flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+              "relative z-10 flex h-11 w-11 items-center justify-center rounded-full transition-colors",
               isActive ? "text-background" : "text-muted-foreground hover:text-foreground",
             )}
           >

@@ -11,7 +11,10 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
+import { DEMO_MASTER_FAMILY_ID } from "@/lib/demo/sandboxPolicy";
 import {
   computeHardOverwrite,
   deriveGapWindows,
@@ -25,12 +28,26 @@ import {
   collectSuppressionMapByParentConceptKey,
   isChildConceptSuppressed,
 } from "@/lib/planner/childSuppression";
-import { berlinDateISO, berlinMinutesOfDay } from "@/lib/time/berlinNow";
+import {
+  selectClearDayRows,
+  type ClearDayMode,
+} from "@elija-os/core/planner/clearDaySelection";
+import { berlinMinutesOfDay, elijaDayKey } from "@/lib/time/berlinNow";
+import { writeTemplatePickNote, type DayTemplatePickNote } from "@elija-os/core/planner/templateLearning";
+
 
 import { getVerifiedAdminFamily } from "./plannerSync.server";
 import { composeSystemPrompt } from "./aiCore.server";
 import { buildChildProfileBlock, getActiveChildProfile } from "./childProfile.server";
 import { resolveDayTemplate } from "./dayTemplates.server";
+import { getEnergyLedgerStateAsService } from "./energyLedger.server";
+import { buildEnergyBudgetBlock } from "@elija-os/core/energy/budgetPrompt";
+import {
+  deriveEnergyStep,
+  deltaFromStep,
+  type CognitiveLoadField,
+  type EnergyImpactField,
+} from "@elija-os/core/energy/impactScale";
 
 // Agentic Heart Overhaul D — gap filling is well-bounded; flash-lite suffices.
 const AI_GAP_MODEL = "google/gemini-2.5-flash-lite";
@@ -74,11 +91,7 @@ function rowToEngineItem(row: PlannedDayItemRow): EngineItem {
   };
 }
 
-function isSacredPlannedRow(row: PlannedDayItemRow, dayClass: "today" | "future") {
-  if (row.source === "calendar") return true;
-  if (dayClass === "today" && row.completed_at) return true;
-  return false;
-}
+
 
 async function getOrCreatePlannedDay(
   familyId: string,
@@ -174,6 +187,11 @@ async function logAudit(
 //   • source === 'calendar'            (always preserved)
 //   • dayClass === 'today' && completed_at !== null  (preserved on today)
 //
+// With `mode: "purge"` only calendar rows survive: veto tombstones are
+// un-stamped and the day's kid-talker messages are dismissed too, so curating
+// the Demo Master really starts from an empty day instead of inheriting
+// yesterday's protocol.
+//
 // Detaches sacred children whose parent is in the delete set so the FK never
 // dangles. Returns deleted + orphan-detached counts.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -185,12 +203,17 @@ export type ClearPlannedDayResult = {
   orphansDetachedCount: number;
   preservedCount: number;
   dayClass: "today" | "future";
+  /** Veto tombstones un-stamped (purge only). */
+  vetoesClearedCount: number;
+  /** Kid-talker messages dismissed with the day (purge only). */
+  messagesClearedCount: number;
 };
 
 export async function clearPlannedDayAsService(
   familyId: string,
   userId: string,
   planDate: string,
+  mode: ClearDayMode = "protect-past",
 ): Promise<ClearPlannedDayResult> {
   const client = supabaseAdmin as any;
   const { id: plannedDayId, isLocked } = await getOrCreatePlannedDay(
@@ -200,22 +223,25 @@ export async function clearPlannedDayAsService(
   );
   if (isLocked) throw new Error("planned-day-locked");
 
-  const todayISO = berlinDateISO();
+  const todayISO = elijaDayKey();
   const dayClass: "today" | "future" = planDate <= todayISO ? "today" : "future";
 
+  // In the Demo Master, "clear" is always curation: the day is hand-built from
+  // scratch afterwards and the sandbox mirrors it 1:1, so nothing may survive.
+  const effectiveMode: ClearDayMode =
+    familyId === DEMO_MASTER_FAMILY_ID ? "purge" : mode;
+
   const rows = await loadDayItems(plannedDayId);
-  const sacredIds = new Set(
-    rows.filter((r) => isSacredPlannedRow(r, dayClass)).map((r) => r.id),
+  const { deleteIds, sacredIds, orphanIds } = selectClearDayRows(
+    rows.map((r) => ({
+      id: r.id,
+      source: r.source,
+      completedAt: r.completed_at,
+      parentItemId: r.parent_item_id,
+    })),
+    dayClass,
+    effectiveMode,
   );
-  const deleteIds = rows.filter((r) => !sacredIds.has(r.id)).map((r) => r.id);
-  const orphanIds = rows
-    .filter(
-      (r) =>
-        sacredIds.has(r.id) &&
-        r.parent_item_id &&
-        !sacredIds.has(r.parent_item_id),
-    )
-    .map((r) => r.id);
 
   // Detach orphans FIRST so the FK never points at a tombstone.
   // NOTE: planned_day_items has no `updated_by` column — do not set it.
@@ -234,7 +260,7 @@ export async function clearPlannedDayAsService(
       .from("planned_day_items")
       .update({
         is_deleted: true,
-        deletion_reason: "clear_day",
+        deletion_reason: effectiveMode === "purge" ? "clear_day_purge" : "clear_day",
       })
       .eq("planned_day_id", plannedDayId)
       .eq("family_id", familyId)
@@ -242,6 +268,35 @@ export async function clearPlannedDayAsService(
       .select("id");
     if (error) throw new Error(`clear-day-delete-failed: ${error.message}`);
     deletedCount = (data ?? []).length;
+  }
+
+  // Purge also removes the two things a soft delete leaves visible in the
+  // protocol view: veto tombstones (already `is_deleted`, still rendered) and
+  // the child's sentences about this day.
+  let vetoesClearedCount = 0;
+  let messagesClearedCount = 0;
+  if (effectiveMode === "purge") {
+    const { data: vetoed } = await client
+      .from("planned_day_items")
+      .update({ child_vetoed_at: null })
+      .eq("planned_day_id", plannedDayId)
+      .eq("family_id", familyId)
+      .not("child_vetoed_at", "is", null)
+      .select("id");
+    vetoesClearedCount = (vetoed ?? []).length;
+
+    const { data: msgs } = await client
+      .from("agent_notifications")
+      .update({ status: "acknowledged", acknowledged_at: new Date().toISOString() })
+      .eq("family_id", familyId)
+      .eq("channel", "web")
+      .is("acknowledged_at", null)
+      .gte("created_at", `${planDate}T00:00:00Z`)
+      .lt("created_at", `${planDate}T23:59:59.999Z`)
+      .select("id, metadata");
+    messagesClearedCount = ((msgs ?? []) as any[]).filter(
+      (m) => (m.metadata?.source ?? null) === "kid_talker",
+    ).length;
   }
 
   // Sticky marker: stamp the planned_day so any future auto-bootstrap /
@@ -257,9 +312,12 @@ export async function clearPlannedDayAsService(
 
   await logAudit(familyId, userId, "planned_day_cleared", {
     plan_date: planDate,
+    mode: effectiveMode,
     deleted_count: deletedCount,
     orphans_detached_count: orphanIds.length,
-    preserved_count: sacredIds.size,
+    preserved_count: sacredIds.length,
+    vetoes_cleared_count: vetoesClearedCount,
+    messages_cleared_count: messagesClearedCount,
     day_class: dayClass,
   });
 
@@ -268,14 +326,21 @@ export async function clearPlannedDayAsService(
     planDate,
     deletedCount,
     orphansDetachedCount: orphanIds.length,
-    preservedCount: sacredIds.size,
+    preservedCount: sacredIds.length,
     dayClass,
+    vetoesClearedCount,
+    messagesClearedCount,
   };
 }
 
-export async function clearPlannedDay(accessToken: string, planDate: string) {
+
+export async function clearPlannedDay(
+  accessToken: string,
+  planDate: string,
+  mode: ClearDayMode = "protect-past",
+) {
   const admin = await getVerifiedAdminFamily(accessToken);
-  return clearPlannedDayAsService(admin.familyId, admin.userId, planDate);
+  return clearPlannedDayAsService(admin.familyId, admin.userId, planDate, mode);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -339,6 +404,7 @@ export async function applyTemplateHardOverwriteAsService(
   userId: string,
   planDate: string,
   templateId: string,
+  options: { note?: DayTemplatePickNote } = {},
 ): Promise<ApplyTemplateResult> {
   const client = supabaseAdmin as any;
 
@@ -357,7 +423,7 @@ export async function applyTemplateHardOverwriteAsService(
   const { data: tmplItemRows, error: tmplItemsErr } = await client
     .from("planned_day_items")
     .select(
-      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, is_routine, routine_color, parent_item_id, is_locked",
+      "id, position, day_segment, start_time, end_time, activity_concept_id, concept_key, label, symbol, min_duration_seconds, estimated_duration_minutes, start_time_is_fixed, is_routine, routine_color, parent_item_id, is_locked, energy_delta",
     )
     .eq("template_id", templateId)
     .eq("family_id", familyId)
@@ -390,6 +456,7 @@ export async function applyTemplateHardOverwriteAsService(
     start_time_is_fixed: !!r.start_time_is_fixed,
     routine_color: r.routine_color ?? null,
     is_locked: !!r.is_locked,
+    energy_delta: r.energy_delta ?? null,
   })) as TemplateBackboneItem[];
 
   // 4. Load existing planned day items (pre-wipe) for engine projection.
@@ -434,7 +501,7 @@ export async function applyTemplateHardOverwriteAsService(
   //    here previously caused routines (and randomly classified items) to be
   //    silently dropped from `result.insert`, surfacing as "spinner, no items"
   //    or "random items appear" after a template apply.
-  const todayISO = berlinDateISO();
+  const todayISO = elijaDayKey();
   const dayClass: "today" | "future" = planDate <= todayISO ? "today" : "future";
   const result = computeHardOverwrite([], backbone, { dayDate: planDate, dayClass });
 
@@ -494,6 +561,7 @@ export async function applyTemplateHardOverwriteAsService(
         routine_color: anyP.routine_color ?? null,
         source: "template",
         is_locked: !!anyP.is_locked,
+        energy_delta: anyP.energy_delta ?? null,
         metadata: parentMetadata,
       })
       .select("id")
@@ -550,6 +618,7 @@ export async function applyTemplateHardOverwriteAsService(
       routine_color: anyC.routine_color ?? null,
       source: "template",
       is_locked: !!anyC.is_locked,
+      energy_delta: anyC.energy_delta ?? null,
       metadata: {},
     });
     if (error) {
@@ -565,12 +634,27 @@ export async function applyTemplateHardOverwriteAsService(
     );
   }
 
+  const { error: flattenError } = await client.rpc("flatten_day_routines", { p_family_id: familyId, p_day_id: plannedDayId });
+  if (flattenError) throw new Error(`template-routine-flatten-failed:${flattenError.message}`);
+  const { error: orderError } = await client.rpc("day_flow_normalize_order", {
+    p_family_id: familyId, p_planned_day_id: plannedDayId, p_actor_user_id: userId,
+    p_idempotency_key: crypto.randomUUID(), p_event_type: "reordered", p_payload: { source: "template_apply" },
+  });
+  if (orderError) throw new Error(`template-order-failed:${orderError.message}`);
+
   // Template apply re-populates the day → clear the sticky "cleared" marker
-  // so the backbone is treated as a normal populated day again.
+  // so the backbone is treated as a normal populated day again. The day also
+  // remembers which template built it (auto-update evidence, "push to future
+  // days", variant ranking) and, when given, who chose it and why.
   {
+    const patch: Record<string, unknown> = { cleared_at: null, template_id: templateId, updated_by: userId };
+    if (options.note) {
+      const { data: dayMeta } = await client.from("planned_days").select("metadata").eq("id", plannedDayId).maybeSingle();
+      patch.metadata = writeTemplatePickNote(dayMeta?.metadata ?? {}, options.note);
+    }
     const { error: unstampErr } = await client
       .from("planned_days")
-      .update({ cleared_at: null, updated_by: userId })
+      .update(patch)
       .eq("id", plannedDayId);
     if (unstampErr) {
       throw new Error(`template-overwrite-clear-marker-reset-failed: ${unstampErr.message}`);
@@ -617,12 +701,29 @@ export async function applyTemplateHardOverwrite(
   templateId: string,
 ) {
   const admin = await getVerifiedAdminFamily(accessToken);
-  return applyTemplateHardOverwriteAsService(
-    admin.familyId,
-    admin.userId,
-    planDate,
-    templateId,
-  );
+  // A parent's own choice: the bear never rebuilds this day, and the choice
+  // teaches the variant ranking for this weekday and day type.
+  const { data: tpl } = await (supabaseAdmin as any)
+    .from("day_templates")
+    .select("name, metadata")
+    .eq("id", templateId)
+    .eq("family_id", admin.familyId)
+    .maybeSingle();
+  const nowIso = new Date().toISOString();
+  return applyTemplateHardOverwriteAsService(admin.familyId, admin.userId, planDate, templateId, {
+    note: {
+      templateId,
+      templateName: (tpl?.name as string) ?? "",
+      match: "exact",
+      learned: Boolean(tpl?.metadata?.learned),
+      ambiguous: false,
+      alternatives: [],
+      by: "parent",
+      learnedFromDate: null,
+      pickedAt: nowIso,
+      ackedAt: nowIso,
+    },
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -656,6 +757,9 @@ type ConceptCatalogRow = {
   default_min_duration_seconds: number | null;
   location_id: string | null;
   priority: number | null;
+  energy_delta: number | null;
+  energy_impact: string | null;
+  cognitive_load_int: number | null;
 };
 
 type AiGapCandidate = {
@@ -672,13 +776,30 @@ async function loadConceptCatalog(familyId: string): Promise<ConceptCatalogRow[]
   const { data } = await client
     .from("activity_concepts")
     .select(
-      "id, concept_key, label, tags, default_min_duration_seconds, location_id, priority",
+      "id, concept_key, label, tags, default_min_duration_seconds, location_id, priority, energy_delta, energy_impact, cognitive_load_int",
     )
     .eq("family_id", familyId)
     .eq("is_deleted", false)
+    // Micro-steps are execution INSIDE a card, never a line of the day plan.
+    .is("parent_concept_id", null)
     .order("priority", { ascending: false })
     .order("label", { ascending: true });
   return (data ?? []) as ConceptCatalogRow[];
+}
+
+/** Energy cost of a concept: explicit override, else derived from legacy fields. */
+function conceptEnergyDelta(c: {
+  energy_delta: number | null;
+  energy_impact: string | null;
+  cognitive_load_int: number | null;
+}): number {
+  if (typeof c.energy_delta === "number") return c.energy_delta;
+  return deltaFromStep(
+    deriveEnergyStep(
+      (c.energy_impact ?? null) as EnergyImpactField,
+      (c.cognitive_load_int ?? null) as CognitiveLoadField,
+    ),
+  );
 }
 
 function findNeighbour(
@@ -712,6 +833,7 @@ function buildGapFillPrompt(
   walls: EngineItem[],
   concepts: ConceptCatalogRow[],
   manualContext: string,
+  energyBlock = "",
 ): string {
   const wallLines = walls
     .filter((w) => w.startTime)
@@ -757,7 +879,9 @@ function buildGapFillPrompt(
     .slice(0, 80)
     .map(
       (c) =>
-        `- ${c.concept_key} · "${c.label}" · min=${c.default_min_duration_seconds ?? 0}s · tags=${(c.tags ?? []).join("|")}`,
+        `- ${c.concept_key} · "${c.label}" · min=${c.default_min_duration_seconds ?? 0}s · energy=${
+          conceptEnergyDelta(c) > 0 ? "+" : ""
+        }${conceptEnergyDelta(c)} · tags=${(c.tags ?? []).join("|")}`,
     )
     .join("\n");
 
@@ -773,7 +897,7 @@ ABSOLUTE RULES (violations are silently dropped by the server):
 - Choose activities that FIT the surrounding context (the BEFORE / AFTER items per gap) — calm after a high-energy item, prep before a meal, wind-down before sleep, etc.
 - Prefer calm, sensory-friendly, low-cognitive-load activities unless context says otherwise.
 
-${manualContext.trim() ? `# PARENT CONTEXT\n${manualContext.trim()}\n` : ""}
+${energyBlock.trim() ? `${energyBlock.trim()}\n\n` : ""}${manualContext.trim() ? `# PARENT CONTEXT\n${manualContext.trim()}\n` : ""}
 # EXISTING ITEMS (context only — never touch)
 ${wallLines || "(none)"}
 
@@ -849,7 +973,7 @@ export async function aiFillGapsAsService(
   const walls = existingRows.map(rowToEngineItem);
 
   // 3. Derive gaps (only TODAY clips by `now`; other days use full window).
-  const todayISO = berlinDateISO();
+  const todayISO = elijaDayKey();
   const nowMin = planDate === todayISO ? berlinMinutesOfDay() : undefined;
   const fromMin = opts.fromTime ? hhmmToMin(opts.fromTime) : undefined;
   const toMin = opts.toTime ? hhmmToMin(opts.toTime) : undefined;
@@ -881,18 +1005,49 @@ export async function aiFillGapsAsService(
   ]);
   if (!concepts.length) throw new Error("planner-concepts-required");
 
+  // Energy budget — the Bear plans inside the same account the parents see.
+  let energyBlock = "";
+  try {
+    const ledger = await getEnergyLedgerStateAsService(familyId, planDate);
+    const { data: regulatingRows } = await (supabaseAdmin as any)
+      .from("activity_concepts")
+      .select("label")
+      .eq("family_id", familyId)
+      .eq("demand_level", "regulates")
+      .eq("is_deleted", false)
+      .is("parent_concept_id", null)
+      .limit(12);
+    energyBlock = buildEnergyBudgetBlock({
+      currentCharge: ledger.currentCharge,
+      endCharge: ledger.endCharge,
+      tippingPointLabel: ledger.tippingPointLabel,
+      afterglow: ledger.tide?.afterglow ?? null,
+      morningPenaltyTomorrow: ledger.tide?.morningPenaltyTomorrow ?? null,
+      overheatLabel: ledger.tide?.overheatLabel ?? null,
+      regulatingLabels: ((regulatingRows ?? []) as Array<{ label: string | null }>)
+        .map((row) => row.label ?? "")
+        .filter(Boolean),
+      existing: ledger.items
+        .filter((item) => !item.completedAt)
+        .map((item) => ({ label: item.label, startTime: item.startTime, delta: item.delta, transitionCost: item.transitionCost ?? 0, startFeel: item.startFeel ?? null })),
+    });
+  } catch {
+    /* energy layer is additive — planning must never fail because of it */
+  }
+
   const taskBody = buildGapFillPrompt(
     planDate,
     gaps,
     walls,
     concepts,
     opts.manualContext ?? "",
+    energyBlock,
   );
   const { prompt: systemPrompt } = await composeSystemPrompt(familyId, taskBody, {
     childProfileBlock: buildChildProfileBlock(childProfile),
   });
 
-  const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const aiResponse = await aiGatewayFetch(AI_CHAT_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -932,7 +1087,7 @@ export async function aiFillGapsAsService(
       ],
       tool_choice: { type: "function", function: { name: "propose_gap_fill_items" } },
     }),
-  });
+  }, { familyId, trigger: "user" });
   if (aiResponse.status === 429) throw new Error("ai-generation-rate-limited");
   if (aiResponse.status === 402) throw new Error("ai-generation-credits-required");
   if (!aiResponse.ok) {
@@ -1060,7 +1215,7 @@ export async function ensureBackboneBeforeAiAsService(
     ? (await loadDayItems(existingDay.id as string)).map(rowToEngineItem)
     : [];
 
-  const dayClass: "today" | "future" = planDate <= berlinDateISO() ? "today" : "future";
+  const dayClass: "today" | "future" = planDate <= elijaDayKey() ? "today" : "future";
   const clearedAt = (existingDay as { cleared_at?: string | null } | null)?.cleared_at ?? null;
   if (!needsBackbone(items, dayClass, { clearedAt })) {
     return { ok: true, appliedTemplateId: null };
@@ -1070,7 +1225,16 @@ export async function ensureBackboneBeforeAiAsService(
   const template = await resolveDayTemplate(familyId, targetDate);
   if (!template) return { ok: true, appliedTemplateId: null };
 
-  await applyTemplateHardOverwriteAsService(familyId, userId, planDate, template.id);
+  try {
+    await applyTemplateHardOverwriteAsService(familyId, userId, planDate, template.id);
+  } catch (err) {
+    // A matching but empty template is no backbone — skip instead of
+    // blocking the AI fill with a blank screen.
+    if (err instanceof Error && err.message.startsWith("template-empty:")) {
+      return { ok: true, appliedTemplateId: null };
+    }
+    throw err;
+  }
   return { ok: true, appliedTemplateId: template.id };
 }
 
@@ -1084,5 +1248,5 @@ export async function ensureBackboneBeforeAi(
 
 // Convenience for the legacy default planDate.
 export function todayPlanDate(): string {
-  return berlinDateISO();
+  return elijaDayKey();
 }

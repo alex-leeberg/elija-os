@@ -2,7 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Bot, MessageSquareText, Sparkles, Stethoscope, Utensils, Activity, NotebookPen, CheckCircle2, Plus } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  MessageSquareText,
+  Sparkles,
+  Stethoscope,
+  Utensils,
+  Activity,
+  NotebookPen,
+  CheckCircle2,
+  Plus,
+  Eye,
+  LoaderCircle,
+} from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { listFamilyEventsFn } from "@/server/history.functions";
@@ -22,6 +35,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { TextDrawerField } from "@/components/ui/text-drawer-field";
 import { Label } from "@/components/ui/label";
+import { DailyDrawer, type DailyDrawerDay } from "@/components/admin/timeline/DailyDrawer";
+import { resolveDailyDrawerDay } from "@elija-os/core/dayFeed/dailyDrawerDay";
+import { listTimelineDaysFn } from "@/server/lifeTimeline.functions";
+import { useLocalizedContent } from "@/lib/i18n/useLocalizedContent";
 
 export const Route = createFileRoute("/admin/history")({
   head: () => ({
@@ -109,9 +126,7 @@ function eventIcon(eventType: string) {
 }
 
 function humanizeEventType(eventType: string) {
-  return eventType
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return eventType.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function summaryFromPayload(event: FamilyEventRow) {
@@ -133,9 +148,11 @@ function formatTime(iso: string) {
 }
 
 function AdminHistory() {
+  const { tl } = useLocalizedContent();
   const { t } = useTranslation(["history", "common"]);
   const listEvents = useServerFn(listFamilyEventsFn);
   const loadReadiness = useServerFn(getDailyReadinessFn);
+  const loadTimelineDays = useServerFn(listTimelineDaysFn);
   const [events, setEvents] = useState<FamilyEventRow[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
@@ -146,6 +163,8 @@ function AdminHistory() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const loadingRef = useRef(false);
   const [logDrawerDate, setLogDrawerDate] = useState<string | null>(null);
+  const [viewDay, setViewDay] = useState<DailyDrawerDay | null>(null);
+  const [pendingDay, setPendingDay] = useState<string | null>(null);
   const [readinessByDay, setReadinessByDay] = useState<Record<string, DailyReadinessRow>>({});
 
   const days = useMemo(
@@ -179,7 +198,6 @@ function AdminHistory() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [days.length]);
-
 
   async function loadPage(beforeCursor: string | null) {
     if (loadingRef.current) return;
@@ -215,6 +233,27 @@ function AdminHistory() {
     }
   }
 
+  async function openDay(dayDate: string) {
+    if (pendingDay) return;
+    setPendingDay(dayDate);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      // The day feed loads its own content — a missing index row must never
+      // mean "nothing happens" when a parent taps the day view.
+      if (!accessToken) {
+        setViewDay(resolveDailyDrawerDay(dayDate, []) as DailyDrawerDay);
+        return;
+      }
+      const result = await loadTimelineDays({
+        data: { accessToken, fromDate: dayDate, toDate: dayDate, includeEmptyDays: true, limit: 7, futureLookahead: 0 },
+      }).catch(() => null);
+      setViewDay(resolveDailyDrawerDay(dayDate, result?.days ?? []) as DailyDrawerDay);
+    } finally {
+      setPendingDay(null);
+    }
+  }
+
   // Initial load
   useEffect(() => {
     void loadPage(null);
@@ -245,20 +284,19 @@ function AdminHistory() {
           {t("history:history.phase")}
         </p>
         <h2 className="text-2xl font-semibold tracking-normal">{t("history:history.title")}</h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {t("history:history.subtitle")}
-        </p>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t("history:history.subtitle")}</p>
       </header>
 
       {status === "loading" && events.length === 0 && (
-        <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-border glass-slate p-6 text-sm text-muted-foreground">
           {t("history:history.loading")}
         </div>
       )}
 
       {status === "error" && (
         <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-6 text-sm text-destructive">
-          {t("history:history.errorPrefix")}{error ? ` — ${error}` : ""}.{" "}
+          {t("history:history.errorPrefix")}
+          {error ? ` — ${error}` : ""}.{" "}
           <button
             type="button"
             onClick={() => void loadPage(null)}
@@ -270,7 +308,7 @@ function AdminHistory() {
       )}
 
       {status === "empty" && (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-border glass-slate p-8 text-center">
           <Activity className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
           <h3 className="mt-3 text-base font-semibold">{t("history:history.empty.title")}</h3>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -298,27 +336,32 @@ function AdminHistory() {
                 aria-label={t("history:history.addEntryAria", { date: day.label })}
               >
                 <h3 className="text-base font-semibold">{day.label}</h3>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {t("history:history.events", { count: day.events.length })}
                 </span>
-                <Plus className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
+                <Plus
+                  className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                  aria-hidden="true"
+                />
               </button>
               <div className="flex items-center gap-2">
+                <Button type="button" size="icon" variant="outline" className="h-11 w-11" disabled={pendingDay === day.key} onClick={() => void openDay(day.key)} aria-label={t("history:history.openDayAria", { date: day.label })}>
+                  {pendingDay === day.key ? <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                </Button>
                 <HealthPills row={readinessByDay[day.key]} />
                 <DensityBar count={day.events.length} />
               </div>
             </div>
 
-
             <ol className="flex flex-col gap-2">
               {day.events.map((event) => {
                 const Icon = eventIcon(event.eventType);
-                const summary = summaryFromPayload(event);
+                const summary = tl(summaryFromPayload(event));
                 return (
                   <li
                     key={event.id}
                     className={cn(
-                      "flex items-start gap-3 rounded-xl border bg-card px-4 py-3 transition-colors",
+                      "flex items-start gap-3 rounded-xl border glass-slate px-4 py-3 transition-colors",
                       severityClasses(event.severity),
                     )}
                   >
@@ -330,13 +373,11 @@ function AdminHistory() {
                         <span className="text-sm font-medium text-foreground">
                           {humanizeEventType(event.eventType)}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           {formatTime(event.occurredAt)} · {event.source}
                         </span>
                       </div>
-                      {summary && (
-                        <p className="mt-1 text-sm text-foreground/80">{summary}</p>
-                      )}
+                      {summary && <p className="mt-1 text-sm text-foreground/80">{summary}</p>}
                     </div>
                   </li>
                 );
@@ -349,10 +390,14 @@ function AdminHistory() {
       <div ref={sentinelRef} aria-hidden="true" className="h-1 w-full" />
 
       {status === "loading-more" && (
-        <p className="text-center text-xs text-muted-foreground">{t("history:history.loadingMore")}</p>
+        <p className="text-center text-sm text-muted-foreground">
+          {t("history:history.loadingMore")}
+        </p>
       )}
       {!hasMore && events.length > 0 && (
-        <p className="text-center text-xs text-muted-foreground">{t("history:history.endOfTimeline")}</p>
+        <p className="text-center text-sm text-muted-foreground">
+          {t("history:history.endOfTimeline")}
+        </p>
       )}
 
       <RetroactiveLogDrawer
@@ -366,6 +411,12 @@ function AdminHistory() {
           void loadPage(null);
         }}
       />
+      <DailyDrawer
+        day={viewDay}
+        onOpenChange={(open) => {
+          if (!open) setViewDay(null);
+        }}
+      />
     </section>
   );
 }
@@ -375,18 +426,11 @@ function DensityBar({ count }: { count: number }) {
   const buckets = 5;
   const filled = Math.min(buckets, Math.ceil(count / 4));
   return (
-    <div
-      className="flex items-center gap-0.5"
-      aria-hidden="true"
-      title={`${count} events`}
-    >
+    <div className="flex items-center gap-0.5" aria-hidden="true" title={`${count} events`}>
       {Array.from({ length: buckets }).map((_, i) => (
         <span
           key={i}
-          className={cn(
-            "block h-2 w-1.5 rounded-sm",
-            i < filled ? "bg-primary/70" : "bg-border",
-          )}
+          className={cn("block h-2 w-1.5 rounded-sm", i < filled ? "bg-primary/70" : "bg-border")}
         />
       ))}
     </div>
@@ -405,9 +449,9 @@ function HealthPills({ row }: { row: DailyReadinessRow | undefined }) {
     const m = row.sleepMinutes % 60;
     const tone =
       row.sleepMinutes >= 480
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
         : row.sleepMinutes >= 420
-          ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+          ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
           : "border-destructive/40 bg-destructive/10 text-destructive";
     pills.push({
       key: "sleep",
@@ -421,9 +465,9 @@ function HealthPills({ row }: { row: DailyReadinessRow | undefined }) {
     const v = Math.round(row.spo2NightAvg);
     const tone =
       v >= 95
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
         : v >= 90
-          ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+          ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
           : "border-destructive/40 bg-destructive/10 text-destructive";
     pills.push({
       key: "spo2",
@@ -436,9 +480,9 @@ function HealthPills({ row }: { row: DailyReadinessRow | undefined }) {
   if (row.readiness) {
     const tone =
       row.readiness.cap === "high"
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700"
         : row.readiness.cap === "normal"
-          ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+          ? "border-amber-500/40 bg-amber-500/10 text-amber-700"
           : "border-destructive/40 bg-destructive/10 text-destructive";
     pills.push({
       key: "readiness",
@@ -455,10 +499,7 @@ function HealthPills({ row }: { row: DailyReadinessRow | undefined }) {
         <span
           key={p.key}
           title={p.title}
-          className={cn(
-            "rounded-full border px-2 py-0.5 text-[10px] font-medium leading-none",
-            p.tone,
-          )}
+          className={cn("rounded-full border px-2 py-0.5 text-sm font-medium leading-none", p.tone)}
         >
           {p.label}
         </span>
@@ -566,10 +607,10 @@ function RetroactiveLogDrawer({ date, onOpenChange, onSaved }: RetroactiveLogDra
       <DrawerContent>
         <div className="mx-auto w-full max-w-xl">
           <DrawerHeader className="text-left">
-            <DrawerTitle>{t("history:log.title", { date: date ? formatDateLong(date) : "" })}</DrawerTitle>
-            <DrawerDescription>
-              {t("history:log.description")}
-            </DrawerDescription>
+            <DrawerTitle>
+              {t("history:log.title", { date: date ? formatDateLong(date) : "" })}
+            </DrawerTitle>
+            <DrawerDescription>{t("history:log.description")}</DrawerDescription>
           </DrawerHeader>
 
           <div className="flex flex-col gap-5 px-4 pb-2">

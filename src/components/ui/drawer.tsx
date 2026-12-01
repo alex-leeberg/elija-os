@@ -7,7 +7,14 @@ const Drawer = ({
   shouldScaleBackground = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
-  <DrawerPrimitive.Root shouldScaleBackground={shouldScaleBackground} {...props} />
+  // `repositionInputs={false}`: every drawer text field edits through the
+  // FocusModeEditor overlay, so Vaul's iOS input repositioning has nothing
+  // legitimate to do here — it only competes for focus.
+  <DrawerPrimitive.Root
+    shouldScaleBackground={shouldScaleBackground}
+    repositionInputs={false}
+    {...props}
+  />
 );
 Drawer.displayName = "Drawer";
 
@@ -33,14 +40,23 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    /** Escape hatch for stacking above full-screen overlays (e.g. Kid View). */
+    overlayClassName?: string;
+    /** Edge-to-edge dark summary surface for Energy and day-log details. */
+    surface?: "default" | "ink";
+  }
+>(({ className, overlayClassName, surface = "default", children, ...props }, ref) => (
   <DrawerPortal>
-    <DrawerOverlay />
+    <DrawerOverlay className={overlayClassName} />
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
+        // `border-transparent`: the default hairline read as a thin white line
+        // right under the grab handle on coloured drawer surfaces.
+        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border border-transparent bg-background",
+        surface === "ink" &&
+          "drawer-on-dark glass-ink ink-tokens border-transparent [&>div:first-child]:bg-foreground/35",
         className,
       )}
       {...props}
@@ -50,10 +66,11 @@ const DrawerContent = React.forwardRef<
     </DrawerPrimitive.Content>
   </DrawerPortal>
 ));
+
 DrawerContent.displayName = "DrawerContent";
 
 const DrawerHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("grid gap-1.5 p-4 text-center sm:text-left", className)} {...props} />
+  <div className={cn("glass-header grid gap-1.5 p-4 text-center sm:text-left", className)} {...props} />
 );
 DrawerHeader.displayName = "DrawerHeader";
 
@@ -68,7 +85,7 @@ const DrawerTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    className={cn("text-lg font-semibold leading-snug tracking-tight", className)}
     {...props}
   />
 ));

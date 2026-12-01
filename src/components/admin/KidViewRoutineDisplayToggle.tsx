@@ -59,7 +59,7 @@ export function KidViewRoutineDisplayToggle({
         <p className="text-sm font-semibold text-foreground">
           {t("symbols:kidViewRoutineDisplay.title")}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           {t("symbols:kidViewRoutineDisplay.description")}
         </p>
       </div>

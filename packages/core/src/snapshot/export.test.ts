@@ -99,6 +99,67 @@ describe("buildSnapshotBundle", () => {
     expect(() => SnapshotBundleSchema.parse(bundle)).not.toThrow();
   });
 
+  it("exports curated Tide fields without exposing unrelated activity data", () => {
+    const { bundle } = buildSnapshotBundle(
+      {
+        activity_concepts: [
+          {
+            id: "concept-1",
+            concept_key: "trampoline",
+            label: "Trampolin",
+            demand_level: "regulates",
+            demand_needs_review: false,
+            energy_delta: -5,
+            energy_step_v2: "drain1",
+            afterglow_tendency: "may",
+            energy_model_v2_needs_review: false,
+            private_note: "must not travel",
+          },
+        ],
+      },
+      FIXED_NOW,
+    );
+
+    expect(bundle.tables.activity_concepts[0]).toMatchObject({
+      demand_level: "regulates",
+      demand_needs_review: false,
+      energy_delta: -5,
+      energy_step_v2: "drain1",
+      afterglow_tendency: "may",
+      energy_model_v2_needs_review: false,
+    });
+    expect(bundle.tables.activity_concepts[0]).not.toHaveProperty("private_note");
+  });
+
+  it("exports Talker pictures without private AI metadata or family ids", () => {
+    const { bundle } = buildSnapshotBundle(
+      {
+        talk_symbol_assets: [
+          {
+            id: "talk-1",
+            family_id: "private-family",
+            symbol_key: "feeling.okay",
+            storage_path: "private-family/talk/feeling-okay/picture.webp",
+            alt_text: "Oma Petra lächelt",
+            metadata: { final_prompt: "Private prompt about Petra" },
+            created_by: "private-user",
+            updated_by: "private-user",
+            created_at: "2026-01-01T00:00:00.000Z",
+            updated_at: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+      },
+      FIXED_NOW,
+    );
+
+    const row = bundle.tables.talk_symbol_assets[0];
+    expect(row.symbol_key).toBe("feeling.okay");
+    expect(row.alt_text).not.toContain("Petra");
+    expect(row).not.toHaveProperty("family_id");
+    expect(row).not.toHaveProperty("metadata");
+    expect(row).not.toHaveProperty("created_by");
+  });
+
   it("importSnapshotBundle merges deterministic mock health data", () => {
     const { bundle } = buildSnapshotBundle({}, FIXED_NOW);
     const dataset = importSnapshotBundle(bundle, { endsOn: "2026-07-24", days: 30 });

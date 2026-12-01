@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   deleteCaregiverProfileFn,
+  getCaregiverEmergencyContactFn,
   listCaregiverProfilesFn,
   upsertCaregiverProfileFn,
 } from "@/server/caregiverProfiles.functions";
@@ -55,6 +56,8 @@ type DraftState = {
   goals: string;
   escalationPriority: number;
   linkedPhoneId: string | null;
+  /** Encrypted at rest; loaded on demand when editing. */
+  emergencyContact: string;
 };
 
 const EMPTY: DraftState = {
@@ -72,6 +75,7 @@ const EMPTY: DraftState = {
   goals: "",
   escalationPriority: 100,
   linkedPhoneId: null,
+  emergencyContact: "",
 };
 
 function profileToDraft(p: Profile): DraftState {
@@ -90,6 +94,7 @@ function profileToDraft(p: Profile): DraftState {
     goals: p.goals ?? "",
     escalationPriority: p.escalationPriority,
     linkedPhoneId: p.linkedPhoneId,
+    emergencyContact: "",
   };
 }
 
@@ -101,6 +106,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
   const deleteFn = useServerFn(deleteCaregiverProfileFn);
   const listPhonesFn = useServerFn(listParentPhonesFn);
   const identityFn = useServerFn(getCaregiverIdentityGraphFn);
+  const emergencyFn = useServerFn(getCaregiverEmergencyContactFn);
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [phones, setPhones] = useState<PhoneRow[]>([]);
@@ -135,6 +141,25 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * Wave 5.1 · Batch C — the emergency contact is encrypted at rest and is
+   * therefore never part of the list payload; fetch it on demand for the
+   * authorised editor.
+   */
+  async function handleEdit(p: Profile) {
+    setDraft(profileToDraft(p));
+    try {
+      const accessToken = await getAccessToken();
+      const res = (await emergencyFn({ data: { accessToken, id: p.id } })) as {
+        emergencyContact: string | null;
+        available: boolean;
+      };
+      setDraft((d) => (d.id === p.id ? { ...d, emergencyContact: res.emergencyContact ?? "" } : d));
+    } catch (err) {
+      console.error("[caregivers] emergency contact load failed", err);
+    }
+  }
+
   async function handleSave() {
     if (!draft.displayName.trim()) {
       setStatus("error");
@@ -166,6 +191,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
           goals: draft.goals.trim() || null,
           escalationPriority: draft.escalationPriority,
           linkedPhoneId: draft.linkedPhoneId,
+          emergencyContact: draft.emergencyContact.trim() || null,
         },
       })) as Profile[];
       setProfiles(list);
@@ -197,17 +223,17 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
+    <div className="rounded-3xl border border-border glass-slate p-6 text-card-foreground">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 className="text-xl font-semibold tracking-normal">Caregivers (Bear-Brother profiles)</h3>
+          <h3 className="text-xl font-semibold tracking-normal">Caregivers (Bear profiles)</h3>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Tells the proactive AI <em>who</em> it&apos;s talking to, <em>how</em> to phrase
             things, and <em>when</em> to escalate. Each caregiver can be linked to a registered
             phone number for SMS routing.
           </p>
         </div>
-        <p className="text-xs text-muted-foreground" aria-live="polite">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
           {status === "loading"
             ? "Loading…"
             : status === "saving"
@@ -227,22 +253,22 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">
                 {p.displayName}{" "}
-                <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {p.role}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {p.preferredChannel} · {p.preferredLanguage} · prio {p.escalationPriority} · quiet{" "}
                 {(p.quietHoursStart ?? "—").slice(0, 5)}–{(p.quietHoursEnd ?? "—").slice(0, 5)} ·{" "}
                 {p.timezone}
               </p>
               {p.responsibilities.length ? (
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Roles: {p.responsibilities.join(", ")}
                 </p>
               ) : null}
               {p.commStyle ? (
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                   Style: {p.commStyle}
                 </p>
               ) : null}
@@ -251,8 +277,8 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
               <div className="flex shrink-0 gap-2">
                 <button
                   type="button"
-                  onClick={() => setDraft(profileToDraft(p))}
-                  className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+                  onClick={() => void handleEdit(p)}
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-background px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
                 >
                   Edit
                 </button>
@@ -260,7 +286,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                   type="button"
                   onClick={() => handleDelete(p.id)}
                   disabled={status === "saving"}
-                  className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-background px-3 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-background px-3 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                 >
                   Remove
                 </button>
@@ -270,7 +296,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
         ))}
         {profiles.length === 0 && status !== "loading" ? (
           <li className="text-sm text-muted-foreground">
-            No caregivers yet. Add one below so the Bear-Brother knows who to talk to.
+            No caregivers yet. Add one below so the Bear knows who to talk to.
           </li>
         ) : null}
       </ul>
@@ -281,7 +307,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
             {draft.id ? "Edit caregiver" : "Add caregiver"}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Display name
               <input
                 value={draft.displayName}
@@ -290,7 +316,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 className="h-11 rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:border-primary"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Role
               <select
                 value={draft.role}
@@ -303,7 +329,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 <option value="other">Other</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Pronouns
               <input
                 value={draft.pronouns}
@@ -312,7 +338,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Timezone
               <input
                 value={draft.timezone}
@@ -321,7 +347,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Preferred channel
               <select
                 value={draft.preferredChannel}
@@ -335,7 +361,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 <option value="sms">SMS only</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Language
               <select
                 value={draft.preferredLanguage}
@@ -348,7 +374,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 <option value="en">English</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Quiet hours start
               <NumberDrawerField
                 variant="time"
@@ -357,7 +383,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 triggerClassName="h-11 w-full rounded-xl border-border bg-background px-3"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Quiet hours end
               <NumberDrawerField
                 variant="time"
@@ -367,7 +393,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 triggerClassName="h-11 w-full rounded-xl border-border bg-background px-3"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Escalation priority (1 = first)
               <NumberDrawerField
                 variant="integer"
@@ -384,7 +410,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
                 triggerClassName="h-11 w-full rounded-xl border-border bg-background px-3"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+            <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
               Linked phone (for SMS)
               <select
                 value={draft.linkedPhoneId ?? ""}
@@ -400,7 +426,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
               </select>
             </label>
           </div>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
             Responsibilities (comma-separated tags)
             <input
               value={draft.responsibilitiesText}
@@ -411,7 +437,7 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
               className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
             Communication style (how the AI should phrase things to this caregiver)
             <textarea
               value={draft.commStyle}
@@ -421,12 +447,24 @@ export function CaregiverProfilesSection({ getAccessToken, isAdmin }: Props) {
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
             Personal goals
             <textarea
               value={draft.goals}
               onChange={(e) => setDraft((d) => ({ ...d, goals: e.target.value.slice(0, 1000) }))}
               placeholder="Reduce manual logging burden. Be reminded about Apple Watch sync."
+              rows={2}
+              className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
+            Emergency contact (encrypted at rest · admins only)
+            <textarea
+              value={draft.emergencyContact}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, emergencyContact: e.target.value.slice(0, 500) }))
+              }
+              placeholder="Oma Petra · +49 170 1234567 · reachable after 16:00"
               rows={2}
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
             />

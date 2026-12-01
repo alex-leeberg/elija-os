@@ -20,13 +20,13 @@ import { WalletTopUpDrawer } from "@/components/admin/settings/WalletTopUpDrawer
 
 type OpenFn = (onClose?: () => void) => void;
 
-const HibernationDrawerContext = createContext<{ open: OpenFn } | null>(null);
+const HibernationDrawerContext = createContext<{ open: OpenFn; isOpen: boolean } | null>(null);
 
 export function HibernationDrawerProvider({
-  isSuperAdmin,
+  isFounder,
   children,
 }: {
-  isSuperAdmin: boolean;
+  isFounder: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -50,7 +50,7 @@ export function HibernationDrawerProvider({
     [],
   );
 
-  const value = useMemo(() => ({ open: doOpen }), [doOpen]);
+  const value = useMemo(() => ({ open: doOpen, isOpen: open }), [doOpen, open]);
 
   return (
     <HibernationDrawerContext.Provider value={value}>
@@ -59,7 +59,7 @@ export function HibernationDrawerProvider({
         open={open}
         onOpenChange={handleOpenChange}
         fishBalance={data?.fishBalance ?? 0}
-        isSuperAdmin={isSuperAdmin}
+        isFounder={isFounder}
         onGranted={() => {
           refetch();
         }}
@@ -74,7 +74,7 @@ export function useHibernationDrawer() {
     // Fallback no-op — allows components to render outside the admin
     // shell (e.g. tests, /elija) without crashing. Real production
     // callers are always under the provider.
-    return { open: (() => {}) as OpenFn };
+    return { open: (() => {}) as OpenFn, isOpen: false };
   }
   return ctx;
 }

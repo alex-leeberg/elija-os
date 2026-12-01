@@ -46,12 +46,12 @@ export function TimelineDeepFilterDrawer({
   onClear: () => void;
 }) {
   const [op, setOp] = useState<FilterOp>(current?.op ?? "gte");
-  const [value, setValue] = useState<number>(current?.value ?? (tag?.min ?? 0));
+  const [value, setValue] = useState<number>(current?.value ?? tag?.min ?? 0);
 
   useEffect(() => {
     if (!open) return;
     setOp(current?.op ?? "gte");
-    setValue(current?.value ?? (tag?.min ?? 0));
+    setValue(current?.value ?? tag?.min ?? 0);
   }, [open, current, tag]);
 
   if (!tag) return null;
@@ -73,7 +73,7 @@ export function TimelineDeepFilterDrawer({
                 className={cn(
                   "h-9 min-w-10 rounded-md border px-3 text-sm font-semibold transition-colors",
                   op === o
-                    ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+                    ? "border-slate-900 bg-slate-900 text-white"
                     : "border-border bg-card text-foreground hover:bg-muted/60",
                 )}
                 aria-pressed={op === o}

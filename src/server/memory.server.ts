@@ -3,11 +3,12 @@
  * All writes happen via the service-role client (bypasses RLS).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_EMBED_URL } from "@/server/aiGateway.server";
 import { createHash } from "crypto";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const AI_GATEWAY_EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
+const AI_GATEWAY_EMBED_URL = AI_EMBED_URL;
 export const EMBEDDING_MODEL = "google/text-embedding-004";
 export const EMBEDDING_DIMS = 768;
 
@@ -45,7 +46,7 @@ function sha256(s: string): string {
 }
 
 /** Single embedding via Lovable AI Gateway (OpenAI-compatible /v1/embeddings). */
-export async function embedText(text: string): Promise<number[] | null> {
+export async function embedText(text: string, familyId?: string | null): Promise<number[] | null> {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) {
     console.error("[memory] LOVABLE_API_KEY missing");
@@ -53,14 +54,14 @@ export async function embedText(text: string): Promise<number[] | null> {
   }
   const trimmed = text.trim().slice(0, 8000);
   if (!trimmed) return null;
-  const res = await fetch(AI_GATEWAY_EMBED_URL, {
+  const res = await aiGatewayFetch(AI_GATEWAY_EMBED_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ model: EMBEDDING_MODEL, input: trimmed }),
-  });
+  }, { familyId: familyId ?? null, purpose: familyId ? undefined : "system", trigger: "cron" });
   if (!res.ok) {
     let body = "";
     try { body = await res.text(); } catch { /* ignore */ }
@@ -101,7 +102,7 @@ export async function upsertMemoryChunk(input: MemoryChunkInput): Promise<{
     .maybeSingle();
   if (existing?.id) return { ok: true, inserted: false, reason: "duplicate" };
 
-  const embedding = await embedText(content);
+  const embedding = await embedText(content, input.familyId);
   if (!embedding) return { ok: false, inserted: false, reason: "embed-failed" };
 
   const { error } = await client.from("memory_chunks").insert({
@@ -374,7 +375,7 @@ async function processSourceForFamily(
       continue;
     }
 
-    const embedding = await embedText(content);
+    const embedding = await embedText(content, familyId);
     if (!embedding) {
       result.failed++;
       break; // do not advance the cursor past a failed row
@@ -484,7 +485,7 @@ export async function recallMemory(params: {
   fromDate?: string | null;
   toDate?: string | null;
 }): Promise<MemoryRecallHit[]> {
-  const embedding = await embedText(params.query);
+  const embedding = await embedText(params.query, params.familyId);
   if (!embedding) return [];
   const client = supabaseAdmin as any;
   const { data, error } = await client.rpc("match_memory_chunks", {
@@ -538,7 +539,7 @@ export async function fetchRelevantMemoryFor(
   const baseHits = wrapped.ok ? wrapped.result?.hits ?? [] : [];
 
   // Phase 7.2 — append recent social-graph context so the bear knows
-  // who Elija saw recently and how it went.
+  // who the child saw recently and how it went.
   const social = await fetchRecentSocialHits(familyId, 5);
   return [...baseHits, ...social];
 }

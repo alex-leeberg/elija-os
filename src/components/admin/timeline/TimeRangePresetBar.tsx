@@ -36,7 +36,7 @@ export function TimeRangePresetBar({
         t("history:somatogram.chart.presetLabel", { defaultValue: "Time range" })
       }
       className={cn(
-        "inline-flex h-8 items-center rounded-full border border-border bg-muted/60 p-0.5 text-xs font-medium",
+        "inline-flex h-8 items-center rounded-full border border-border glass-slate p-0.5 text-sm font-medium",
         className,
       )}
     >

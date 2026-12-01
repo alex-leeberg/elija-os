@@ -1,2 +1,0 @@
-ALTER PUBLICATION supabase_realtime ADD TABLE public.agent_notifications;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.suggested_activity_queue;

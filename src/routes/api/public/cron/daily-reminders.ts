@@ -21,15 +21,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 
+import { assertCronCaller } from "@/server/cronAuth.server";
+
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { childFirstName } from "@elija-os/core/tenant/childName";
+import { getActiveChildProfile } from "@/server/childProfile.server";
 import { berlinDateISO, berlinMinutesOfDay, hhmmToMinutes } from "@/lib/time/berlinNow";
 import { type RichGoalResult, withGoalRun } from "@/server/agentWatchdog.server";
 import { shouldSuppressDailyPulse } from "@/server/staleMetricNudges.logic";
 import { pushToUser } from "@/server/webPush.server";
 
 
-const L1_BODY =
-  "🐻 Tagesimpuls: Wie war Elija heute? Schlaf (1-5), Stimmung (1-5) und eine kurze Notiz reichen mir.";
+function l1Body(childName: string): string {
+  return `Tagesimpuls: Wie war ${childName} heute? Schlaf (1-5), Stimmung (1-5) und eine kurze Notiz reichen mir.`;
+}
 
 type Recipient = {
   userId: string;
@@ -92,7 +97,9 @@ async function claimRow(opts: {
 export const Route = createFileRoute("/api/public/cron/daily-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await assertCronCaller(request);
+        if (denied) return denied;
         const wrapped = await withGoalRun("daily_data_harvesting", async (): Promise<RichGoalResult<unknown>> => {
           const client = supabaseAdmin as any;
           const today = berlinDateISO();
@@ -188,7 +195,7 @@ export const Route = createFileRoute("/api/public/cron/daily-reminders")({
                 user_id: null,
                 sender_type: "ai",
                 source: "web",
-                body: L1_BODY,
+                body: l1Body(childFirstName((await getActiveChildProfile(f.family_id))?.displayName)),
                 metadata: { channel: "web", kind: "daily_reminder_l1", target_date: today },
               });
               if (chatErr) {

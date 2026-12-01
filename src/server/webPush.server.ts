@@ -21,6 +21,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSandboxBlocked } from "@/lib/demo/sandboxPolicy";
 
 function b64uEncode(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -136,7 +137,10 @@ export async function sendWebPushToEndpoint(endpoint: string): Promise<WebPushSe
 export async function pushToUser(
   familyId: string,
   userId: string,
+  options: { excludeEndpoints?: readonly string[] } = {},
 ): Promise<{ sent: number; failed: number; expired: number; subscribers: number }> {
+  // The public sandbox must never emit a real push notification.
+  if (isSandboxBlocked(familyId, "push-send")) return { sent: 0, failed: 0, expired: 0, subscribers: 0 };
   const client = supabaseAdmin as any;
   const { data: subs } = await client
     .from("web_push_subscriptions")
@@ -145,7 +149,12 @@ export async function pushToUser(
     .eq("user_id", userId)
     .is("expired_at", null);
 
-  const rows = (subs ?? []) as Array<{ id: string; endpoint: string }>;
+  const excluded = new Set(options.excludeEndpoints ?? []);
+  const rows = ((subs ?? []) as Array<{ id: string; endpoint: string }>).filter(
+    // The device that produced the event (e.g. the child's tablet in Kid View)
+    // must not receive its own notification.
+    (r) => !excluded.has(r.endpoint),
+  );
   let sent = 0;
   let failed = 0;
   let expired = 0;

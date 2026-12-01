@@ -132,7 +132,7 @@ export function LocationDrawerField<Z extends string>({
 
           {grouped.map((g) => (
             <div key={g.zone} className="mt-4" data-vaul-no-drag>
-              <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="px-1 pb-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 {zoneLabels[g.zone as Z] ?? g.zone}
               </p>
               <div className="space-y-1.5">

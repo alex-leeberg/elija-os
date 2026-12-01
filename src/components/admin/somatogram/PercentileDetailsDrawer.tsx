@@ -114,14 +114,14 @@ export function PercentileDetailsDrawer({
             {t("history:somatogram.details.title", { defaultValue: "Percentile breakdown" })}
           </DrawerTitle>
           {payload && ageDate ? (
-            <DrawerDescription className="text-xs tabular-nums">
+            <DrawerDescription className="text-sm tabular-nums">
               {ageDate.combined}
             </DrawerDescription>
           ) : null}
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-6">
           {payload ? (
-            <ol className="flex flex-col divide-y divide-border/60 rounded-xl border border-border/60 bg-card">
+            <ol className="flex flex-col divide-y divide-border/60 rounded-xl border border-border/60 glass-slate">
               {rows.map((row, i) => {
                 if (row.kind === "child") {
                   const critical = row.belowP3;
@@ -166,9 +166,9 @@ export function PercentileDetailsDrawer({
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-sm font-bold leading-tight">{label}</span>
                         {vsP50 ? (
-                          <span className="text-[11px] font-medium opacity-80">{vsP50}</span>
+                          <span className="text-sm font-medium opacity-80">{vsP50}</span>
                         ) : null}
-                        <span className="text-[11px] font-medium leading-snug opacity-90">
+                        <span className="text-sm font-medium leading-snug opacity-90">
                           {motivational}
                         </span>
                         {(() => {
@@ -193,7 +193,7 @@ export function PercentileDetailsDrawer({
                                 onClick={() =>
                                   dispatchOpenDocument(docId, null, { readOnly: true })
                                 }
-                                className="mt-0.5 inline-flex items-center gap-1 self-start rounded-md bg-white/60 px-2 py-1 text-[11px] font-medium underline-offset-2 hover:bg-white hover:underline"
+                                className="mt-0.5 inline-flex items-center gap-1 self-start rounded-md bg-white/60 px-2 py-1 text-sm font-medium underline-offset-2 hover:bg-white hover:underline"
                                 aria-label={t("history:somatogram.details.openSourceLetter", {
                                   defaultValue: "Open source letter",
                                 })}
@@ -205,7 +205,7 @@ export function PercentileDetailsDrawer({
                             );
                           }
                           return (
-                            <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium opacity-80">
+                            <span className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium opacity-80">
                               <span aria-hidden>•</span>
                               {icon}
                               <span className="truncate">{prov.text}</span>
@@ -232,7 +232,7 @@ export function PercentileDetailsDrawer({
                         {row.key}
                       </span>
                       {subtext ? (
-                        <span className="text-[11px] text-muted-foreground">{subtext}</span>
+                        <span className="text-sm text-muted-foreground">{subtext}</span>
                       ) : null}
                     </div>
                     <span className="text-sm tabular-nums text-foreground/90">

@@ -1,8 +1,37 @@
 @import "tailwindcss" source(none);
 @source "../src";
+/* Shared UI class strings live in the core package too (e.g. tierSurface) —
+   without this the utilities they name are never compiled. */
+@source "../packages/core/src";
 @import "tw-animate-css";
+/* Editorial display serif for the Science Hub (magazine headlines). */
+@import "@fontsource-variable/fraunces";
+/* Product typography for the public Feature stages. */
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/figtree";
 
-@custom-variant dark (&:is(.dark *));
+/* Horizontal choice lanes advertise hidden choices while preserving touch panning. */
+.editor-chip-scroller {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, transparent 0, black 12px, black calc(100% - 18px), transparent 100%);
+  padding-inline: 12px 18px;
+  margin-inline: -12px -18px;
+}
+.editor-chip-scroller::-webkit-scrollbar { display: none; }
+
+/*
+ * THERE IS NO DARK MODE IN THIS PRODUCT.
+ * Elija is a mix of dark-blue chrome pages and white content pages, both with
+ * their own explicit ink. The `.dark` class was never set anywhere, so every
+ * `dark:` utility and every `.dark { … }` value block was dead code that only
+ * tricked us into believing a dark theme existed (and turned feature-card body
+ * copy white-on-white). Do not reintroduce the `dark` variant, `.dark` value
+ * blocks, or `dark:` utilities — `bun run lint:design` fails on them.
+ */
+
 
 /*
  * Pre-hydration paint: dark blue so the iOS PWA splash, status-bar
@@ -12,7 +41,7 @@
  */
 html,
 body {
-  background-color: #0d254d;
+  background-color: var(--app-chrome);
 }
 
 /*
@@ -21,15 +50,16 @@ body {
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
- * The :root and .dark blocks define the actual color values using oklch.
+ * The :root block defines the actual color values using oklch.
  * All colors MUST use oklch format.
  *
  * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 1. Add the variable to :root (there is no dark counterpart — see above)
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
 @theme inline {
+  --color-now-surface: var(--now-surface);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -68,9 +98,14 @@ body {
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  /* Editorial (magazine) surface used by CMS pages rendered inside drawers. */
+  --color-editorial-surface: var(--editorial-surface);
+  --color-editorial-border: var(--editorial-border);
+
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-elija-void: var(--elija-void);
+  --color-elija-night-ink: var(--elija-night-ink);
   --color-elija-panel: var(--elija-panel);
   --color-elija-symbol: var(--elija-symbol);
   --color-elija-safe: var(--elija-safe);
@@ -78,10 +113,185 @@ body {
   --color-elija-timer-track: var(--elija-timer-track);
   --color-elija-line: var(--elija-line);
   --color-elija-foreground: var(--elija-foreground);
+  --color-elija-adult: var(--elija-adult);
+  --color-app-chrome: var(--app-chrome);
+  --color-app-control: var(--app-control);
+  --color-app-raised: var(--app-raised);
   --color-admin-interactive: var(--admin-interactive);
   --color-admin-interactive-foreground: var(--admin-interactive-foreground);
   --shadow-elija-soft: var(--elija-shadow-soft);
+  /* Apple Bright Mode — iOS-blue accent + Plan Hub tile tints. */
+  --color-bright: var(--bright);
+  --color-bright-foreground: var(--bright-foreground);
+  --color-bright-soft: var(--bright-soft);
+  --color-nav-success: var(--nav-success);
+  --color-nav-success-foreground: var(--nav-success-foreground);
+  --color-plan-tile-day: var(--plan-tile-day);
+  --color-plan-tile-templates: var(--plan-tile-templates);
+  --color-plan-tile-activities: var(--plan-tile-activities);
+  --color-plan-tile-routines: var(--plan-tile-routines);
+  --color-plan-tile-store: var(--plan-tile-store);
+  --color-plan-store-surface: var(--plan-store-surface);
+  --color-plan-store-muted: var(--plan-store-muted);
+  /* Energy Ledger — segment bar tones (full / low / empty track). */
+  --color-energy-full: var(--energy-full);
+  --color-energy-low: var(--energy-low);
+  --color-energy-track: var(--energy-track);
+  --color-energy-forecast: var(--energy-forecast);
+  --color-energy-wave-charge2: var(--energy-wave-charge2);
+  --color-energy-wave-charge2-line: var(--energy-wave-charge2-line);
+  --color-energy-wave-charge2-ink: var(--energy-wave-charge2-ink);
+  --color-energy-wave-charge1: var(--energy-wave-charge1);
+  --color-energy-wave-charge1-line: var(--energy-wave-charge1-line);
+  --color-energy-wave-charge1-ink: var(--energy-wave-charge1-ink);
+  --color-energy-wave-neutral: var(--energy-wave-neutral);
+  --color-energy-wave-neutral-line: var(--energy-wave-neutral-line);
+  --color-energy-wave-neutral-ink: var(--energy-wave-neutral-ink);
+  --color-energy-wave-drain1: var(--energy-wave-drain1);
+  --color-energy-wave-drain1-line: var(--energy-wave-drain1-line);
+  --color-energy-wave-drain1-ink: var(--energy-wave-drain1-ink);
+  --color-energy-wave-drain2: var(--energy-wave-drain2);
+  --color-energy-wave-drain2-line: var(--energy-wave-drain2-line);
+  --color-energy-wave-drain2-ink: var(--energy-wave-drain2-ink);
+  --color-tide-deep: var(--tide-deep);
+  --color-tide-mid: var(--tide-mid);
+  --color-tide-foreground: var(--tide-foreground);
+  --color-tide-muted: var(--tide-muted);
+  --color-tide-accent: var(--tide-accent);
+  --color-tide-line: var(--tide-line);
+  --color-tide-glass: var(--tide-glass);
+  --color-tide-paper: var(--tide-paper);
+  --color-tide-paper-raised: var(--tide-paper-raised);
+  --color-tide-paper-line: var(--tide-paper-line);
+  --color-tide-paper-muted: var(--tide-paper-muted);
+  --color-tide-paper-accent: var(--tide-paper-accent);
+  --color-tide-ok: var(--tide-ok);
+  --color-tide-alert: var(--tide-alert);
+  --color-tide-ink: var(--tide-ink);
+  --color-tide-chart: var(--tide-chart);
+  --color-tide-cta: var(--tide-cta);
+  --color-tide-cta-foreground: var(--tide-cta-foreground);
+  --color-tide-sky-header: var(--tide-sky-header);
+  --color-tide-header-ink: var(--tide-header-ink);
+  --color-tide-header-line: var(--tide-header-line);
+  --color-tide-header-glass: var(--tide-header-glass);
+  /* Science Hub — white "paper" for the evidence, blue band for the product. */
+  --color-science-paper: var(--science-paper);
+  --color-science-paper-foreground: var(--science-paper-foreground);
+  --color-science-paper-muted: var(--science-paper-muted);
+  --color-science-band: var(--science-band);
+  --color-science-band-foreground: var(--science-band-foreground);
+  --color-science-band-muted: var(--science-band-muted);
+  --color-features-article: var(--features-article);
+  --color-exp-talker: var(--exp-talker);
+  --color-exp-hourglass: var(--exp-hourglass);
+  --color-exp-calendar: var(--exp-calendar);
+  --color-exp-softno: var(--exp-softno);
+  --color-exp-theme: var(--exp-theme);
+  --color-exp-pause: var(--exp-pause);
+  --color-exp-night: var(--exp-night);
+  --color-exp-ink: var(--exp-ink);
+  --color-exp-bumper: var(--exp-bumper);
+  --color-exp-stage: var(--exp-stage);
+  --color-exp-titanium: var(--exp-titanium);
+  --color-features-article-foreground: var(--features-article-foreground);
+  --color-features-article-muted: var(--features-article-muted);
+  --color-features-article-border: var(--features-article-border);
+  --color-features-article-skeleton: var(--features-article-skeleton);
+  --color-features-stage-light: var(--features-stage-light);
+  --color-features-stage-ink: var(--features-stage-ink);
+  --color-features-stage-mid: var(--features-stage-mid);
+  --color-features-stage-accent: var(--features-stage-accent);
+  --color-cine-ink: var(--cine-ink);
+  --color-cine-deep: var(--cine-deep);
+  --color-cine-cyan: var(--cine-cyan);
+  --color-cine-gold: var(--cine-gold);
+  --color-cine-text: var(--cine-text);
+  --color-cine-muted: var(--cine-muted);
+  --color-cine-amber-muted: var(--cine-amber-muted);
+  --color-cine-glass: var(--cine-glass);
+  --color-cine-ivory: var(--cine-ivory);
+  --color-cine-night: var(--cine-night);
+  --color-cine-bar: var(--cine-bar);
+  /* Auth surfaces: the deep-blue splash the sign-in panel is authored for. */
+  --color-auth-surface: var(--auth-surface);
+  --color-auth-surface-foreground: var(--auth-surface-foreground);
+  --color-brain-memory: var(--brain-memory);
+  --color-brain-memory-deep: var(--brain-memory-deep);
+  --color-brain-memory-line: var(--brain-memory-line);
+  --color-brain-future: var(--brain-future);
+  --color-brain-future-border: var(--brain-future-border);
+  --color-brain-core: var(--brain-core);
+  --color-brain-core-foreground: var(--brain-core-foreground);
+  --color-brain-science: var(--brain-science);
+  --color-brain-science-foreground: var(--brain-science-foreground);
+  --color-brain-agents: var(--brain-agents);
+  --color-brain-agents-foreground: var(--brain-agents-foreground);
+  --color-brain-research: var(--brain-research);
+  --color-brain-research-border: var(--brain-research-border);
+  --color-brain-agent: var(--brain-agent);
+  --color-brain-agent-border: var(--brain-agent-border);
+  --color-brain-wallet-foreground: var(--brain-wallet-foreground);
+  --color-brain-wallet-muted: var(--brain-wallet-muted);
+  --color-brain-wallet-chip: var(--brain-wallet-chip);
+  --color-brain-wallet-chip-strong: var(--brain-wallet-chip-strong);
+  --color-brain-wallet-border: var(--brain-wallet-border);
+  --color-brain-wallet-count: var(--brain-wallet-count);
+  --color-brain-wallet-fade: var(--brain-wallet-fade);
+  --color-brain-wallet-pill: var(--brain-wallet-pill);
+  --color-brain-wallet-pill-hover: var(--brain-wallet-pill-hover);
+  --color-brain-wallet-pill-foreground: var(--brain-wallet-pill-foreground);
+  --color-brain-wallet-pill-muted: var(--brain-wallet-pill-muted);
+  --color-brain-wallet-pill-border: var(--brain-wallet-pill-border);
+  --color-live-preview: var(--live-preview);
+  --color-live-preview-foreground: var(--live-preview-foreground);
+  --shadow-brain-card: var(--brain-card-shadow);
+
+  --color-science-card-soft: var(--science-card-soft);
+  --color-science-card-soft-foreground: var(--science-card-soft-foreground);
+  --color-science-card-soft-muted: var(--science-card-soft-muted);
+  /* Science Hub categories: one soft surface per parent-facing category. */
+  --color-science-cat-brain: var(--science-cat-brain);
+  --color-science-cat-brain-foreground: var(--science-cat-brain-foreground);
+  --color-science-cat-brain-muted: var(--science-cat-brain-muted);
+  --color-science-cat-brain-strong: var(--science-cat-brain-strong);
+  --color-science-cat-brain-strong-foreground: var(--science-cat-brain-strong-foreground);
+  --color-science-cat-body: var(--science-cat-body);
+  --color-science-cat-body-foreground: var(--science-cat-body-foreground);
+  --color-science-cat-body-muted: var(--science-cat-body-muted);
+  --color-science-cat-body-strong: var(--science-cat-body-strong);
+  --color-science-cat-body-strong-foreground: var(--science-cat-body-strong-foreground);
+  --color-science-cat-focus: var(--science-cat-focus);
+  --color-science-cat-focus-foreground: var(--science-cat-focus-foreground);
+  --color-science-cat-focus-muted: var(--science-cat-focus-muted);
+  --color-science-cat-focus-strong: var(--science-cat-focus-strong);
+  --color-science-cat-focus-strong-foreground: var(--science-cat-focus-strong-foreground);
+  --color-science-cat-connection: var(--science-cat-connection);
+  --color-science-cat-connection-foreground: var(--science-cat-connection-foreground);
+  --color-science-cat-connection-muted: var(--science-cat-connection-muted);
+  --color-science-cat-connection-strong: var(--science-cat-connection-strong);
+  --color-science-cat-connection-strong-foreground: var(--science-cat-connection-strong-foreground);
+  --color-science-cat-practice: var(--science-cat-practice);
+  --color-science-cat-practice-foreground: var(--science-cat-practice-foreground);
+  --color-science-cat-practice-muted: var(--science-cat-practice-muted);
+  --color-science-cat-practice-strong: var(--science-cat-practice-strong);
+  --color-science-cat-practice-strong-foreground: var(--science-cat-practice-strong-foreground);
+
+  /* Impact rank podium: gold / silver / bronze, neutral for the rest. */
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-gold-foreground: var(--medal-gold-foreground);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-silver-foreground: var(--medal-silver-foreground);
+  --color-medal-bronze: var(--medal-bronze);
+  --color-medal-bronze-foreground: var(--medal-bronze-foreground);
+  --color-medal-neutral: var(--medal-neutral);
+  --color-medal-neutral-foreground: var(--medal-neutral-foreground);
+  --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+  --font-feature-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-feature-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --shadow-elevated: var(--shadow-elevated-value);
 }
+
 
 :root {
   --radius: 0.625rem;
@@ -118,14 +328,26 @@ body {
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --elija-void: oklch(0.208 0.04 265.755);
-  --elija-panel: oklch(0.279 0.041 260.031);
-  --elija-symbol: oklch(0.372 0.044 257.287);
+  /* One low-saturation Cobalt Navy continuum for Kid View, Parent Live,
+   * drawers, startup paint and installed-app chrome. These exact values map
+   * to #0A192F, #0E1F35 and #162945 respectively. */
+  --app-chrome: oklch(0.213588 0.048317 257.951);
+  --app-control: oklch(0.237216 0.048369 255.588);
+  --app-raised: oklch(0.280277 0.05769 257.978);
+  --nav-success: oklch(0.78 0.16 150);
+  --nav-success-foreground: oklch(0.2 0.04 150);
+  --elija-void: var(--app-chrome);
+  --elija-night-ink: oklch(0.88 0.04 80);
+  --elija-night-moonlight: oklch(0.85 0.06 85 / 0.22);
+  --elija-panel: var(--app-control);
+  --elija-symbol: var(--app-raised);
   --elija-safe: oklch(0.696 0.17 162.48);
   --elija-timer: oklch(0.984 0.003 247.858);
   --elija-timer-track: oklch(0.372 0.044 257.287);
   --elija-line: oklch(0.554 0.046 257.417);
   --elija-foreground: oklch(0.984 0.003 247.858);
+  /* Adult mode in the kid view: Elija blue, never used for child controls. */
+  --elija-adult: oklch(0.62 0.19 252);
   --elija-shadow-soft: none;
   /* Fallbacks for the admin-only interactive token. The .theme-blue scope
    * overrides these; outside that scope the tokens map to primary so any
@@ -144,55 +366,253 @@ body {
   --routine-peach-fg: oklch(0.40 0.10 50);
   --routine-lavender-bg: oklch(0.94 0.05 290);
   --routine-lavender-fg: oklch(0.40 0.10 290);
+  /* Warm editorial surface (founder's letter and other drawer-embedded CMS). */
+  --editorial-surface: oklch(0.985 0.022 95);
+  --editorial-border: oklch(0.93 0.04 92);
+
+  /* Theme Store tier badges — Official/Community loud, Private deliberately quiet. */
+  --badge-official: oklch(0.56 0.19 258);
+  --badge-official-fg: oklch(0.99 0 0);
+  --badge-community: oklch(0.58 0.14 162);
+  --badge-community-fg: oklch(0.99 0 0);
+  --badge-private: oklch(0.94 0.008 250);
+  --badge-private-fg: oklch(0.48 0.03 257);
+
+  /* Theme Store tier surfaces — cards and drawer headers are colour-coded by origin. */
+  --tier-official: oklch(0.945 0.045 250);
+  --tier-official-top: oklch(0.975 0.028 250);
+  --tier-official-muted: oklch(0.47 0.09 253);
+  --tier-official-glow: oklch(0.62 0.19 250 / 0.35);
+  --tier-community: oklch(0.945 0.05 162);
+  --tier-community-top: oklch(0.975 0.03 162);
+  --tier-community-muted: oklch(0.44 0.09 165);
+  --tier-community-glow: oklch(0.58 0.14 162 / 0.28);
+  --tier-private: oklch(0.968 0.006 250);
+  --tier-private-muted: oklch(0.52 0.02 257);
+  --tier-private-glow: oklch(0.45 0.02 257 / 0.16);
+
+  /* Apple Bright Mode — vibrant iOS blue for primary actions in the Plan section. */
+  --bright: oklch(0.62 0.19 250);
+  --bright-foreground: oklch(0.99 0 0);
+  --bright-soft: oklch(0.95 0.035 250);
+  /* Plan Hub category tints (Apple Health style coloured rows). */
+  --plan-tile-day: oklch(0.95 0.04 250);
+  --plan-tile-templates: oklch(0.95 0.04 285);
+  --plan-tile-activities: oklch(0.95 0.045 160);
+  --plan-tile-routines: oklch(0.95 0.045 55);
+  --plan-tile-store: oklch(0.95 0.045 305);
+  /* Plan horizon — time reads as light. Live today is the deepest Cobalt Navy
+   * (--app-chrome); tomorrow takes the landing's mid blue, the day after a
+   * pastel blue, every later day a quiet ice. */
+  --horizon-tomorrow: oklch(0.34618 0.07355 256.04);
+  --horizon-tomorrow-raised: oklch(0.405 0.08 256);
+  --horizon-tomorrow-control: oklch(0.375 0.077 256);
+  --horizon-tomorrow-ink: oklch(0.97 0.01 250);
+  --horizon-tomorrow-muted: oklch(0.87 0.035 250);
+  --horizon-day2: oklch(0.89 0.05 245);
+  --horizon-day2-soft: oklch(0.935 0.032 245);
+  --horizon-day2-ink: oklch(0.26 0.07 258);
+  --horizon-day2-muted: oklch(0.4 0.06 255);
+  --horizon-later: oklch(0.965 0.016 245);
+  /* Theme Store hero — full pastel purple surface + tinted muted text. */
+  --plan-store-surface: oklch(0.955 0.05 305);
+  --plan-store-muted: oklch(0.48 0.09 305);
+  /* Activity editor color board — calm tinted fields, never whole-card color. */
+  --editor-chip-slate: oklch(0.92 0.025 250 / 0.92);
+  --editor-chip-slate-ring: oklch(0.62 0.05 250 / 0.42);
+  --editor-chip-blue: oklch(0.92 0.055 250 / 0.92);
+  --editor-chip-blue-ring: oklch(0.6 0.12 250 / 0.45);
+  --editor-chip-sky: oklch(0.93 0.06 225 / 0.92);
+  --editor-chip-sky-ring: oklch(0.62 0.12 225 / 0.45);
+  --editor-chip-green: oklch(0.92 0.06 155 / 0.92);
+  --editor-chip-green-ring: oklch(0.58 0.11 155 / 0.45);
+  --editor-chip-amber: oklch(0.94 0.075 82 / 0.94);
+  --editor-chip-amber-ring: oklch(0.62 0.13 75 / 0.45);
+  --editor-chip-brown: oklch(0.92 0.045 60 / 0.94);
+  --editor-chip-brown-ring: oklch(0.55 0.08 58 / 0.44);
+  --editor-chip-violet: oklch(0.93 0.055 295 / 0.92);
+  --editor-chip-violet-ring: oklch(0.6 0.12 295 / 0.44);
+  --editor-chip-teal: oklch(0.92 0.055 185 / 0.92);
+  --editor-chip-teal-ring: oklch(0.56 0.1 185 / 0.45);
+  --editor-chip-cyan: oklch(0.93 0.055 205 / 0.92);
+  --editor-chip-cyan-ring: oklch(0.57 0.1 205 / 0.44);
+  --editor-chip-rose: oklch(0.94 0.055 8 / 0.92);
+  --editor-chip-rose-ring: oklch(0.62 0.11 8 / 0.44);
+  /* Energy Ledger */
+  --energy-full: oklch(0.66 0.16 155);
+  --energy-low: oklch(0.68 0.19 35);
+  --energy-track: oklch(0.92 0.01 250);
+  --energy-forecast: oklch(0.82 0.05 155);
+  --energy-wave-charge2: oklch(0.94 0.055 164 / 0.96);
+  --energy-wave-charge2-line: oklch(0.58 0.13 163 / 0.56);
+  --energy-wave-charge2-ink: oklch(0.31 0.09 164);
+  --energy-wave-charge1: oklch(0.95 0.05 141 / 0.96);
+  --energy-wave-charge1-line: oklch(0.62 0.11 142 / 0.5);
+  --energy-wave-charge1-ink: oklch(0.33 0.08 145);
+  --energy-wave-neutral: oklch(0.95 0.035 236 / 0.96);
+  --energy-wave-neutral-line: oklch(0.62 0.08 239 / 0.48);
+  --energy-wave-neutral-ink: oklch(0.31 0.07 248);
+  --energy-wave-drain1: oklch(0.95 0.055 78 / 0.96);
+  --energy-wave-drain1-line: oklch(0.65 0.12 65 / 0.54);
+  --energy-wave-drain1-ink: oklch(0.36 0.09 57);
+  --energy-wave-drain2: oklch(0.94 0.055 18 / 0.96);
+  --energy-wave-drain2-line: oklch(0.61 0.16 25 / 0.54);
+  --energy-wave-drain2-ink: oklch(0.34 0.12 25);
+  --tide-deep: oklch(0.31 0.15 258);
+  --tide-mid: oklch(0.37 0.13 251);
+  --tide-foreground: oklch(0.98 0.008 245);
+  --tide-muted: oklch(0.88 0.035 238);
+  --tide-accent: oklch(0.86 0.15 92);
+  --tide-line: oklch(0.9 0.03 240 / 0.24);
+  --tide-glass: oklch(0.2 0.08 258 / 0.5);
+  --tide-paper: oklch(0.97 0.012 240);
+  --tide-paper-raised: oklch(0.995 0.004 240);
+  --tide-paper-line: oklch(0.83 0.025 245);
+  --tide-paper-muted: oklch(0.43 0.035 252);
+  --tide-paper-accent: oklch(0.5 0.14 247);
+  --tide-ink: oklch(0.2 0.06 259);
+  --tide-chart: oklch(0.56 0.19 253);
+  --tide-cta: oklch(0.91 0.16 94);
+  --tide-cta-foreground: oklch(0.22 0.06 258);
+  --tide-sky-header: oklch(0.84 0.055 224);
+  --tide-header-ink: oklch(0.24 0.07 255);
+  --tide-header-line: oklch(0.42 0.07 250 / 0.2);
+  --tide-header-glass: oklch(0.98 0.01 230 / 0.42);
+  /* Science Hub — clean scientific paper vs. the blue Elija OS product band. */
+  --science-paper: oklch(1 0 0);
+  --science-paper-foreground: oklch(0.16 0.03 260);
+  --science-paper-muted: oklch(0.48 0.02 260);
+  --science-band: var(--app-chrome);
+  /* Cinematic science: exact fade targets for the stills (section / drawer). */
+  --cine-ink: var(--features-article);
+  --cine-deep: var(--tide-deep);
+  --cine-glass: oklch(0.28 0.075 253);
+  --cine-pill-gradient: linear-gradient(to right, color-mix(in oklab, var(--cine-glass) 95%, transparent), color-mix(in oklab, var(--cine-glass) 75%, transparent) 60%, transparent);
+  --cine-pill-shadow: 0 0 30px color-mix(in oklab, var(--cine-cyan) 18%, transparent);
+  --cine-shimmer-light: linear-gradient(to right, transparent, color-mix(in oklab, var(--cine-text) 48%, transparent), transparent);
+  --cine-cyan: oklch(0.8 0.13 220);
+  --cine-gold: oklch(0.83 0.13 80);
+  --cine-text: oklch(0.99 0 0);
+  --cine-muted: oklch(0.85 0.03 250);
+  --cine-espresso: oklch(0.2 0.03 60);
+  --cine-amber-muted: oklch(0.9 0.03 80);
+  --cine-ivory: #F6F4EE;
+  --cine-night: #060A12;
+  --cine-bar: #121318;
+  --science-band-foreground: oklch(0.99 0 0);
+  --science-band-muted: oklch(0.82 0.04 250);
+  /* Auth: the startup-splash blue. The shared SignInPanel is authored against
+   * it (white labels, white/15 dividers), so any surface hosting that panel
+   * must paint this colour instead of a hardcoded hex. */
+  --auth-surface: var(--app-chrome);
+  --auth-surface-foreground: oklch(0.99 0 0);
+  /* Memory green must read clearly as its own surface against the white
+   * Brain page, not as a near-white wash. */
+  --brain-memory: oklch(0.928 0.042 150);
+  --brain-memory-deep: oklch(0.88 0.05 150);
+  --brain-memory-line: oklch(0.62 0.06 150);
+  /* Future register: pastel blue body with a darker pastel-blue contour. */
+  --brain-future: oklch(0.935 0.045 245);
+  --brain-future-border: oklch(0.62 0.085 245);
+  --brain-core: oklch(0.29 0.025 250);
+  --brain-core-foreground: oklch(0.975 0.004 145);
+  --brain-science: oklch(0.87 0.045 150);
+  --brain-science-foreground: oklch(0.26 0.045 150);
+  --brain-agents: oklch(0.87 0.06 65);
+  --brain-agents-foreground: oklch(0.29 0.06 55);
+  --brain-research: #1a2b3c;
+  --brain-research-border: oklch(0.48 0.04 245);
+  --brain-agent: oklch(0.14 0.01 260);
+  --brain-agent-border: oklch(0.31 0.01 260);
+  --brain-wallet-foreground: oklch(0.985 0.002 250);
+  --brain-wallet-muted: oklch(0.82 0.015 245);
+  --brain-wallet-chip: oklch(1 0 0 / 0.1);
+  --brain-wallet-chip-strong: oklch(1 0 0 / 0.17);
+  --brain-wallet-border: oklch(1 0 0 / 0.18);
+  --brain-wallet-count: oklch(0.03 0 0 / 0.55);
+  --brain-wallet-fade: var(--brain-research);
+  --brain-wallet-pill: oklch(0.99 0.004 245 / 0.94);
+  --brain-wallet-pill-hover: oklch(1 0 0);
+  --brain-wallet-pill-foreground: oklch(0.18 0.025 255);
+  --brain-wallet-pill-muted: oklch(0.94 0.01 245);
+  --brain-wallet-pill-border: oklch(1 0 0 / 0.58);
+  --agent-board-lane: oklch(0.19 0.012 260);
+  --agent-board-lane-strong: oklch(0.225 0.016 258);
+  --agent-board-card: oklch(0.975 0.006 250 / 0.97);
+  --agent-board-card-foreground: oklch(0.17 0.022 255);
+  --agent-board-card-muted: oklch(0.46 0.025 255);
+  --agent-detail-glow: oklch(0.91 0.035 240);
+  --agent-trace-blue: oklch(0.72 0.13 240);
+  --agent-trace-green: oklch(0.72 0.12 155);
+  --agent-trace-violet: oklch(0.72 0.13 295);
+  --agent-trace-amber: oklch(0.78 0.13 75);
+  --live-preview: var(--science-band);
+  --live-preview-foreground: var(--science-band-foreground);
+  --brain-card-shadow: 0 10px 26px -18px oklch(0.25 0.025 250 / 0.38);
+
+  /* Base tier cards: muted light blue, never plain white on white paper. */
+  --science-card-soft: oklch(0.965 0.022 250);
+  --science-card-soft-foreground: oklch(0.16 0.03 260);
+  --science-card-soft-muted: oklch(0.46 0.035 255);
+  /* Science Hub categories — soft surfaces, dark ink, one hue per category.
+   * `-strong` is the saturated variant used by the active filter chip. */
+  --science-cat-brain: oklch(0.963 0.030 285);
+  --science-cat-brain-foreground: oklch(0.20 0.050 285);
+  --science-cat-brain-muted: oklch(0.44 0.060 285);
+  --science-cat-brain-strong: oklch(0.50 0.140 285);
+  --science-cat-brain-strong-foreground: oklch(0.99 0 0);
+  --science-cat-body: oklch(0.962 0.032 155);
+  --science-cat-body-foreground: oklch(0.20 0.050 155);
+  --science-cat-body-muted: oklch(0.40 0.060 155);
+  --science-cat-body-strong: oklch(0.45 0.100 155);
+  --science-cat-body-strong-foreground: oklch(0.99 0 0);
+  --science-cat-focus: oklch(0.966 0.040 88);
+  --science-cat-focus-foreground: oklch(0.24 0.060 70);
+  --science-cat-focus-muted: oklch(0.42 0.070 70);
+  --science-cat-focus-strong: oklch(0.48 0.110 70);
+  --science-cat-focus-strong-foreground: oklch(0.99 0 0);
+  --science-cat-connection: oklch(0.963 0.030 235);
+  --science-cat-connection-foreground: oklch(0.20 0.050 240);
+  --science-cat-connection-muted: oklch(0.42 0.060 240);
+  --science-cat-connection-strong: oklch(0.46 0.120 240);
+  --science-cat-connection-strong-foreground: oklch(0.99 0 0);
+  --science-cat-practice: oklch(0.960 0.028 25);
+  --science-cat-practice-foreground: oklch(0.22 0.050 25);
+  --science-cat-practice-muted: oklch(0.42 0.070 25);
+  --science-cat-practice-strong: oklch(0.48 0.130 25);
+  --science-cat-practice-strong-foreground: oklch(0.99 0 0);
+  /* Medal tones for the impact rank pill. */
+  --medal-gold: oklch(0.87 0.14 92);
+  --medal-gold-foreground: oklch(0.32 0.07 78);
+  --medal-silver: oklch(0.9 0.01 260);
+  --medal-silver-foreground: oklch(0.35 0.01 260);
+  --medal-bronze: oklch(0.79 0.11 55);
+  --medal-bronze-foreground: oklch(0.31 0.07 45);
+  --medal-neutral: oklch(0.93 0.005 260);
+  --medal-neutral-foreground: oklch(0.42 0.01 260);
+  /* Soft, close-to-surface elevation — never floaty. */
+  --shadow-elevated-value: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.14);
+
 }
 
-.dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
-  --elija-void: oklch(0.208 0.04 265.755);
-  --elija-panel: oklch(0.279 0.041 260.031);
-  --elija-symbol: oklch(0.372 0.044 257.287);
-  --elija-safe: oklch(0.696 0.17 162.48);
-  --elija-timer: oklch(0.984 0.003 247.858);
-  --elija-timer-track: oklch(0.372 0.044 257.287);
-  --elija-line: oklch(0.554 0.046 257.417);
-  --elija-foreground: oklch(0.984 0.003 247.858);
-  --elija-shadow-soft: none;
-}
+
 
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* Balanced line breaks (Framer "Balance"): short text spreads evenly over
+   * its lines, body copy only avoids a lonely last word. Alignment untouched. */
+  p, li, dd {
+    text-wrap: pretty;
+  }
+  h1, h2, h3, h4, h5, h6, [role="heading"], figcaption, blockquote, legend,
+  .marketing-route-main p, .marketing-route-main li {
+    text-wrap: balance;
+  }
+  input, textarea, [contenteditable], .truncate, .wrap-normal, td, th, code, pre {
+    text-wrap: wrap;
   }
 
   body {
@@ -201,9 +621,503 @@ body {
   }
 }
 
+/*
+ * iOS Safari auto-zooms the page whenever a focused field renders below 16px.
+ * On the auth gate that made the sign-up form jump and clipped the drawer, so
+ * every text-entry control keeps a 16px minimum on small screens. Desktop keeps
+ * the tighter design-system sizes.
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Parent navigation — one dimensions-stable Cobalt instrument on every admin
+ * surface. Its controls deliberately share the Kid rail's raised slate surface. */
+.admin-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  isolation: isolate;
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+
+/* A local contrast halo, not a second header surface: it fades before reaching
+ * page content and never participates in pointer hit-testing. */
+.admin-nav-header::before {
+  position: absolute;
+  z-index: -1;
+  top: -0.5rem;
+  left: 50%;
+  width: min(27rem, 100%);
+  height: 6.25rem;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 12%,
+      color-mix(in oklab, var(--app-chrome) 58%, transparent) 0%,
+      color-mix(in oklab, var(--app-chrome) 28%, transparent) 48%,
+      transparent 100%
+    );
+  filter: blur(7px);
+  transform: translateX(-50%);
+}
+
+.admin-nav-island {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem 5.5rem 3.625rem 2.75rem 2.75rem 5.5rem;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  max-width: 100%;
+  height: 3.25rem;
+  padding: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 18%, transparent);
+  border-radius: 1.625rem;
+  background: color-mix(in oklab, var(--app-control) 97%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--elija-foreground) 10%, transparent),
+    0 10px 28px -20px color-mix(in oklab, var(--app-chrome) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  color: var(--bright-foreground);
+  font-family: "Outfit Variable", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.admin-nav-logo,
+.admin-nav-live,
+.admin-nav-plan,
+.admin-nav-icon {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  min-width: 0;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: color-mix(in oklab, var(--bright-foreground) 86%, transparent);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.admin-nav-logo::before,
+.admin-nav-live::before,
+.admin-nav-plan::before,
+.admin-nav-icon::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 25%, transparent);
+  background: color-mix(in oklab, var(--elija-foreground) 15%, var(--app-control));
+  box-shadow: var(--elija-shadow-soft);
+  content: "";
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.admin-nav-logo {
+  width: 2.75rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.admin-nav-logo > span {
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 62%, transparent);
+  border-radius: 50%;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.admin-nav-logo::before { border-radius: 50%; background: var(--elija-panel); }
+.admin-nav-logo:hover > span { transform: scale(0.91); }
+.admin-nav-logo:active > span { transform: scale(0.86); }
+
+.admin-nav-live,
+.admin-nav-plan {
+  font-size: 0.875rem;
+  font-weight: 625;
+  border-radius: 999px;
+}
+
+.admin-nav-live::before,
+.admin-nav-plan::before { border-radius: 999px; }
+
+.admin-nav-live {
+  gap: 0.125rem;
+  justify-content: flex-start;
+  padding-inline: 0.375rem 0.625rem;
+}
+
+.admin-nav-plan { padding-inline: 0.625rem; }
+
+.admin-nav-icon {
+  width: 2.75rem;
+  border-radius: 50%;
+}
+
+.admin-nav-icon::before { border-radius: 50%; }
+
+.admin-nav-icon svg { width: 1rem; height: 1rem; }
+
+/* Settings stays available but visually recedes like the Kid rail's quiet
+ * controls: the fixed hit target remains, only its permanent disc disappears. */
+.admin-nav-icon.is-secondary::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-nav-icon.is-secondary:hover::before,
+.admin-nav-icon.is-secondary:focus-visible::before,
+.admin-nav-icon.is-secondary:active::before {
+  border-color: color-mix(in oklab, var(--elija-foreground) 16%, transparent);
+  background: color-mix(in oklab, var(--elija-foreground) 10%, transparent);
+  box-shadow: none;
+}
+
+.admin-nav-live.is-active,
+.admin-nav-plan.is-active,
+.admin-nav-icon.is-active {
+  color: var(--bright-foreground);
+}
+
+.admin-nav-fish.is-active::before {
+  border-color: color-mix(in oklab, var(--bright) 78%, var(--foreground));
+  background: var(--bright);
+  box-shadow: 0 7px 18px -11px var(--bright);
+  transition-duration: 0ms;
+}
+
+.admin-nav-active-glass {
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--bright) 78%, var(--foreground));
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--bright) 88%, var(--app-raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--elija-foreground) 24%, transparent),
+    0 7px 18px -11px var(--bright);
+  pointer-events: none;
+}
+
+.admin-route-stage,
+.admin-route-frame {
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-nav-live.is-active::before,
+.admin-nav-plan.is-active::before,
+.admin-nav-icon.is-active::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-nav-logo:hover,
+.admin-nav-live:hover,
+.admin-nav-plan:hover,
+.admin-nav-icon:hover {
+  color: var(--bright-foreground);
+}
+
+.admin-nav-logo:hover::before,
+.admin-nav-live:hover::before,
+.admin-nav-plan:hover::before,
+.admin-nav-icon:hover::before {
+  border-color: color-mix(in oklab, var(--bright) 68%, transparent);
+  background: color-mix(in oklab, var(--app-raised) 80%, var(--bright));
+}
+
+/* A selected destination wins over the lingering mouse/touch hover state.
+ * This makes the full bright surface appear immediately on press. */
+.admin-nav-live.is-active:hover::before,
+.admin-nav-plan.is-active:hover::before,
+.admin-nav-icon.is-active:hover::before {
+  border-color: color-mix(in oklab, var(--bright) 78%, var(--foreground));
+  background: var(--bright);
+  box-shadow: 0 7px 18px -11px var(--bright);
+}
+
+.admin-nav-logo:focus-visible,
+.admin-nav-live:focus-visible,
+.admin-nav-plan:focus-visible,
+.admin-nav-icon:focus-visible,
+.admin-nav-island button:focus-visible {
+  outline: 2px solid var(--bright);
+  outline-offset: 2px;
+}
+
+.admin-nav-live-picture {
+  position: relative;
+  display: inline-flex;
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 62%, transparent);
+  border-radius: 50%;
+  background: var(--app-raised);
+  color: var(--bright-foreground);
+}
+
+.admin-nav-live-art { width: 100%; height: 100%; }
+.admin-nav-live-art img,
+.admin-nav-live-photo {
+  object-fit: cover;
+  transform: scale(1.1);
+  transform-origin: center;
+}
+
+.admin-nav-live-signal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 50%;
+}
+
+.admin-nav-status-slot {
+  display: flex;
+  width: 5.5rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
+.admin-nav-demo {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  color: color-mix(in oklab, var(--bright-foreground) 86%, transparent);
+  font-size: 0.875rem;
+  font-weight: 625;
+  white-space: nowrap;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.admin-nav-demo::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem 0;
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--elija-foreground) 15%, var(--app-control));
+  box-shadow: var(--elija-shadow-soft);
+  backdrop-filter: blur(12px) saturate(140%);
+  content: "";
+  transition: background-color 180ms ease;
+}
+.admin-nav-demo svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.admin-nav-demo:hover { color: var(--bright-foreground); }
+.admin-nav-demo:hover::before { background: color-mix(in oklab, var(--elija-foreground) 24%, var(--app-control)); }
+.admin-nav-demo:active { transform: scale(0.96); }
+@media (max-width: 359px) { .admin-nav-demo-label { display: none; } }
+html[data-demo-exiting] body > * { opacity: 0; transform: scale(0.985); transition: opacity 250ms ease-in, transform 250ms ease-in; }
+html[data-demo-exiting] body { background: var(--app-chrome); }
+html[data-demo-arriving] body > * { animation: demo-arrive 400ms ease-out both; }
+@keyframes demo-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-demo-exiting] body > * { transform: none; transition-duration: 150ms; }
+}
+.admin-nav-language { width: 5.5rem; min-height: 2.75rem; border-color: color-mix(in oklab, var(--elija-foreground) 25%, transparent); background: color-mix(in oklab, var(--elija-foreground) 15%, var(--app-control)); color: var(--bright-foreground); }
+
+@media (max-width: 420px) {
+  .admin-nav-island {
+    grid-template-columns: 2.75rem 5.125rem 3.25rem 2.75rem 2.75rem 5.5rem;
+    gap: 0;
+    padding-inline: 0.25rem;
+  }
+  .admin-nav-logo,
+  .admin-nav-icon { width: 2.75rem; }
+  .admin-nav-status-slot { width: 5.5rem; }
+  .admin-nav-demo { padding-inline: 0.5rem; }
+  .admin-nav-live { padding-inline: 0.375rem; gap: 0.125rem; }
+  .admin-nav-live-picture { width: 2rem; height: 2rem; flex-basis: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-nav-logo,
+  .admin-nav-live,
+  .admin-nav-plan,
+  .admin-nav-icon { transition: none; }
+}
+
+/* Symbols section — App-Store style rails: hidden scrollbar, snap scrolling. */
+/* Cobalt-Navy band that bridges light pages (pricing, FAQ) to the navy landing. */
+@utility hero-band-navy {
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--app-chrome) 70%, oklch(0.55 0.17 250)) 0%, transparent 70%),
+    var(--app-chrome);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Founder drawers — warm "amber glass" panel.
+ *
+ * The founder speaks from a soft, lit panel; the actions below sit on plain
+ * paper. Standard `backdrop-filter` only: the build adds vendor prefixes, and
+ * hand-writing `-webkit-` here would silently drop the blur in Chrome.
+ */
+@utility founder-glass {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, oklch(0.97 0.05 90) 92%, transparent),
+      color-mix(in oklab, oklch(0.95 0.06 85) 82%, transparent)
+    );
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in oklab, oklch(0.9 0.07 85) 70%, transparent);
+  box-shadow: 0 26px 60px -34px oklch(0.4 0.09 70 / 0.55);
+}
+
+/* The out-of-bounds context arrow: draws itself once, then breathes softly.
+ * It points UP and OUT of the drawer at the live app behind the sheet, so it
+ * must never look like a decorative loop. */
+@keyframes founder-arrow-draw {
+  from {
+    stroke-dashoffset: 260;
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes founder-arrow-breath {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@utility founder-arrow-draw {
+  stroke-dasharray: 7 6;
+  animation:
+    founder-arrow-draw 0.9s ease-out both,
+    founder-arrow-breath 3.2s ease-in-out 0.9s infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Preserve the compact phone treatment. iPad landscape and desktop get a
+ * stronger, app-aligned trigger and an arrow that leaves the copy toward the
+ * Kid View on the left. A 1024px portrait tablet deliberately stays compact. */
+@media (min-width: 1100px), (min-width: 900px) and (orientation: landscape) {
+  .founder-hub-trigger-shell {
+    justify-content: flex-end;
+    padding-inline: max(1.5rem, calc((100vw - 72rem) / 2));
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .founder-hub-trigger {
+    margin-inline: auto 0;
+    max-width: 36rem;
+    gap: 0.25rem;
+    padding: 0.5rem 0.25rem 0.5rem 0.5rem;
+    border-color: var(--color-amber-300);
+    background: color-mix(in oklab, var(--color-amber-50) 85%, transparent);
+    box-shadow: 0 18px 44px -24px color-mix(in oklab, var(--foreground) 42%, transparent);
+    backdrop-filter: blur(20px) saturate(135%);
+  }
+
+  .founder-hub-trigger-avatar {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .founder-hub-trigger-copy {
+    font-size: 1rem;
+  }
+
+  .founder-hub-context-arrow {
+    left: calc(50% - 6rem);
+    width: 7rem;
+    height: 9rem;
+    transform: scaleX(-1);
+  }
+}
+
+/* Founder gallery rail physics — deliberately NOT the Science reader's
+ * `.sci-track`: that lives in a stylesheet only the reader imports, so the
+ * founder drawers lost snapping entirely. Same feel, own home. */
+@utility founder-rail {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: 4vw;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  @media (min-width: 640px) {
+    scroll-padding-inline: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+/* Soft edge dissolve so the rail reads as "continues off-screen" on phones. */
+@utility founder-rail-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4vw,
+    black calc(100% - 3.5vw),
+    transparent 100%
+  );
+  @media (min-width: 640px) {
+    mask-image: none;
+  }
+}
+
+@layer components {
+  .founder-rail > [data-card-index] {
+    scroll-snap-stop: always;
+  }
+}
+
+
+
+
 
 @layer utilities {
   .hide-scrollbar {
@@ -212,6 +1126,998 @@ body {
   }
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* Pill rails fade into whatever surface they sit on — a mask never smudges
+   * a light pill against a dark card the way a colour overlay does. */
+  .rail-mask-right {
+    mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
+  }
+  .rail-mask-left {
+    mask-image: linear-gradient(to left, black calc(100% - 2rem), transparent 100%);
+  }
+  .rail-mask-both {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black 2rem,
+      black calc(100% - 2.5rem),
+      transparent 100%
+    );
+  }
+}
+
+
+/* Brain Wallet registers own real layout height: opening one pushes the next
+ * register down instead of visually transforming over unrelated content. */
+.wallet-stack {
+  --wallet-overlap: 2.25rem;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wallet-stack-upper {
+  --wallet-overlap: 1.25rem;
+  background: var(--background);
+}
+
+.wallet-stack-lower {
+  --wallet-overlap: 2.75rem;
+  background: var(--background);
+}
+
+.wallet-stack {
+  position: relative;
+}
+
+/* Native two-axis negotiation keeps vertical page scrolling available when a
+ * gesture starts over a horizontal rail; the browser commits to the dominant
+ * direction after its movement threshold. */
+.horizontal-pan-rail {
+  touch-action: pan-x pan-y;
+}
+
+.wallet-stack-slot {
+  position: relative;
+  min-width: 0;
+  background: var(--background);
+  z-index: var(--wallet-stack-layer, 1);
+}
+
+.wallet-stack-slot + .wallet-stack-slot {
+  margin-top: calc(var(--wallet-overlap) * -1);
+}
+
+/* Register tones. Every pixel behind a card belongs to a register, never to
+ * the page canvas — so no white can flash at a rounded corner. */
+.wallet-stack {
+  --wallet-surface-canvas: var(--background);
+  --wallet-surface-research: var(--brain-research);
+  --wallet-surface-agent: var(--brain-agent);
+  --wallet-surface-future: color-mix(in oklab, var(--brain-future) 88%, white);
+  --wallet-surface-live: var(--app-chrome);
+  --wallet-surface-ink: oklch(0.176 0.012 260);
+}
+
+.wallet-tone-canvas { --wallet-tone: var(--wallet-surface-canvas); background: var(--wallet-tone); }
+.wallet-tone-research { --wallet-tone: var(--wallet-surface-research); background: var(--wallet-tone); }
+.wallet-tone-agent { --wallet-tone: var(--wallet-surface-agent); background: var(--wallet-tone); }
+.wallet-tone-future { --wallet-tone: var(--wallet-surface-future); background: var(--wallet-tone); }
+.wallet-tone-live { --wallet-tone: var(--wallet-surface-live); background: var(--wallet-tone); }
+.wallet-tone-ink { --wallet-tone: var(--wallet-surface-ink); background: var(--wallet-tone); }
+
+/* Backwards-compatible aliases used by the history skeleton. */
+.wallet-underlay-canvas { background: var(--background); }
+.wallet-underlay-future { background: var(--brain-future); }
+.wallet-underlay-live { background: var(--app-chrome); }
+
+/* The last register keeps painting to the bottom of the screen. A spread shadow
+ * paints the area without adding any layout height or scrollable overflow. */
+.wallet-stack-tail {
+  display: block;
+  height: 0;
+  box-shadow: 0 0 0 100vh var(--wallet-tone, var(--background));
+  clip-path: inset(0 0 -100vh 0);
+  pointer-events: none;
+}
+
+
+
+.wallet-stack-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  /* The card paints its own edge, so a rounded corner never leaves a lighter
+   * anti-aliasing hairline against the register behind it. */
+  background-clip: padding-box;
+  transform: translateY(calc(var(--register-drag, 0px) * 0.12)) scale(calc(1 - var(--register-progress, 0) * 0.004));
+  transition: transform 140ms ease, box-shadow 180ms ease, opacity 160ms ease;
+  animation: wallet-card-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: var(--wallet-stack-layer, 1);
+}
+
+.wallet-stack-upper .wallet-stack-card {
+  border-radius: 0 0 2.25rem 2.25rem;
+}
+
+.wallet-stack-lower .wallet-stack-card {
+  border-radius: 2.25rem 2.25rem 0 0;
+}
+
+
+.wallet-stack-card[data-wallet-state="expanded"] {
+  box-shadow: 0 24px 48px -28px oklch(0.2 0.03 250 / 0.55);
+}
+
+.wallet-stack-card[data-wallet-active="neighbour"] {
+  opacity: calc(1 - (var(--wallet-active-progress, 0) * 0.14));
+  transform: translateY(calc(var(--wallet-active-progress, 0) * 6px)) scale(calc(1 - var(--wallet-active-progress, 0) * 0.02));
+}
+
+.wallet-stack-card[data-wallet-dragging="true"] {
+  box-shadow: 0 calc(18px + var(--register-progress, 0) * 12px) 48px -28px oklch(0.2 0.03 250 / 0.62);
+}
+
+.wallet-stack-card[data-wallet-dragging="true"] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-stack-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* A receding neighbour dims instead of changing colour, so meaning never
+ * depends on hue alone. */
+/* The grip is the only drag surface on a wallet card. */
+.wallet-grip {
+  position: relative;
+  /* Must sit above the card's own full-surface open button. */
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: inherit;
+  cursor: grab;
+  background: transparent;
+}
+
+/* When History is pinned, the visible Future/Today tabs are complete return
+ * targets. Explicit controls remain above this quiet full-surface button. */
+.wallet-neighbour-activator {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.wallet-stack-card > .wallet-grip,
+.wallet-stack-card .wallet-register-header button,
+.wallet-stack-card .wallet-register-header a {
+  position: relative;
+  z-index: 6;
+}
+
+.wallet-stack-upper .wallet-grip,
+.wallet-stack-lower .wallet-grip { padding: 0; }
+
+.wallet-stack-card[data-wallet-dragging="true"] .wallet-grip {
+  cursor: grabbing;
+}
+
+.wallet-grip-bar {
+  display: block;
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity 160ms ease, width 160ms ease;
+}
+
+/* The grip says which way the card opens, and flips once it is open. */
+.wallet-grip-chevron {
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0.55;
+  transform: rotate(var(--wallet-grip-rotation, 0deg));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.wallet-grip:hover .wallet-grip-chevron,
+.wallet-grip:focus-visible .wallet-grip-chevron {
+  opacity: 0.85;
+}
+
+/* The full-view button steps forward while the register is open and recedes
+ * again when it closes. Contrast and tap size stay constant. */
+.wallet-open-all {
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.wallet-open-all[data-expanded="true"] {
+  background: color-mix(in oklab, currentColor 16%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, currentColor 34%, transparent),
+    0 8px 20px -14px oklch(0 0 0 / 0.5);
+  animation: wallet-open-all-pulse 620ms ease-out 1;
+}
+
+@keyframes wallet-open-all-pulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-grip-chevron { transition: none; }
+  .wallet-open-all[data-expanded="true"] { animation: none; }
+}
+
+
+/* Quiet month separator for the Apple-Health style history list. */
+.timeline-month-header {
+  position: sticky;
+  top: calc(var(--admin-header-h, 76px) + 0.25rem);
+  z-index: 3;
+  width: max-content;
+  max-width: 100%;
+  margin: 0.625rem 0 0.375rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  /* Sits on the memory-green register, so it must not paint a white band. */
+  background: color-mix(in oklab, var(--brain-memory) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 8px 24px -18px oklch(0 0 0 / 0.85);
+}
+
+/* Inside the dark history register the month keeps travelling with the list and
+ * is replaced by the next month, on an opaque band so rows never shine through. */
+.wallet-stack-card .timeline-month-header {
+  position: sticky;
+  top: calc(var(--admin-header-h, 76px) + 3.7rem);
+  z-index: 7;
+  background: color-mix(in oklab, var(--wallet-card-tone, var(--background)) 78%, transparent);
+}
+
+.wallet-stack-upper > .wallet-stack-slot:first-child .wallet-stack-card {
+  padding-top: calc(var(--admin-header-h, 76px) + 1rem);
+}
+
+.wallet-stack-upper > .wallet-stack-slot + .wallet-stack-slot .wallet-stack-card {
+  padding-top: calc(var(--wallet-overlap) + 0.75rem);
+}
+
+.wallet-stack-upper > .wallet-stack-slot:last-child .wallet-stack-card {
+  animation-delay: 55ms;
+  box-shadow:
+    inset 0 1px 0 var(--brain-wallet-border),
+    0 18px 38px -24px oklch(0.12 0.012 260 / 0.72);
+}
+
+.wallet-stack-lower > .wallet-stack-slot > .wallet-stack-card {
+  position: relative;
+  padding-top: 0;
+  animation-delay: calc(var(--wallet-stack-index, 0) * 55ms);
+}
+
+@keyframes wallet-card-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(0.996); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (min-width: 640px) {
+  .wallet-stack-upper { --wallet-overlap: 1.5rem; }
+  .wallet-stack-lower { --wallet-overlap: 3rem; }
+}
+
+.brain-wallet-page {
+  width: calc(100% + 1.5rem);
+  max-width: none;
+  margin-inline: -0.75rem;
+  margin-top: calc((var(--admin-header-h, 76px) + 1rem) * -1);
+  margin-bottom: -3.75rem;
+}
+
+/* Brain chrome floats above surfaces ranging from pale future glass to ink.
+ * The opaque base is the no-blur fallback; capable browsers get neutral glass
+ * that borrows a controlled amount of the register moving underneath. */
+.brain-adaptive-header {
+  --background: oklch(0.22 0.025 250);
+  --foreground: oklch(0.985 0.002 250);
+  --card: oklch(0.985 0.002 250 / 0.14);
+  --card-foreground: var(--foreground);
+  --muted: oklch(0.985 0.002 250 / 0.12);
+  --muted-foreground: oklch(0.88 0.012 250);
+  --border: oklch(1 0 0 / 0.24);
+  --ring: oklch(0.82 0.12 240);
+  color: var(--foreground);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .brain-adaptive-header {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+
+.brain-wallet-page > section:first-child,
+.brain-wallet-page .wallet-stack-lower {
+  width: 100%;
+}
+
+.brain-wallet-controls {
+  margin-inline: 0.75rem;
+}
+
+.brain-wallet-controls > header {
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  padding: 0.5rem;
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 12px 28px -24px oklch(0 0 0 / 0.65);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* One glass command surface, two deliberate rows: navigation/actions above,
+ * logo/expand/filter rail below. The rail owns the full available width. */
+.brain-command-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.5rem;
+}
+
+.brain-command-switcher { grid-column: 1; grid-row: 1; justify-self: start; }
+.brain-command-actions { grid-column: 2; grid-row: 1; }
+.brain-command-filters { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+
+.brain-filter-compact {
+  position: relative;
+}
+
+.brain-filter-compact > div {
+  align-items: center;
+}
+
+.wallet-register-body {
+  padding-bottom: 0.875rem;
+}
+
+.wallet-register-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  /* One shared rhythm: grip → head → content is identical in all registers. */
+  margin-bottom: 0.75rem;
+}
+
+
+.wallet-register-header-hero {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.wallet-register-header-hero .wallet-open-all {
+  justify-self: end;
+}
+
+.brain-agent-logo {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--brain-wallet-border);
+  border-radius: 0.55rem;
+  background: var(--brain-wallet-chip-strong);
+  padding: 0;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14);
+}
+
+.brain-agent-logo > img {
+  transform-origin: center;
+}
+
+.brain-agent-count {
+  border: 1px solid var(--brain-wallet-border);
+  background: var(--brain-wallet-chip-strong);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12);
+}
+
+/* Canonical AI-agent workspace. It inherits the near-black Wallet material,
+ * while cards remain bright, inspectable Wallet passes. */
+.agent-board-overlay {
+  background: color-mix(in oklab, var(--brain-agent) 84%, transparent);
+}
+
+.agent-board-modal {
+  background: var(--brain-agent);
+  view-transition-name: agent-board-shell;
+}
+
+.agent-board-source[data-agent-opening="true"] {
+  view-transition-name: agent-board-shell;
+}
+
+.agent-board-modal-header {
+  min-height: 4.5rem;
+  border-color: var(--brain-wallet-border);
+  background: color-mix(in oklab, var(--brain-agent) 88%, transparent);
+  box-shadow: inset 0 -1px 0 var(--brain-wallet-border);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+
+.agent-board-titlebar h2 {
+  color: var(--brain-wallet-foreground);
+}
+
+.agent-board-titlebar p {
+  color: var(--brain-wallet-muted);
+}
+
+.agent-board-brand {
+  order: -1;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--brain-wallet-border);
+  border-radius: 0.85rem;
+  background: var(--brain-wallet-chip-strong);
+}
+
+.agent-board-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agent-board-close {
+  border-color: var(--brain-wallet-border);
+  background: var(--brain-wallet-chip);
+  color: var(--brain-wallet-foreground);
+}
+
+.agent-board-close:hover {
+  background: var(--brain-wallet-chip-strong);
+  color: var(--brain-wallet-foreground);
+}
+
+.agent-board-scroll {
+  background: var(--brain-agent);
+}
+
+.agent-board-workspace {
+  color: var(--brain-wallet-foreground);
+}
+
+.agent-board-lane {
+  border-color: color-mix(in oklab, var(--agent-trace) 38%, var(--brain-wallet-border));
+  border-top-color: var(--agent-trace);
+  background: linear-gradient(160deg, var(--agent-board-lane-strong), var(--agent-board-lane));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 18px 34px -26px oklch(0 0 0 / 0.8);
+}
+
+.agent-trace-blue { --agent-trace: var(--agent-trace-blue); }
+.agent-trace-green { --agent-trace: var(--agent-trace-green); }
+.agent-trace-violet { --agent-trace: var(--agent-trace-violet); }
+.agent-trace-amber { --agent-trace: var(--agent-trace-amber); }
+
+.agent-board-column-icon {
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.56), 0 8px 20px -14px oklch(0 0 0 / 0.8);
+}
+
+.agent-board-card {
+  color: var(--agent-board-card-foreground);
+  background: linear-gradient(155deg, var(--agent-board-card), oklch(0.94 0.012 250 / 0.96));
+  --foreground: var(--agent-board-card-foreground);
+  --card-foreground: var(--agent-board-card-foreground);
+  --muted-foreground: var(--agent-board-card-muted);
+  --border: oklch(0.68 0.025 250 / 0.32);
+  --accent: oklch(0.91 0.02 245);
+  --accent-foreground: var(--agent-board-card-foreground);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.88), 0 12px 24px -20px oklch(0 0 0 / 0.75);
+  border-color: color-mix(in oklab, var(--agent-trace) 62%, transparent);
+  border-top-color: var(--agent-trace);
+}
+
+.agent-board-module-icon,
+.agent-detail-icon {
+  position: relative;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.9), 0 9px 20px -15px oklch(0 0 0 / 0.65);
+}
+
+.agent-board-module-selected {
+  color: var(--brain-wallet-foreground);
+  background: var(--brain-agent);
+  --foreground: var(--brain-wallet-foreground);
+  --card-foreground: var(--brain-wallet-foreground);
+  --muted-foreground: var(--brain-wallet-muted);
+  --border: var(--brain-wallet-border);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--agent-trace) 72%, transparent),
+    0 16px 30px -22px oklch(0 0 0 / 0.92);
+  animation: agent-trace-settle 3.6s linear 1;
+}
+
+.agent-board-selected-pill {
+  border-color: color-mix(in oklab, var(--agent-trace) 60%, transparent);
+  background: var(--brain-wallet-chip-strong);
+  color: var(--brain-wallet-foreground);
+}
+
+.agent-board-module-selected .agent-board-module-icon {
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 9px 22px -14px var(--agent-trace);
+}
+
+@keyframes agent-trace-settle {
+  0%, 100% { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--agent-trace) 72%, transparent), 0 16px 30px -22px oklch(0 0 0 / 0.92); }
+  50% { box-shadow: inset 0 1px 0 var(--agent-trace), 0 0 0 1px color-mix(in oklab, var(--agent-trace) 55%, transparent), 0 18px 34px -20px oklch(0 0 0 / 0.95); }
+}
+
+.chat-fab-agent-trace::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    var(--agent-trace-blue),
+    var(--agent-trace-green),
+    var(--agent-trace-violet),
+    var(--agent-trace-amber),
+    var(--agent-trace-blue)
+  );
+  box-shadow: 0 10px 28px -14px var(--agent-trace-blue);
+  animation: chat-fab-trace 9s linear infinite;
+}
+
+.chat-fab-agent-trace::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--background);
+}
+
+@keyframes chat-fab-trace {
+  to { transform: rotate(1turn); }
+}
+
+.agent-board-module[data-agent-detail-source="true"],
+.agent-detail-drawer {
+  view-transition-name: agent-detail-shell;
+}
+
+.agent-board-empty,
+.agent-board-state {
+  border: 1px solid var(--brain-wallet-border);
+  background: var(--brain-wallet-chip);
+}
+
+.agent-board-dots {
+  border-top: 1px solid var(--brain-wallet-border);
+  background: color-mix(in oklab, var(--brain-agent) 88%, transparent);
+}
+
+.agent-detail-drawer {
+  --detail-ink: color-mix(in oklab, var(--agent-trace) 72%, oklch(0.28 0.08 255));
+  --detail-hero: color-mix(in oklab, var(--agent-trace) 26%, oklch(0.99 0.004 245));
+  --detail-wash: color-mix(in oklab, var(--agent-trace) 9%, oklch(0.99 0.003 245));
+  /* Hero colour starts at the very top edge, above the handle. */
+  background: linear-gradient(180deg, var(--detail-hero) 0, color-mix(in oklab, var(--detail-hero) 55%, var(--detail-wash)) 8.5rem, var(--detail-wash) 11rem);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 var(--agent-trace), 0 -20px 44px -28px oklch(0 0 0 / 0.9);
+}
+.agent-detail-drawer > div:first-child {
+  background: var(--detail-ink) !important;
+  opacity: 0.85;
+  width: 4rem;
+}
+
+.agent-detail-hero {
+  position: relative;
+  background: transparent;
+  /* No top glass highlight: it read as a white line under the handle. */
+  box-shadow: none;
+  backdrop-filter: none;
+  border-bottom-color: color-mix(in oklab, var(--agent-trace) 18%, transparent);
+}
+
+.agent-detail-card {
+  border: 1px solid color-mix(in oklab, var(--agent-trace) 22%, oklch(0.9 0.01 245));
+  border-radius: 1.5rem;
+  background: oklch(1 0 0);
+  padding: 1.5rem;
+  box-shadow: 0 12px 30px -24px color-mix(in oklab, var(--detail-ink) 60%, transparent);
+}
+@media (min-width: 640px) {
+  .agent-detail-card { padding: 2rem; }
+}
+.agent-detail-eyebrow {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--detail-ink);
+}
+.agent-detail-row-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 0.65rem;
+  color: var(--detail-ink);
+  background: color-mix(in oklab, var(--agent-trace) 16%, oklch(1 0 0));
+}
+.agent-detail-bar-on { background: var(--detail-ink); }
+
+/* Round glass X for light surfaces — shared by Tide header and agent drawers. */
+.light-glass-close {
+  background: oklch(1 0 0 / 0.55);
+  border: 1px solid oklch(0.3 0.03 250 / 0.3);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 8px 24px oklch(0.3 0.03 250 / 0.16);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.light-glass-close:hover,
+.light-glass-close:focus-visible {
+  background: oklch(1 0 0 / 0.8);
+  border-color: oklch(0.3 0.03 250 / 0.48);
+}
+
+.agent-detail-brand {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid var(--background);
+  border-radius: 0.45rem;
+  object-fit: cover;
+}
+
+.agent-detail-telemetry {
+  border-block: 1px solid var(--border);
+  padding-block: 0.75rem;
+}
+
+.agent-pill,
+.agent-register-card {
+  border-color: color-mix(in oklab, var(--agent-trace) 58%, var(--brain-wallet-border));
+  border-top-color: var(--agent-trace);
+}
+
+.agent-board-brand,
+.brain-agent-logo {
+  border-color: color-mix(in oklab, var(--agent-trace-blue) 62%, var(--brain-wallet-border));
+}
+
+/* Settings: Brainboard launcher row — Privacy-Shield grey glass + a hairline
+   ring in the four Brainboard column hues so it reads as "the AI" first. */
+.agent-launcher-row {
+  position: relative;
+  margin: 0.5rem;
+  border-radius: 1.25rem;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(oklch(0.42 0.025 255 / 0.92), oklch(0.36 0.025 255 / 0.92)) padding-box,
+    linear-gradient(100deg, var(--agent-trace-blue), var(--agent-trace-green), var(--agent-trace-violet), var(--agent-trace-amber)) border-box;
+  box-shadow: 0 10px 24px -14px oklch(0.3 0.05 255 / 0.55), inset 0 1px 0 oklch(1 0 0 / 0.14);
+  overflow: hidden;
+}
+.agent-launcher-row button { border-radius: inherit; }
+.agent-launcher-row button:hover { background: oklch(1 0 0 / 0.06); }
+.agent-launcher-row button span.text-slate-900 { color: oklch(0.98 0.005 255); }
+.agent-launcher-row button .text-muted-foreground,
+.agent-launcher-row button svg.text-muted-foreground\/60 { color: oklch(0.88 0.015 255); }
+.agent-launcher-row button .bg-sky-500\/10,
+.agent-launcher-row button .bg-slate-500\/10 { background: oklch(1 0 0 / 0.14); color: oklch(0.95 0.01 255); }
+.agent-launcher-dots {
+  position: absolute; right: 2.75rem; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 4px; pointer-events: none;
+}
+@media (max-width: 767px) { .agent-launcher-dots { display: none; } }
+.agent-launcher-dots i { width: 7px; height: 7px; border-radius: 9999px; display: block; }
+.agent-launcher-dots i:nth-child(1) { background: var(--agent-trace-blue); }
+.agent-launcher-dots i:nth-child(2) { background: var(--agent-trace-green); }
+.agent-launcher-dots i:nth-child(3) { background: var(--agent-trace-violet); }
+.agent-launcher-dots i:nth-child(4) { background: var(--agent-trace-amber); }
+
+/* Beta badge — violet glass pill, reusable for any beta feature. */
+.beta-badge {
+  cursor: pointer;
+  color: oklch(0.38 0.16 295);
+  background: linear-gradient(135deg, oklch(0.94 0.05 295), oklch(0.9 0.07 320));
+  border: 1px solid oklch(0.72 0.13 295 / 0.55);
+  box-shadow: 0 4px 12px -6px oklch(0.5 0.18 295 / 0.45);
+}
+.beta-hero-word {
+  background: linear-gradient(100deg, oklch(0.45 0.2 295), oklch(0.55 0.2 330));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+::view-transition-old(agent-board-shell),
+::view-transition-new(agent-board-shell),
+::view-transition-old(agent-detail-shell),
+::view-transition-new(agent-detail-shell) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-board-module-selected { animation: none; }
+  .chat-fab-agent-trace::before { animation: none; }
+  ::view-transition-old(agent-board-shell),
+  ::view-transition-new(agent-board-shell),
+  ::view-transition-old(agent-detail-shell),
+  ::view-transition-new(agent-detail-shell) {
+    animation-duration: 1ms;
+  }
+}
+
+.wallet-register-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+
+.wallet-register-title {
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.wallet-register-subtitle {
+  margin-top: 0.125rem;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.wallet-register-count {
+  display: inline-flex;
+  min-width: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.125rem 0.375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility future-glass {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--brain-future) 86%, transparent),
+    color-mix(in oklab, var(--brain-future) 70%, transparent)
+  );
+  backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid color-mix(in oklab, var(--brain-future-border) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.72),
+    0 20px 42px -28px color-mix(in oklab, var(--brain-future-border) 48%, transparent);
+}
+
+.history-year-rail {
+  display: flex;
+  min-width: 0;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.history-year-rail::-webkit-scrollbar { display: none; }
+
+.history-year-pill {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  padding-inline: 1rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.history-year-pill[aria-current="true"] {
+  border-color: var(--brain-wallet-pill-border);
+  background: var(--brain-wallet-pill);
+  color: var(--brain-wallet-pill-foreground);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.75), 0 6px 18px -12px oklch(0 0 0 / 0.8);
+}
+
+.wallet-history-body {
+  min-height: 0;
+  padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4rem));
+}
+
+.wallet-history-card[data-wallet-state="expanded"] {
+  overflow: visible;
+  transform: none;
+}
+
+/* Reading mode stays in normal document flow. Future and Today recede to
+ * compact tabs while Long-term Memory takes the foreground below the command
+ * bar; closing restores their exact previous geometry. */
+.wallet-stack-lower[data-wallet-expanded-key="past"] > .wallet-stack-slot:not([data-wallet-slot-key="past"]) {
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+.wallet-stack-lower[data-wallet-expanded-key="past"] > .wallet-stack-slot:not([data-wallet-slot-key="past"]) .wallet-register-body > :not(.wallet-register-header) {
+  display: none;
+}
+
+.wallet-stack-lower[data-wallet-expanded-key="past"] > .wallet-stack-slot:not([data-wallet-slot-key="past"]) .wallet-register-body {
+  padding-bottom: 0.75rem;
+}
+
+.wallet-stack-lower[data-wallet-expanded-key="past"] > .wallet-stack-slot[data-wallet-slot-key="past"] {
+  z-index: 12;
+}
+
+.wallet-history-focused[data-wallet-state="expanded"] {
+  min-height: calc(100dvh - var(--admin-header-h, 76px));
+  box-shadow: 0 -18px 42px -30px oklch(0 0 0 / 0.85);
+}
+
+.history-time-dock-sticky {
+  position: sticky;
+  top: calc(var(--admin-header-h, 76px) + 0.25rem);
+  z-index: 8;
+  margin-inline: -0.25rem;
+  padding: 0.35rem 0.25rem 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--wallet-card-tone, var(--background)) 80%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 12px 28px -24px oklch(0 0 0 / 0.9);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
+.history-month-group {
+  position: relative;
+}
+
+.history-day-surface {
+  margin-block: 0.45rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--card) 34%, var(--wallet-card-tone) 66%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 8px 20px -18px oklch(0 0 0 / 0.9);
+}
+
+.history-day-energy {
+  border-top: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
+  padding-top: 0.55rem;
+}
+
+.history-energy-empty-track {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--muted) 0 16%, transparent 16% 17.5%);
+  opacity: 0.48;
+}
+
+.wallet-history-body ol {
+  border: 0;
+}
+
+.brain-history-skeleton {
+  margin-top: 0;
+}
+
+.wallet-history-body ol {
+  border-color: var(--border);
+}
+
+.wallet-history-row > [role="button"] {
+  grid-template-columns: auto minmax(3rem, 1fr) auto;
+}
+
+@media (max-width: 420px) {
+  .wallet-stack {
+    --wallet-overlap: 2.25rem;
+  }
+
+  .wallet-stack-upper {
+    --wallet-overlap: 1rem;
+  }
+
+  .wallet-register-body {
+    padding-bottom: 0.75rem;
+  }
+
+  .wallet-register-header {
+    gap: 0.5rem;
+  }
+
+  .wallet-register-title {
+    font-size: 1.0625rem;
+  }
+
+  .wallet-history-thumbs > :nth-child(n + 4) {
+    display: none;
+  }
+
+  .wallet-history-values {
+    gap: 0.375rem;
+  }
+
+  .brain-command-row { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-stack-lower[data-wallet-expanded-key="past"] > .wallet-stack-slot {
+    transition: none;
+  }
+}
+
+.wallet-preview-rail {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0, black 1rem, black calc(100% - 1.5rem), transparent 100%);
+}
+
+.wallet-pill-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  grid-template-rows: 1fr;
+}
+
+.wallet-pill-grid-expanded {
+  max-height: 9rem;
+}
+
+.wallet-pill-grid-expanded .wallet-pill-grid {
+  grid-template-rows: repeat(2, 4rem);
+}
+
+@media (min-width: 640px) {
+  .brain-wallet-page {
+    width: calc(100% + 3rem);
+    margin-inline: -1.5rem;
+    margin-bottom: -4.25rem;
+  }
+  .brain-wallet-controls {
+    margin-inline: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-stack-card {
+    animation: none;
+    transition: none;
+    transform: none;
   }
 }
 
@@ -224,17 +2130,17 @@ body {
  * are needed — the whole tree rebrands consistently.
  */
 .theme-blue {
-  --background: oklch(0.27 0.08 260);
+  --background: var(--app-chrome);
   --foreground: oklch(0.97 0.01 250);
-  --card: oklch(0.33 0.09 260);
+  --card: var(--app-raised);
   --card-foreground: oklch(0.97 0.01 250);
-  --popover: oklch(0.33 0.09 260);
+  --popover: var(--app-raised);
   --popover-foreground: oklch(0.97 0.01 250);
   --primary: oklch(0.78 0.15 240);
   --primary-foreground: oklch(0.20 0.08 260);
-  --secondary: oklch(0.40 0.09 260);
+  --secondary: var(--app-raised);
   --secondary-foreground: oklch(0.97 0.01 250);
-  --muted: oklch(0.36 0.08 260);
+  --muted: var(--app-control);
   --muted-foreground: oklch(0.78 0.04 250);
   --accent: oklch(0.45 0.12 250);
   --accent-foreground: oklch(0.97 0.01 250);
@@ -253,8 +2159,8 @@ body {
   color: var(--foreground);
 }
 
-/* The dark notch/splash is handled by the global html/body background
- * (#0d254d) above, so no .theme-blue–scoped overrides are needed here. */
+/* The dark notch/splash is handled by the global app-chrome token above, so
+ * no .theme-blue-scoped overrides are needed here. */
 
 .elija-kiosk-shell {
   position: fixed;
@@ -296,7 +2202,66 @@ body {
   cursor: grabbing;
 }
 
+/* Indeterminate progress sweep for long-running CTAs (Stripe checkout). */
+@keyframes cta-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/*
+ * Demo beacon: the Kid-View exit control has to be impossible to miss on a
+ * bright child canvas, so it breathes a wide amber glow instead of the thin
+ * `animate-pulse` opacity fade.
+ */
+@keyframes elija-beacon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.30), 0 0 18px 6px rgba(245, 158, 11, 0.35);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(245, 158, 11, 0.18), 0 0 34px 14px rgba(245, 158, 11, 0.60);
+    transform: scale(1.06);
+  }
+}
+
+.elija-beacon {
+  animation: elija-beacon-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elija-beacon {
+    animation: none;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 0 24px 8px rgba(245, 158, 11, 0.5);
+  }
+}
+
+/* Demo: amber waves around the parent-side kid switch — halo only, never a
+   fill, and always BEHIND the photo/label (isolation + z-index:-1). */
+@keyframes live-kid-beacon-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 0 16px 5px rgba(245, 158, 11, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.2), 0 0 30px 12px rgba(245, 158, 11, 0.55); }
+}
+.live-kid-beacon { isolation: isolate; overflow: visible; }
+.live-kid-beacon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  animation: live-kid-beacon-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-kid-beacon::before {
+    animation: none;
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.3), 0 0 22px 8px rgba(245, 158, 11, 0.45);
+  }
+}
+
+
+
 @keyframes elija-timer-unlock-pulse {
+
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--elija-timer-track) 0%, transparent); filter: brightness(1); }
   42% { box-shadow: 0 0 0 12px color-mix(in oklab, var(--elija-timer-track) 28%, transparent); filter: brightness(1.18); }
 }
@@ -335,3 +2300,2207 @@ body {
  */
 
 
+
+/*
+ * Reward Center micro-animations. A top-up should feel like a small
+ * celebration, not a checkout — the fish bobs, the hero shimmers once.
+ */
+@keyframes elija-fish-bounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-8px) rotate(4deg); }
+}
+
+.elija-fish-bounce {
+  animation: elija-fish-bounce 2.2s ease-in-out infinite;
+}
+
+@keyframes elija-reward-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.elija-reward-rise {
+  animation: elija-reward-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elija-fish-bounce,
+  .elija-reward-rise {
+    animation: none;
+  }
+}
+
+/* Science Hub — frosted floating pill (buttons, citation notch, affordances). */
+@utility sci-glass {
+  background: oklch(1 0 0 / 0.12);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid oklch(1 0 0 / 0.22);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.25),
+    0 10px 30px -18px oklch(0 0 0 / 0.7);
+  color: oklch(1 0 0);
+}
+
+/* Light frosted glass — the academic citation bookmark. */
+@utility sci-glass-light {
+  background: oklch(1 0 0 / 0.2);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-top: 1px solid oklch(1 0 0 / 0.35);
+  border-left: 1px solid oklch(1 0 0 / 0.35);
+  border-right: 1px solid oklch(1 0 0 / 0.35);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.3);
+  color: oklch(1 0 0);
+}
+
+/* Academic metadata card — light frosted paper glass over cover artwork. */
+@utility sci-glass-paper {
+  background: oklch(1 0 0 / 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid oklch(1 0 0 / 0.6);
+  box-shadow: 0 18px 40px -24px oklch(0 0 0 / 0.55);
+  color: var(--science-paper-foreground);
+}
+
+/* Card cover notch — lighter, cleaner glass for the small overlapping label. */
+@utility sci-glass-notch {
+  background: oklch(1 0 0 / 0.78);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid oklch(1 0 0 / 0.55);
+  color: var(--science-paper-foreground);
+}
+
+/*
+ * Pricing surface — tinted "coloured glass" panels.
+ *
+ * One utility per pricing pillar (foundation / infrastructure / AI). Standard
+ * `backdrop-filter` only: the build adds vendor prefixes, and hand-writing
+ * `-webkit-` here would silently drop the blur in Chrome.
+ */
+@utility glass-brown {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.52 0.09 62) 18%, transparent),
+    color-mix(in oklab, oklch(0.52 0.09 62) 8%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, oklch(0.52 0.09 62) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.5),
+    0 8px 24px -12px color-mix(in oklab, oklch(0.52 0.09 62) 35%, transparent);
+}
+
+/*
+ * Opaque warm counterpart of `glass-brown`.
+ *
+ * `glass-brown` is a *tint*: 18 % brown over transparent. That reads as beige
+ * on the light pricing page, but on the deep-blue onboarding surface the blue
+ * shines straight through and swallows the dark text. The guided setup
+ * therefore paints a real, opaque warm surface — no backdrop, no show-through.
+ */
+@utility glass-brown-solid {
+  background: linear-gradient(160deg, oklch(0.95 0.03 76), oklch(0.9 0.045 72));
+  border: 1px solid oklch(0.7 0.07 66);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.65),
+    0 10px 28px -14px oklch(0.42 0.08 62 / 0.45);
+}
+
+
+@utility glass-green {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.58 0.12 155) 18%, transparent),
+    color-mix(in oklab, oklch(0.58 0.12 155) 8%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, oklch(0.58 0.12 155) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.5),
+    0 8px 24px -12px color-mix(in oklab, oklch(0.58 0.12 155) 35%, transparent);
+}
+
+@utility glass-blue {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.6 0.13 240) 18%, transparent),
+    color-mix(in oklab, oklch(0.6 0.13 240) 8%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, oklch(0.6 0.13 240) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.5),
+    0 8px 24px -12px color-mix(in oklab, oklch(0.6 0.13 240) 35%, transparent);
+}
+
+/* Exoskeleton Brain — the Long-Term Memory swimlane's cognitive tint. */
+@utility glass-lilac {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.62 0.13 300) 16%, transparent),
+    color-mix(in oklab, oklch(0.62 0.13 300) 7%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, oklch(0.62 0.13 300) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.5),
+    0 8px 24px -12px color-mix(in oklab, oklch(0.62 0.13 300) 32%, transparent);
+}
+
+/* Exoskeleton Brain — a single glowing dot drifting along a routing line,
+ * implying data flowing from the timeline into the Memory Core. */
+@keyframes memory-flow {
+  0% {
+    opacity: 0;
+    transform: translateX(0) translateY(-50%);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--memory-flow-distance, 100%)) translateY(-50%);
+  }
+}
+
+@keyframes memory-flow-down {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(-50%);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--memory-flow-distance, 100%)) translateX(-50%);
+  }
+}
+
+
+
+/*
+ * ── Premium glass design system (global rollout) ──────────────────────────
+ *
+ * `glass-brown|green|blue` above are the pricing pillars and `founder-glass`
+ * is the founder's voice. Everything else — settings groups, status cards,
+ * drawer shells, timeline rows — uses the neutral tokens below, so ordinary
+ * chrome stops falling back to flat `bg-card` boxes.
+ *
+ * Standard `backdrop-filter` only: the build adds vendor prefixes, and
+ * hand-writing `-webkit-` here would silently drop the blur in Chrome.
+ */
+@utility glass-slate {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.99 0.004 250) 88%, transparent),
+    color-mix(in oklab, oklch(0.96 0.008 250) 74%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(125%);
+  border: 1px solid color-mix(in oklab, oklch(0.55 0.02 250) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.6),
+    0 10px 30px -18px oklch(0.3 0.02 250 / 0.35);
+}
+
+/* Shimmer sweep for citation pills on hover — a subtle light streak that
+   travels left-to-right, making the pill feel interactive/selected. */
+@keyframes citation-shimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Stacked on top of other glass (nested drawers): higher opacity so the
+ * blur-on-blur does not turn to mush. */
+@utility glass-slate-strong {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(1 0 0) 96%, transparent),
+    color-mix(in oklab, oklch(0.97 0.006 250) 92%, transparent)
+  );
+  backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid color-mix(in oklab, oklch(0.55 0.02 250) 20%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.7),
+    0 18px 44px -22px oklch(0.3 0.02 250 / 0.4);
+}
+
+/* The dark counterpart of `glass-slate` — for the Apple-Health style vitals
+ * surfaces and Kid View tiles that must stay dark for contrast against
+ * bright photography. Same blur language, inverted tonality. */
+@utility glass-ink {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--app-control) 94%, transparent),
+    color-mix(in oklab, var(--app-chrome) 90%, transparent)
+  );
+  backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid oklch(1 0 0 / 0.12);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 14px 34px -20px oklch(0 0 0 / 0.6);
+}
+
+/* Token rebind for anything sitting on `glass-ink`: the surface is dark, so
+ * foreground / muted / border tokens must flip with it. Without this, cards
+ * placed on the dark Live shell inherit the light theme's dark-on-dark text —
+ * exactly the unreadable Energy card we had to fix. */
+@utility ink-tokens {
+  color: oklch(0.97 0.004 260);
+  --foreground: oklch(0.97 0.004 260);
+  --card-foreground: oklch(0.97 0.004 260);
+  --muted-foreground: oklch(0.9 0.01 260);
+  --muted: oklch(1 0 0 / 0.16);
+  --border: oklch(1 0 0 / 0.2);
+  /* Energy inks lifted for AA contrast on the dark surface. */
+  --energy-low: oklch(0.78 0.16 35);
+  --energy-full: oklch(0.8 0.17 155);
+  --energy-track: oklch(1 0 0 / 0.2);
+  --energy-forecast: oklch(0.8 0.17 155 / 0.45);
+}
+
+/* A raised dark panel INSIDE an ink drawer: one step lighter than the drawer,
+ * white hairline, so structure reads without a light slab under light text. */
+@utility glass-ink-raised {
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.05));
+  border: 1px solid oklch(1 0 0 / 0.14);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 16px 36px -24px oklch(0 0 0 / 0.7);
+}
+
+/* A summary drawer owns the ink surface itself. Embedded cards keep their
+ * internal rhythm but surrender a second background, border and shadow. */
+@utility drawer-summary-embedded {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* The child's voice in the parent's protocol — a saturated sky/teal chat
+ * bubble. It must NOT be another pane of dark glass: on the deep-navy Live
+ * shell a dark bubble dissolves into the background, so this surface is an
+ * opaque accent with a bright hairline and its own light text tokens. */
+@utility bubble-family {
+  background: linear-gradient(160deg, oklch(0.36 0.09 258 / 0.92), oklch(0.29 0.08 262 / 0.92));
+  --bubble-tail: oklch(0.32 0.085 260);
+  --bubble-border: oklch(0.6 0.11 252);
+  border: 1px solid var(--bubble-border);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.16),
+    0 12px 26px -16px oklch(0.15 0.05 250 / 0.8);
+  color: oklch(0.99 0.004 240);
+  --foreground: oklch(0.99 0.004 240);
+  --card-foreground: oklch(0.99 0.004 240);
+  --muted-foreground: oklch(0.88 0.03 245);
+  --border: oklch(1 0 0 / 0.28);
+}
+@utility bubble-kid {
+  background: linear-gradient(160deg, oklch(0.58 0.13 232), oklch(0.5 0.12 218));
+  --bubble-tail: oklch(0.505 0.12 219);
+  --bubble-border: oklch(0.74 0.09 228);
+  border: 1px solid var(--bubble-border);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.24),
+    0 12px 26px -16px oklch(0.2 0.05 240 / 0.75);
+  color: oklch(0.99 0.004 240);
+  --foreground: oklch(0.99 0.004 240);
+  --card-foreground: oklch(0.99 0.004 240);
+  --muted-foreground: oklch(0.93 0.02 235);
+  --border: oklch(1 0 0 / 0.32);
+}
+/* Dark readable glass for the talker action menu — legible over light cards. */
+@utility talk-menu-glass {
+  --foreground: oklch(0.99 0.004 240);
+  background: oklch(0.22 0.005 260 / 0.82);
+  border: 1px solid oklch(1 0 0 / 0.14);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 18px 36px -12px oklch(0.08 0 0 / 0.8);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+/* Chat pill after a meal was logged: lighter than the energy green. */
+@utility talk-pill-logged {
+  background: oklch(0.86 0.11 158);
+  color: oklch(0.25 0.06 160);
+  --foreground: oklch(0.25 0.06 160);
+  border: 1px solid oklch(1 0 0 / 0.5);
+}
+/* Vertical glass pill inside a chat bubble (voice / wish controls). */
+@utility talk-glass-pill {
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.06));
+  border: 1px solid oklch(1 0 0 / 0.22);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 6px 14px -10px oklch(0.15 0.05 240 / 0.8);
+  backdrop-filter: blur(10px);
+}
+
+
+
+
+
+
+/* Kid View tile surface — dark glass scaled for the child interface: a
+ * brighter edge and inner highlight so tiles read clearly against the void
+ * background at arm's length. Layout-neutral (no size/spacing). */
+@utility glass-kid {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--elija-symbol) 92%, oklch(1 0 0)),
+    color-mix(in oklab, var(--elija-symbol) 88%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(120%);
+  border: 2px solid oklch(1 0 0 / 0.28);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    0 18px 40px -22px oklch(0 0 0 / 0.7);
+}
+
+/* The translucent white icon chip — the ONE way to render an icon on top of
+ * coloured glass so the glyph keeps its contrast. */
+@utility glass-chip {
+  background: oklch(1 0 0 / 0.8);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    inset 0 0 0 1px oklch(1 0 0 / 0.7),
+    0 2px 8px -4px oklch(0.3 0.02 250 / 0.35);
+}
+
+.icon-chip-tinted {
+  background: var(--icon-chip-tone);
+  box-shadow:
+    inset 0 0 0 1px var(--icon-chip-ring),
+    0 8px 18px -14px var(--icon-chip-ring);
+}
+
+/* Agent icons use the same region colour as their lane trace. This follows
+ * IconChip's shared glass contract while making the field—not only the glyph—
+ * carry the agent identity. */
+.agent-board-lane .glass-chip,
+.agent-detail-drawer .glass-chip,
+.agent-pill .glass-chip {
+  background: color-mix(in oklab, var(--agent-trace) 24%, oklch(1 0 0 / 0.9));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--agent-trace) 58%, oklch(1 0 0 / 0.7)),
+    0 8px 20px -14px var(--agent-trace);
+}
+
+@utility glass-live-pill {
+  background: color-mix(in oklab, var(--live-preview-foreground) 22%, var(--live-preview));
+  border: 1px solid color-mix(in oklab, var(--live-preview-foreground) 34%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--live-preview-foreground) 24%, transparent);
+}
+
+/*
+ * ── Energy equation surfaces ──────────────────────────────────────────────
+ *
+ * The Live card renders the account as ONE flat object: six segments, the
+ * manual hint, the result number and three term pills on the same dark glass.
+ * Colour only ever appears in the small filled dot of a term — the surfaces
+ * themselves stay neutral, so the card reads calm instead of candy-like.
+ */
+
+/* The single neutral term pill. Sits on the dark Live glass. */
+@utility pill-energy-neutral {
+  background: oklch(1 0 0 / 0.1);
+  color: oklch(0.98 0.004 260);
+  --foreground: oklch(0.98 0.004 260);
+  --muted-foreground: oklch(0.88 0.01 260);
+}
+
+@utility pill-energy-light {
+  background: oklch(0.96 0.008 250);
+  color: oklch(0.24 0.025 250);
+  border: 1px solid oklch(0.78 0.018 250);
+  --foreground: oklch(0.24 0.025 250);
+  --muted-foreground: oklch(0.42 0.02 250);
+}
+
+/* The filled dots: the ONLY place colour carries meaning in the equation. */
+@utility dot-energy-start {
+  background: oklch(0.82 0.01 260);
+  color: oklch(0.32 0.02 260);
+}
+@utility dot-energy-minus {
+  background: oklch(0.55 0.19 22);
+  color: oklch(0.99 0.004 20);
+}
+@utility dot-energy-plus {
+  background: oklch(0.5 0.14 158);
+  color: oklch(0.99 0.004 160);
+}
+
+/* Drawer body tints — a whisper of the pane's tone, light enough for text. */
+@utility tint-energy-start {
+  background: oklch(0.985 0.004 260);
+}
+@utility tint-energy-minus {
+  background: oklch(0.985 0.008 22);
+}
+@utility tint-energy-plus {
+  background: oklch(0.985 0.008 158);
+}
+
+/* Rows inside those panes: flat, the plan's row surface one step calmer. */
+@utility row-energy-minus {
+  background: color-mix(in oklab, oklch(0.62 0.19 22) 8%, oklch(1 0 0));
+  border: 1px solid color-mix(in oklab, oklch(0.55 0.18 22) 16%, transparent);
+}
+@utility row-energy-plus {
+  background: color-mix(in oklab, oklch(0.6 0.14 158) 8%, oklch(1 0 0));
+  border: 1px solid color-mix(in oklab, oklch(0.5 0.13 158) 16%, transparent);
+}
+
+/* The signed value pill at the end of a drawer row — flat fill, no glass. */
+@utility value-energy-minus {
+  background: oklch(0.55 0.19 22);
+  color: oklch(0.99 0.004 20);
+}
+@utility value-energy-plus {
+  background: oklch(0.5 0.14 158);
+  color: oklch(0.99 0.004 160);
+}
+
+
+
+
+/* The ONE drawer header treatment. Background is intentionally NOT set so a
+ * themed drawer (amber founder, dark kid shell) keeps its own surface while
+ * still getting the shared glass edge + blur. */
+@utility glass-header {
+  backdrop-filter: blur(18px) saturate(130%);
+  border-bottom: 1px solid color-mix(in oklab, oklch(0.55 0.02 250) 14%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45);
+}
+
+/* Dark drawer shells keep the centred grab handle, but not the light-glass
+ * inset highlight that otherwise reads as a full-width white hairline. */
+.drawer-on-dark .glass-header {
+  box-shadow: none;
+  border-bottom-color: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+/* The single visible focus treatment. Applied by the shared primitives so
+ * keyboard users always see where they are. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px oklch(1 0 0 / 0.9),
+      0 0 0 4px color-mix(in oklab, oklch(0.6 0.13 240) 70%, transparent);
+  }
+}
+
+/* Indeterminate save/voice progress bar (Activity editor). */
+@keyframes voice-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Kid theme switcher: indeterminate sweep while the picture style changes. */
+@keyframes kid-theme-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+/* ── Feature catalog colour worlds ──────────────────────────────────────────
+ * Six tints, one surface recipe. The DB stores only a key, so a bad value can
+  * never inject a colour: the classes below are the whole palette. Everything is
+  * mixed against the existing card/foreground tokens. */
+.feature-world {
+  --feature-tint: oklch(0.6 0.13 240);
+}
+
+:root {
+  /* Selected Feature palette: #0F1B3D / #1E3A5F / #3B6FA0 / #E8EDF3. */
+  --features-article: oklch(0.2333 0.06732 266.58);
+  /* Demo Experience feature tones (match in-app semantics) */
+  --exp-talker: oklch(0.72 0.14 236);
+  --exp-hourglass: oklch(0.82 0.14 78);
+  --exp-calendar: oklch(0.9 0.05 225);
+  --exp-softno: oklch(0.88 0.15 98);
+  --exp-theme: oklch(0.78 0.12 300);
+  --exp-pause: oklch(0.72 0.02 255);
+  --exp-night: oklch(0.62 0.12 275);
+  --exp-ink: oklch(0.2 0.05 260);
+  --exp-bumper: oklch(0.5 0.17 250);
+  --exp-stage: #152D53;
+  --exp-titanium: oklch(0.36 0.012 260);
+  --features-article-foreground: oklch(0.94403 0.00971 252.81);
+  --features-article-muted: oklch(0.86 0.025 252);
+  --features-article-border: oklch(0.52808 0.0957 248.81 / 0.55);
+  --features-article-skeleton: oklch(0.94403 0.00971 252.81 / 0.16);
+  --features-stage-light: oklch(0.94403 0.00971 252.81);
+  --features-stage-ink: oklch(0.2333 0.06732 266.58);
+  --features-stage-mid: oklch(0.34618 0.07355 256.04);
+  --features-stage-accent: oklch(0.68 0.1 248.81);
+}
+
+@utility feature-stage-dark {
+  background: var(--features-article);
+  color: var(--features-article-foreground);
+}
+
+@utility feature-stage-light {
+  background: var(--features-stage-light);
+  color: var(--features-stage-ink);
+}
+
+@utility feature-stage-mid {
+  background: var(--features-stage-mid);
+  color: var(--features-article-foreground);
+}
+.feature-world-communication { --feature-tint: oklch(0.62 0.15 250); }
+.feature-world-structure     { --feature-tint: oklch(0.6 0.1 265); }
+.feature-world-energy        { --feature-tint: oklch(0.72 0.15 70); }
+.feature-world-knowledge     { --feature-tint: oklch(0.6 0.12 190); }
+.feature-world-calm          { --feature-tint: oklch(0.66 0.09 160); }
+.feature-world-family        { --feature-tint: oklch(0.66 0.14 20); }
+
+@utility feature-surface {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--feature-tint) 16%, var(--card)),
+    color-mix(in oklab, var(--feature-tint) 6%, var(--card))
+  );
+  border: 1px solid color-mix(in oklab, var(--feature-tint) 22%, transparent);
+}
+
+@utility feature-chip {
+  background: color-mix(in oklab, var(--feature-tint) 20%, var(--card));
+  color: color-mix(in oklab, var(--feature-tint) 62%, var(--foreground));
+}
+
+@utility feature-accent-text {
+  color: color-mix(in oklab, var(--feature-tint) 58%, var(--foreground));
+}
+
+.feature-preview-fade {
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+}
+
+/* Deliberately sets NO inherited `color`: the dark lightbox also hosts light
+ * feature cards, and an inherited light ink turned their body copy invisible.
+ * The lightbox's own chrome opts in via `text-feature-lightbox-foreground`. */
+.feature-lightbox {
+  --feature-lightbox: oklch(0.16 0.025 255);
+  --feature-lightbox-foreground: oklch(0.98 0.005 255);
+  background: color-mix(in oklab, var(--feature-lightbox) 96%, transparent);
+}
+
+.feature-glass-close {
+  background: color-mix(in oklab, var(--feature-lightbox-foreground) 18%, transparent);
+  color: var(--feature-lightbox-foreground);
+  border: 1px solid color-mix(in oklab, var(--feature-lightbox-foreground) 38%, transparent);
+  box-shadow: 0 8px 28px color-mix(in oklab, var(--feature-lightbox) 68%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.feature-glass-close:hover {
+  background: color-mix(in oklab, var(--feature-lightbox-foreground) 28%, transparent);
+}
+
+.tide-glass-close {
+  background: color-mix(in oklab, var(--tide-paper-raised) 52%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tide-header-ink) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--tide-paper-raised) 76%, transparent),
+    0 8px 24px color-mix(in oklab, var(--tide-header-ink) 18%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.tide-glass-close:hover,
+.tide-glass-close:focus-visible {
+  background: color-mix(in oklab, var(--tide-paper-raised) 78%, transparent);
+  border-color: color-mix(in oklab, var(--tide-header-ink) 52%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--tide-paper-raised) 92%, transparent),
+    0 10px 28px color-mix(in oklab, var(--tide-header-ink) 24%, transparent);
+}
+
+/* Joined capsule for the three tide header actions (print / share / copy):
+ * one glass shell shared by all three segments, hairline dividers between
+ * them, outer segments rounded so the pill reads as a sibling of the round
+ * close X beside it. */
+.tide-actions-pill {
+  background: color-mix(in oklab, var(--tide-paper-raised) 52%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tide-header-ink) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--tide-paper-raised) 76%, transparent),
+    0 8px 24px color-mix(in oklab, var(--tide-header-ink) 18%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.tide-actions-divider {
+  background: color-mix(in oklab, var(--tide-header-ink) 22%, transparent);
+}
+
+.tide-actions-segment {
+  transition: background-color 200ms ease-out;
+}
+
+.tide-actions-segment:hover,
+.tide-actions-segment:focus-visible {
+  background: color-mix(in oklab, var(--tide-paper-raised) 72%, transparent);
+}
+
+.feature-overlay-close {
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--foreground) 14%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+@utility text-feature-lightbox-foreground { color: var(--feature-lightbox-foreground); }
+@utility bg-feature-lightbox-foreground { background-color: var(--feature-lightbox-foreground); }
+@utility text-feature-lightbox { color: var(--feature-lightbox); }
+
+.tide-hero-fade {
+  background: linear-gradient(to bottom, transparent 18%, color-mix(in oklab, var(--tide-deep) 18%, transparent) 48%, var(--tide-deep) 90%);
+}
+
+.tide-level-art {
+  mask-image: radial-gradient(ellipse at center, black 48%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 48%, transparent 78%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tide-level-art {
+    opacity: 0;
+    transform: translateX(-0.75rem) scaleX(0.94);
+    mask-size: 72% 100%;
+    -webkit-mask-size: 72% 100%;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    transition: opacity 700ms ease-out, transform 900ms cubic-bezier(0.22, 1, 0.36, 1), mask-size 900ms cubic-bezier(0.22, 1, 0.36, 1), -webkit-mask-size 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tide-level-art[data-wave-index="1"],
+  .tide-level-art[data-wave-index="3"] { transform: translateX(0.75rem) scaleX(0.94); }
+  .tide-level-art[data-wave-index="1"] { transition-delay: 70ms; }
+  .tide-level-art[data-wave-index="2"] { transition-delay: 140ms; }
+  .tide-level-art[data-wave-index="3"] { transition-delay: 210ms; }
+  .tide-level-art[data-wave-index="4"] { transition-delay: 280ms; }
+  .tide-level-art.is-visible {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+    mask-size: 100% 100%;
+    -webkit-mask-size: 100% 100%;
+  }
+}
+
+.tide-level-card {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-areas:
+    "number title"
+    "art art"
+    "copy copy";
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.tide-level-number { grid-area: number; }
+.tide-level-title { grid-area: title; }
+.tide-level-art { grid-area: art; }
+.tide-level-copy { grid-area: copy; }
+
+@media (min-width: 640px) {
+  .tide-level-card {
+    grid-template-columns: 4rem 10rem minmax(9rem, 0.7fr) minmax(0, 1.3fr);
+    grid-template-areas: "number art title copy";
+    column-gap: 1.5rem;
+  }
+}
+
+.tide-ledger-section {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(0.24 0.014 260) 94%, transparent),
+    color-mix(in oklab, oklch(0.17 0.012 260) 92%, transparent)
+  );
+  --tide-foreground: oklch(0.97 0.004 260);
+  --tide-muted: oklch(0.88 0.01 260);
+  --tide-line: oklch(1 0 0 / 0.16);
+}
+
+.tide-footer-art {
+  height: min(92vw, 30rem);
+  background: var(--tide-sky-header);
+}
+
+.tide-footer-art img {
+  object-position: center 68%;
+}
+
+.tide-footer-art-fade {
+  background: linear-gradient(to bottom, transparent 72%, var(--tide-deep) 100%);
+}
+
+.tide-footer-close {
+  background: color-mix(in oklab, var(--tide-foreground) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tide-foreground) 38%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--tide-foreground) 24%, transparent), 0 10px 28px color-mix(in oklab, oklch(0 0 0) 24%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.tide-footer-close:hover,
+.tide-footer-close:focus-visible {
+  background: color-mix(in oklab, var(--tide-foreground) 20%, transparent);
+  border-color: color-mix(in oklab, var(--tide-foreground) 58%, transparent);
+}
+
+@media (min-width: 640px) {
+  .tide-hero-fade {
+    background: linear-gradient(to bottom, transparent 34%, color-mix(in oklab, var(--tide-deep) 10%, transparent) 56%, var(--tide-deep) 95%);
+  }
+  .tide-footer-art {
+    height: min(52vw, 42rem);
+  }
+  .tide-footer-art img {
+    object-position: center 66%;
+  }
+}
+
+.tide-drawer-panel {
+  background: var(--tide-deep);
+  --foreground: var(--tide-foreground);
+  --muted-foreground: var(--tide-muted);
+  --border: var(--tide-line);
+}
+
+.tide-drawer-art-fade {
+  background: linear-gradient(to bottom, transparent 18%, var(--tide-deep) 100%);
+}
+
+.energy-result-wave-fade {
+  background: linear-gradient(to bottom, transparent 18%, color-mix(in oklab, var(--tide-deep) 20%, transparent) 48%, var(--tide-deep) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tide-hero h1,
+  .tide-hero p {
+    animation: tide-copy-arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .tide-hero h1 { animation-delay: 80ms; }
+  .tide-hero p:last-child { animation-delay: 150ms; }
+}
+
+@keyframes tide-copy-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Startup splash loading bar: eases toward ~90% and waits there; it never
+   delays the app — the splash unmounts as soon as the app is ready. */
+@keyframes elija-boot-fill {
+  0% { transform: scaleX(0.04); }
+  60% { transform: scaleX(0.7); }
+  100% { transform: scaleX(0.92); }
+}
+.elija-boot-bar {
+  transform: scaleX(0.04);
+  animation: elija-boot-fill 6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .elija-boot-bar { animation: none; transform: scaleX(0.5); }
+}
+
+/* Live Now box + docked toolbox: one near-black surface on the navy chrome. */
+:root {
+  /* Exact requested surface: #161719. */
+  --now-surface: oklch(0.204379 0.004258 264.474);
+}
+[data-planner-toolbox].live-now-surface {
+  background: var(--now-surface);
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent),
+    0 18px 40px -22px var(--primary);
+  transition: border-color 160ms ease-out, border-radius 160ms ease-out, box-shadow 160ms ease-out;
+}
+.now-episode {
+  background: var(--now-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent),
+    0 18px 40px -22px var(--primary);
+  transition: border-color 160ms ease-out, border-radius 160ms ease-out, box-shadow 160ms ease-out;
+}
+.live-now-emblem {
+  position: relative;
+  color: var(--primary);
+}
+.live-now-word {
+  max-height: 6rem;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 200ms ease-out, max-height 260ms ease-out, transform 200ms ease-out;
+}
+.live-now-talk {
+  min-height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition: min-height 260ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.live-now-talk:hover,
+.live-now-talk:focus-visible {
+  background: color-mix(in oklab, var(--primary) 24%, var(--now-surface));
+  border-color: var(--primary);
+}
+.live-now-talk:active { background: color-mix(in oklab, var(--primary) 34%, var(--now-surface)); }
+.live-now-talk { max-height: 100%; overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent), 0 6px 16px -10px var(--primary); }
+.live-now-talk-label { display: none; }
+/* Docked: the toolbox already says "Jetzt" — the word leaves, the Talker block
+   takes the column's full height. */
+html[data-live-now-docked="true"] .live-now-word {
+  max-height: 0;
+  opacity: 0;
+  transform: scale(0.9);
+}
+html[data-live-now-docked="true"] .live-now-emblem { align-self: stretch; justify-content: center; }
+html[data-live-now-docked="true"] .live-now-talk {
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  padding-block: 0.75rem;
+}
+html[data-live-now-docked="true"] .live-now-talk-label { display: block; }
+/* Equal breathing room above (to the toolbox edge) and below. */
+/* The card decides the height; the column never adds any. Size containment
+   gives the column zero intrinsic height, the Talker block is laid over it
+   with equal insets, so it is always exactly centred. */
+html[data-live-now-docked="true"] .live-now-emblem {
+  position: relative; container-type: size; container-name: now-emblem;
+  min-height: 0; padding-block: 0; margin-block: 0; align-self: stretch;
+}
+html[data-live-now-docked="true"] .live-now-talk {
+  position: absolute; top: 0.75rem; bottom: 0.75rem; left: 50%; translate: -50% 0;
+  min-height: 2.75rem; max-height: none; padding-block: 0.5rem; gap: 0.5rem;
+}
+@container now-emblem (max-height: 8rem) {
+  .live-now-talk-label { display: none !important; }
+}
+.live-command-control,
+.live-command-control-group {
+  border-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+.live-command-control:hover,
+.live-command-control:focus-visible,
+.live-command-control:active {
+  border-color: color-mix(in oklab, var(--primary) 74%, transparent);
+  background: color-mix(in oklab, var(--primary) 22%, var(--now-surface));
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.live-command-control:active {
+  background: color-mix(in oklab, var(--primary) 32%, var(--now-surface));
+}
+.live-command-energy {
+  color: var(--foreground);
+  /* Milky glass panel: separates the battery from the "…" menu. The tone layer
+     sits in background-image so it is never covered by the glass base. */
+  --energy-wash: transparent;
+  background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  background-image: linear-gradient(var(--energy-wash), var(--energy-wash));
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition: background-color 300ms ease-out, box-shadow 160ms ease-out;
+}
+.live-command-energy[data-energy-tone="charge"] { --energy-wash: color-mix(in oklab, var(--energy-full) 30%, transparent); }
+.live-command-energy[data-energy-tone="drain"] { --energy-wash: color-mix(in oklab, var(--energy-low) 30%, transparent); }
+.live-command-energy:hover,
+.live-command-energy:focus-visible {
+  background-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 65%, transparent);
+}
+.live-command-energy:active { background-color: color-mix(in oklab, var(--foreground) 26%, transparent); }
+.live-command-actions button:hover,
+.live-command-actions button:focus-visible,
+.live-command-actions button:active {
+  background: color-mix(in oklab, var(--primary) 22%, var(--now-surface));
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 65%, transparent);
+}
+.live-command-actions button:active {
+  background: color-mix(in oklab, var(--primary) 32%, var(--now-surface));
+}
+html[data-live-now-docked="true"] [data-planner-toolbox].live-now-surface {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  /* The toolbox's lower edge becomes a fine glass header separator. */
+  border-bottom-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+  box-shadow:
+    0 -8px 28px -18px var(--primary);
+}
+html[data-live-now-docked="true"] .now-episode {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top-color: transparent;
+  box-shadow:
+    0 18px 40px -22px var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-planner-toolbox].live-now-surface, .now-episode, .live-now-word, .live-now-talk { transition: none; }
+}
+
+/* iMessage-like chat bubble: one shape for every expanded message. The tail
+   sits at the sender's side (default: left, next to the portrait). Collapsed
+   pills keep their own pill shape and never use this. */
+@utility chat-bubble {
+  position: relative;
+  border-radius: 1.25rem;
+  border-bottom-left-radius: 0.4rem;
+  /* iMessage tail with one continuous outline: ::before draws the tail in the
+     bubble's border colour 1px larger, ::after fills it and covers the
+     bubble's own edge where both meet — the stroke never breaks. */
+  &::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    bottom: -1px;
+    width: 11px;
+    height: 18px;
+    background: var(--bubble-border, oklch(0.74 0.09 228));
+    clip-path: path("M11 0 L11 18 L1.5 18 C0.1 18 -0.1 17.1 0.9 16.5 C5.3 14 8.4 10 9 0 Z");
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    left: -7.6px;
+    bottom: 0;
+    width: 10px;
+    height: 17px;
+    background: var(--bubble-tail, oklch(0.505 0.12 219));
+    clip-path: path("M10 0 L10 17 L1.4 17 C0.1 17 -0.1 16.2 0.8 15.6 C4.8 13.2 7.6 9.4 8.2 0 Z");
+    pointer-events: none;
+  }
+}
+@utility chat-bubble-right {
+  border-bottom-left-radius: 1.25rem;
+  border-bottom-right-radius: 0.4rem;
+  &::before { left: auto; right: -9px; transform: scaleX(-1); }
+  &::after { left: auto; right: -7.6px; transform: scaleX(-1); }
+}
+@utility chat-bubble-plain {
+  border-radius: 1.25rem;
+  &::before, &::after { content: none; }
+}
+
+/* Sprechen overlay header: dark take on the Tide overlay header. */
+.talk-header {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--app-raised) 92%, transparent), color-mix(in oklab, var(--app-chrome) 88%, transparent));
+  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: 0 8px 24px -16px color-mix(in oklab, var(--app-chrome) 90%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+/* Play confirmation: fills its talk box exactly (same radius), calm glass. */
+.talk-confirm {
+  border-radius: inherit;
+  animation: talk-confirm-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.talk-confirm-avatar {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 55%, transparent), 0 0 28px -4px var(--primary);
+}
+.talk-confirm-switch {
+  appearance: none; position: relative; width: 2.25rem; height: 1.25rem; border-radius: 999px; flex-shrink: 0;
+  background: color-mix(in oklab, var(--foreground) 22%, var(--app-chrome)); transition: background 160ms;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+.talk-confirm-switch::after {
+  content: ""; position: absolute; top: 1px; left: 1px; width: 0.95rem; height: 0.95rem; border-radius: 999px;
+  background: var(--foreground); transition: transform 160ms;
+}
+.talk-confirm-switch:checked { background: var(--primary); border-color: var(--primary); }
+.talk-confirm-switch:checked::after { transform: translateX(1rem); }
+.talk-confirm-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@keyframes talk-confirm-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .talk-confirm { animation: none; } }
+/* While confirming, only the avatar + chosen bubble stay; everything around fades. */
+.talk-box-title, .talk-row-action, [data-talk-dim] { transition: opacity 200ms ease-out; }
+.talk-box[data-confirming] .talk-box-title,
+.talk-box[data-confirming] .talk-row-action,
+.talk-box[data-confirming] [data-talk-dim],
+.talk-box[data-confirming] > .absolute.bottom-3 { opacity: 0; pointer-events: none; }
+
+/* Sprechen overlay: the same dark as the Sprechen button, blue boxes on top. */
+/* Brain-board dark shell; grows out of the Sprechen button (transform-origin set inline). */
+.talk-overlay {
+  background: var(--brain-agent);
+  transform-origin: 50% 50%;
+  animation: talk-overlay-in 340ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.talk-overlay[data-state="closed"] { animation: talk-overlay-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes talk-overlay-in { from { opacity: 0; transform: scale(0.08); border-radius: 2rem; } 60% { opacity: 1; } to { opacity: 1; transform: none; border-radius: 0; } }
+@keyframes talk-overlay-out { to { opacity: 0; transform: scale(0.08); border-radius: 2rem; } }
+@keyframes talk-row-out { to { opacity: 0; transform: translateX(24px); } }
+.talk-row-leaving { animation: talk-row-out 200ms ease-in forwards; }
+/* Glass box on the Live page blue, so bubbles look exactly as in Live. */
+.talk-box {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--foreground) 9%, transparent), transparent 40%),
+    var(--app-chrome);
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  border-radius: 1.75rem;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 22%, transparent), 0 20px 44px -24px oklch(0 0 0 / 0.7);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.talk-action, .talk-close {
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 42%, transparent);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--primary) 38%, var(--app-raised)), color-mix(in oklab, var(--primary) 20%, var(--app-chrome)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 18%, transparent), 0 6px 16px -10px var(--primary);
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.talk-close { backdrop-filter: blur(12px); background: color-mix(in oklab, var(--foreground) 16%, var(--app-chrome)); }
+/* Active = black, plastic like the Brainboard close; inactive = flat grey. */
+.talk-action:not(:disabled) {
+  color: var(--brain-wallet-foreground);
+  border-color: var(--brain-wallet-border);
+  background: linear-gradient(170deg, oklch(0.26 0.01 260), oklch(0.12 0.008 260));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 8px 18px -8px oklch(0 0 0 / 0.8);
+}
+.talk-action:disabled {
+  color: oklch(0.78 0.01 260);
+  border-color: transparent;
+  background: oklch(0.45 0.012 260);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.talk-box-title { padding-bottom: 0.5rem; border-bottom: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent); box-shadow: 0 1px 0 oklch(0 0 0 / 0.25); }
+.talk-header-icon { color: var(--brain-wallet-foreground); }
+.talk-action:not(:disabled):hover, .talk-close:hover, .talk-close:focus-visible {
+  background: color-mix(in oklab, var(--primary) 24%, var(--now-surface));
+  border-color: var(--primary);
+}
+.talk-action:not(:disabled):active { background: color-mix(in oklab, var(--primary) 34%, var(--now-surface)); }
+/* Send button wakes up with a short pop the moment it becomes usable. */
+.talk-action-ready:not(:disabled) { animation: talk-action-ready 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+@keyframes talk-action-ready { from { transform: scale(0.92); filter: brightness(1.35); } to { transform: none; filter: none; } }
+.talk-bars-live > span { animation: talk-bar 700ms ease-in-out infinite alternate; }
+@keyframes talk-bar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .talk-overlay, .talk-overlay[data-state="closed"] { animation-name: talk-fade; }
+  .talk-row-leaving { animation: none; opacity: 0; }
+  .talk-bars-live > span { animation: none; }
+  .talk-action-ready:not(:disabled) { animation: none; }
+}
+@keyframes talk-fade { from { opacity: 0; } }
+
+/* ── Parent nav: Apple-style smoked-glass skin (presentation only; geometry untouched) ── */
+:root {
+  --nav-glass: color-mix(in oklab, var(--app-chrome) 48%, transparent);
+  --nav-glass-control: color-mix(in oklab, var(--app-chrome) 30%, transparent);
+  --nav-glass-control-hover: color-mix(in oklab, var(--elija-foreground) 18%, transparent);
+  --nav-active-blue: oklch(0.62 0.19 252); /* Elija blue #0088F2 */
+  --nav-glass-active: color-mix(in oklab, var(--nav-active-blue) 92%, transparent);
+  --nav-glass-active-ink: var(--elija-foreground);
+  --nav-glass-edge: color-mix(in oklab, var(--elija-foreground) 22%, transparent);
+  --nav-glass-fallback: color-mix(in oklab, var(--app-chrome) 92%, transparent);
+}
+.admin-nav-header::before {
+  background: radial-gradient(ellipse 70% 60% at 50% 30%, color-mix(in oklab, var(--app-chrome) 14%, transparent) 0%, transparent 100%);
+  filter: blur(12px);
+}
+.admin-nav-island {
+  border-color: var(--nav-glass-edge);
+  background: var(--nav-glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--elija-foreground) 22%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--elija-foreground) 6%, transparent),
+    0 12px 32px -18px color-mix(in oklab, var(--app-chrome) 55%, transparent);
+}
+.admin-nav-island .admin-nav-logo::before,
+.admin-nav-island .admin-nav-live::before,
+.admin-nav-island .admin-nav-plan::before,
+.admin-nav-island .admin-nav-icon:not(.is-secondary)::before,
+.admin-nav-island .admin-nav-language {
+  border-color: color-mix(in oklab, var(--elija-foreground) 14%, transparent);
+  background: var(--nav-glass-control);
+  box-shadow: none;
+}
+.admin-nav-island .admin-nav-logo::before { background: var(--elija-panel); }
+.admin-nav-island .admin-nav-live:hover::before,
+.admin-nav-island .admin-nav-plan:hover::before,
+.admin-nav-island .admin-nav-icon:hover::before {
+  border-color: var(--nav-glass-edge);
+  background: var(--nav-glass-control-hover);
+}
+.admin-nav-island .admin-nav-live.is-active::before,
+.admin-nav-island .admin-nav-plan.is-active::before,
+.admin-nav-island .admin-nav-icon.is-active::before,
+.admin-nav-island .admin-nav-live.is-active:hover::before,
+.admin-nav-island .admin-nav-plan.is-active:hover::before,
+.admin-nav-island .admin-nav-icon.is-active:hover::before {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.admin-nav-island .admin-nav-active-glass,
+.admin-nav-island .admin-nav-fish.is-active::before {
+  border-color: color-mix(in oklab, var(--elija-foreground) 18%, transparent);
+  background: var(--nav-glass-active);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--elija-foreground) 32%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--app-chrome) 22%, transparent),
+    0 6px 16px -6px color-mix(in oklab, var(--nav-active-blue) 30%, transparent);
+}
+.admin-nav-island .admin-nav-live,
+.admin-nav-island .admin-nav-plan { text-shadow: 0 1px 2px color-mix(in oklab, var(--app-chrome) 45%, transparent); }
+.admin-nav-island .admin-nav-live.is-active,
+.admin-nav-island .admin-nav-plan.is-active,
+.admin-nav-island .admin-nav-icon.is-active,
+.admin-nav-island .admin-nav-fish.is-active { color: var(--nav-glass-active-ink); text-shadow: none; }
+@supports not (backdrop-filter: blur(1px)) {
+  .admin-nav-island { background: var(--nav-glass-fallback); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .admin-nav-island { background: var(--nav-glass-fallback); backdrop-filter: none; }
+  .admin-nav-island .admin-nav-active-glass, .admin-nav-island .admin-nav-fish.is-active::before { background: var(--nav-active-blue); }
+}
+
+/* ── Parent nav spacing polish: roomier labels, 5px gaps, glass-ringed logo ── */
+.admin-nav-island { grid-template-columns: 2.75rem 6rem 4.25rem 2.75rem 2.75rem 5.5rem; }
+.admin-nav-island .admin-nav-logo::before,
+.admin-nav-island .admin-nav-live::before,
+.admin-nav-island .admin-nav-plan::before,
+.admin-nav-island .admin-nav-icon::before,
+.admin-nav-island .admin-nav-fish::before,
+.admin-nav-island .admin-nav-active-glass { inset: 0.25rem 0.15625rem; }
+/* Picture-to-edge distance stays identical: surface moved out 1.5px, padding follows. */
+.admin-nav-island .admin-nav-live { padding-inline: 0.28125rem 0.875rem; gap: 0.375rem; }
+.admin-nav-island .admin-nav-plan { padding-inline: 0.9375rem; }
+.admin-nav-island .admin-nav-logo::before { border-color: transparent; background: transparent; }
+.admin-nav-island .admin-nav-logo > span {
+  border: 1px solid color-mix(in oklab, var(--elija-foreground) 55%, transparent);
+  box-shadow: 0 3px 10px -4px color-mix(in oklab, var(--app-chrome) 60%, transparent);
+}
+.admin-nav-island .admin-nav-icon.is-secondary:not(.is-active) { color: var(--bright-foreground); }
+.admin-nav-island .admin-nav-live.is-active,
+.admin-nav-island .admin-nav-plan.is-active,
+.admin-nav-island .admin-nav-icon.is-active,
+.admin-nav-island .admin-nav-fish.is-active { color: var(--nav-glass-active-ink); }
+@media (max-width: 420px) {
+  .admin-nav-island { grid-template-columns: 2.75rem 5.375rem 3.75rem 2.75rem 2.75rem 5.5rem; }
+  .admin-nav-island .admin-nav-live { padding-inline: 0.28125rem 0.625rem; gap: 0.3125rem; }
+  .admin-nav-island .admin-nav-plan { padding-inline: 0.75rem; }
+}
+
+/* Live loading screen: Talker column look without the docked-state rules,
+   so the hidden real page flipping data-live-now-docked never moves it. */
+.live-skeleton-talk {
+  min-height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent), 0 6px 16px -10px var(--primary);
+}
+/* Active nav: keep label/icon/picture above the opaque light marker. */
+.admin-nav-island :is(.admin-nav-live, .admin-nav-plan, .admin-nav-icon, .admin-nav-fish) { isolation: isolate; }
+.admin-nav-island :is(.admin-nav-live, .admin-nav-plan, .admin-nav-icon, .admin-nav-fish) > :not(.admin-nav-active-glass) { position: relative; z-index: 1; }
+/* Active Live pill: thin white ring lifts the child photo off the blue. */
+.admin-nav-island .admin-nav-live.is-active img { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--elija-foreground) 85%, transparent); }
+
+/* Smallest phones: drop the six bars so date + phase word never truncate. */
+@media (max-width: 359px) { .live-energy-bars { display: none; } }
+
+/* Inline CMS: marked public texts stay selectable inside drawers (Vaul sets
+   user-select:none on the whole sheet). */
+[data-vaul-drawer] [data-cms-src],
+[data-vaul-drawer] [data-cms-src] *,
+[data-vaul-drawer] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, td, th, figcaption),
+[data-vaul-drawer] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, td, th, figcaption) * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Kid View: only buttons react — no selection, no callout, no zoom gestures. */
+html.kid-no-gesture,
+html.kid-no-gesture body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.kid-no-gesture,
+html.kid-no-gesture body {
+  background-color: var(--color-elija-void);
+}
+/* Opaque floor under the Kid View so viewport shifts never reveal the parent page. */
+.kid-backdrop {
+  position: fixed;
+  inset: -120px 0;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 99;
+  background: var(--color-elija-void);
+}
+/* iPad status bar: cover the parent page and fade into both kid columns.
+   iPad landscape reports a 0 safe area, so keep at least 24px opaque. */
+.kid-statusbar-cover {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: calc(max(env(safe-area-inset-top), 24px) + 24px);
+  pointer-events: none;
+  z-index: 105;
+  background: linear-gradient(to bottom, var(--color-elija-void) 0, var(--color-elija-void) max(env(safe-area-inset-top), 24px), transparent 100%);
+}
+@media (min-width: 768px) {
+  .kid-statusbar-cover {
+    background:
+      linear-gradient(to bottom, var(--color-elija-void) 0, var(--color-elija-void) max(env(safe-area-inset-top), 24px), transparent 100%) left / 60% 100% no-repeat,
+      linear-gradient(to bottom, var(--color-elija-panel) 0, var(--color-elija-panel) max(env(safe-area-inset-top), 24px), transparent 100%) right / 40% 100% no-repeat;
+  }
+  /* Focus: the right column is gone, so the whole top edge is one navy. */
+  .kid-statusbar-cover[data-focus] {
+    background: linear-gradient(to bottom, var(--color-elija-void) 0, var(--color-elija-void) max(env(safe-area-inset-top), 24px), transparent 100%);
+  }
+}
+html.kid-parent-hidden [data-parent-shell] {
+  visibility: hidden;
+}
+html.kid-no-gesture img {
+  -webkit-user-drag: none;
+}
+/* Beats the inline-CMS drawer rule above: nothing in the Kid View is selectable. */
+html.kid-no-gesture body *,
+html.kid-no-gesture [data-vaul-drawer] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, td, th, figcaption, [data-cms-src]),
+html.kid-no-gesture [data-vaul-drawer] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, td, th, figcaption, [data-cms-src]) * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.kid-no-gesture input,
+html.kid-no-gesture textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.kid-sheet {
+  overscroll-behavior: contain;
+}
+/* Every wrapper on the path to the scroller must be allowed to shrink. */
+.kid-sheet > div:has(.overflow-y-auto) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.kid-sheet .overflow-y-auto {
+  flex: 1 1 auto;
+  min-height: 0;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Kid-view switch in the Now box: recessed, tactile, colourless. */
+.live-kid-switch {
+  box-shadow:
+    inset 0 2px 4px color-mix(in oklab, black 45%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, white 14%, transparent),
+    0 1px 0 color-mix(in oklab, white 10%, transparent);
+  border-color: color-mix(in oklab, white 22%, transparent);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.live-kid-switch:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 6px color-mix(in oklab, black 55%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, white 8%, transparent);
+}
+.live-kid-switch-fade {
+  -webkit-mask-image: linear-gradient(to top, black 72%, transparent);
+  mask-image: linear-gradient(to top, black 72%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-kid-switch, .live-kid-switch:active { transition: none; transform: none; }
+}
+
+/* ==========================================================================
+   Light drawer — the ONE design for every light drawer (born in the Brain
+   Board agent drawer). Hue tokens feed `--agent-trace`; every other value is
+   derived, so a new hue is one line.
+   ========================================================================== */
+:root {
+  --light-hue-rose: oklch(0.72 0.13 10);
+  --light-hue-teal: oklch(0.72 0.1 190);
+  --light-hue-slate: oklch(0.7 0.03 250);
+}
+.light-hue-blue { --agent-trace: var(--agent-trace-blue); }
+.light-hue-green { --agent-trace: var(--agent-trace-green); }
+.light-hue-violet { --agent-trace: var(--agent-trace-violet); }
+.light-hue-amber { --agent-trace: var(--agent-trace-amber); }
+.light-hue-rose { --agent-trace: var(--light-hue-rose); }
+.light-hue-teal { --agent-trace: var(--light-hue-teal); }
+.light-hue-slate { --agent-trace: var(--light-hue-slate); }
+.light-hue-sun { --agent-trace: oklch(0.84 0.14 95); }
+
+/* Wish answer drawers (hourglass, calendar, gentle no, pause): white option
+   rows with a pastel icon tile in the feature's own hue. */
+.light-drawer .wish-option {
+  display: flex; height: auto; min-height: 3.5rem; width: 100%; align-items: center; justify-content: flex-start;
+  gap: 0.75rem; border-radius: 1.25rem; padding: 0.5rem 1rem; text-align: left; white-space: normal;
+  font-size: 1rem; font-weight: 600; color: oklch(0.26 0.05 255);
+  background: oklch(1 0 0);
+  border: 1px solid color-mix(in oklab, var(--agent-trace) 38%, oklch(0.9 0.01 245));
+  box-shadow: 0 8px 18px -14px oklch(0.3 0.06 255 / 0.55);
+  transition: background-color .15s, transform .15s;
+}
+.light-drawer .wish-option:hover { background: color-mix(in oklab, var(--agent-trace) 10%, oklch(1 0 0)); color: oklch(0.22 0.05 255); }
+.light-drawer .wish-option:active { transform: scale(0.98); }
+.light-drawer .wish-option[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--agent-trace) 24%, oklch(1 0 0));
+  border-color: var(--detail-ink); box-shadow: inset 0 0 0 1.5px var(--detail-ink);
+}
+.light-drawer .wish-option-tile { flex-direction: column; justify-content: center; text-align: center; min-height: 7rem; padding: 0.75rem; }
+.wish-option-icon {
+  display: inline-flex; height: 2.5rem; width: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center;
+  border-radius: 0.9rem; color: var(--detail-ink);
+  background: color-mix(in oklab, var(--agent-trace) 24%, oklch(1 0 0));
+  border: 1px solid color-mix(in oklab, var(--agent-trace) 40%, transparent);
+}
+.light-drawer .wish-primary {
+  min-height: 3rem; border-radius: 1rem; padding: 0 1.25rem; font-size: 1rem; font-weight: 700;
+  background: var(--detail-ink); color: oklch(1 0 0); white-space: normal;
+}
+.light-drawer .wish-primary:hover { background: color-mix(in oklab, var(--detail-ink) 88%, oklch(0 0 0)); color: oklch(1 0 0); }
+.light-drawer .wish-primary.wish-header-action {
+  height: 2.75rem; min-height: 2.75rem; border-radius: 9999px; padding: 0 1.25rem; white-space: nowrap;
+  box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--detail-ink) 70%, transparent), inset 0 1px 0 oklch(1 0 0 / 0.25);
+  animation: wish-header-action-in 180ms ease-out;
+}
+@keyframes wish-header-action-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .light-drawer .wish-primary.wish-header-action { animation: none; } }
+.wish-head-badge {
+  position: absolute; right: -0.35rem; bottom: -0.35rem; display: flex; height: 1.75rem; width: 1.75rem;
+  align-items: center; justify-content: center; border-radius: 9999px; color: oklch(1 0 0);
+  background: var(--detail-ink); border: 2px solid oklch(1 0 0);
+}
+
+.light-drawer {
+  --detail-ink: color-mix(in oklab, var(--agent-trace) 72%, oklch(0.28 0.08 255));
+  --detail-hero: color-mix(in oklab, var(--agent-trace) 26%, oklch(0.99 0.004 245));
+  --detail-wash: color-mix(in oklab, var(--agent-trace) 9%, oklch(0.99 0.003 245));
+  background: linear-gradient(180deg, var(--detail-hero) 0, color-mix(in oklab, var(--detail-hero) 55%, var(--detail-wash)) 8.5rem, var(--detail-wash) 11rem);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 var(--agent-trace), 0 -20px 44px -28px oklch(0 0 0 / 0.9);
+}
+.light-drawer > div:first-child {
+  background: var(--detail-ink) !important;
+  opacity: 0.85;
+  width: 4rem;
+}
+.light-drawer .agent-detail-hero { border-bottom-color: color-mix(in oklab, var(--agent-trace) 18%, transparent); }
+.light-drawer .agent-detail-card { border-color: color-mix(in oklab, var(--agent-trace) 22%, oklch(0.9 0.01 245)); }
+.light-drawer-chip {
+  color: var(--detail-ink);
+  background: color-mix(in oklab, var(--agent-trace) 22%, oklch(1 0 0));
+  border: 1px solid color-mix(in oklab, var(--agent-trace) 40%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8);
+}
+
+/* Fullscreen pastel-blue overlay (Service Inbox): Brain-Board pastel wash with white cards. */
+.light-overlay-blue {
+  --detail-ink: color-mix(in oklab, var(--agent-trace) 72%, oklch(0.28 0.08 255));
+  --detail-hero: color-mix(in oklab, var(--agent-trace) 22%, oklch(0.99 0.004 245));
+  --detail-wash: color-mix(in oklab, var(--agent-trace) 11%, oklch(0.99 0.003 245));
+  background: linear-gradient(180deg, var(--detail-hero) 0, var(--detail-wash) 10rem, var(--detail-wash) 100%);
+  color: var(--foreground);
+}
+.light-overlay-header {
+  background: color-mix(in oklab, var(--detail-hero) 88%, oklch(1 0 0 / 0.72));
+  border-bottom-color: color-mix(in oklab, var(--agent-trace) 22%, transparent);
+}
+.inbox-stack-card {
+  position: relative;
+  box-shadow:
+    0 1px 2px oklch(0.2 0.04 255 / 0.06),
+    0 6px 0 -3px oklch(1 0 0 / 0.96),
+    0 6px 0 -2px color-mix(in oklab, var(--agent-trace) 26%, oklch(0.86 0.01 245)),
+    0 12px 0 -6px oklch(1 0 0 / 0.88),
+    0 12px 0 -5px color-mix(in oklab, var(--agent-trace) 20%, oklch(0.86 0.01 245));
+}
+
+/* Door to the light "Kinderansicht steuern" drawer: same sky wash as the
+   drawer it opens, so it stands apart from the dark Live rows. */
+.kid-control-door {
+  --agent-trace: var(--agent-trace-blue);
+  --detail-ink: oklch(0.32 0.1 245);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--agent-trace-blue) 30%, oklch(1 0 0)), color-mix(in oklab, var(--agent-trace-blue) 12%, oklch(1 0 0)));
+  border: 1px solid color-mix(in oklab, var(--agent-trace-blue) 45%, transparent);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.5) inset, 0 10px 30px -14px color-mix(in oklab, var(--agent-trace-blue) 70%, transparent);
+}
+/* Bear spotlight: everything dims except the card he talks about. */
+.bear-spotlight-hole {
+  box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--elija-void) 75%, transparent), 0 0 0 4px var(--elija-timer), 0 0 40px 10px color-mix(in oklab, var(--elija-timer) 45%, transparent);
+}
+
+/* Settings rows: the Brain Board card grey, and a per-row pastel icon tile. */
+.settings-card-surface {
+  background: linear-gradient(155deg, var(--agent-board-card), oklch(0.94 0.012 250 / 0.96));
+  border: 1px solid oklch(0.68 0.025 250 / 0.28);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.88), 0 12px 24px -22px oklch(0.2 0.03 250 / 0.5);
+}
+.settings-hue-chip {
+  color: color-mix(in oklab, var(--agent-trace) 72%, oklch(0.28 0.08 255));
+  background: color-mix(in oklab, var(--agent-trace) 24%, oklch(1 0 0));
+  border: 1px solid color-mix(in oklab, var(--agent-trace) 45%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8);
+}
+@media (min-width: 768px) { .agent-launcher-row button > span.min-w-0 { padding-right: 3rem; } }
+
+/* Plastic round header buttons of the dark energy drawer (light-drawer X, on navy). */
+.energy-plastic-button {
+  display: inline-grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 9999px;
+  color: var(--bright-foreground);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--elija-foreground) 22%, var(--app-control)), color-mix(in oklab, var(--elija-foreground) 8%, var(--app-control)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--elija-foreground) 35%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--app-control) 70%, transparent), 0 4px 10px -3px color-mix(in oklab, var(--app-control) 85%, transparent);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.energy-plastic-button:active { transform: translateY(1px) scale(0.97); filter: brightness(0.95); }
+.energy-plastic-button--active {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--elija-foreground) 18%, var(--bright)), var(--bright));
+  color: var(--bright-foreground);
+}
+
+/* Founder portrait crop for hub/drawer avatars only (the letter keeps its own
+   framing): zoom onto the founder's face and the child on his shoulders. */
+.founder-portrait-focus {
+  object-position: 50% 0;
+  transform: scale(1.9);
+  transform-origin: 50% 0;
+}
+
+/* Founders mini: frosted chevron badge on the avatar's lower-left rim */
+.founder-mini-chevron {
+  background: color-mix(in oklab, #fffbeb 72%, transparent);
+  border: 1px solid color-mix(in oklab, #f59e0b 45%, transparent);
+  box-shadow: 0 2px 6px -2px rgb(120 53 15 / 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .founder-mini-chevron { background: #fffbeb; }
+}
+
+/* Energy drawer: the child's name keeps its own row; only a name wider than
+   the row fades out at the edge (short names never reach the fade zone). */
+@utility energy-name-fade {
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+}
+
+/* Full-bleed footer: breaks out of narrow drawer/page columns to the viewport edges. */
+html { overflow-x: clip; }
+.site-footer--bleed {
+  width: 100vw;
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  border-radius: 0;
+  margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Marketing route progress: thin bar while the next page loads. */
+.route-progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; pointer-events: none;
+  background: var(--primary);
+  transform-origin: left; animation: route-progress 1.6s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes route-progress { from { transform: scaleX(0.05); } to { transform: scaleX(0.9); } }
+html[data-route-pending] .marketing-route-main { opacity: .55; transition: opacity 200ms ease 150ms; }
+.marketing-route-main { transition: opacity 200ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .route-progress { animation: none; transform: scaleX(0.6); }
+  html[data-route-pending] .marketing-route-main { opacity: 1; transition: none; }
+}
+
+/* Language pill — one look for header, footer and overlays, two tones. */
+.locale-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid;
+  backdrop-filter: blur(12px) saturate(140%);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+.locale-pill__main {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0 0.7rem 0 0.4rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+.locale-pill__main::after { content: ""; position: absolute; inset: -4px; }
+.locale-pill--compact .locale-pill__main { padding-right: 0.6rem; }
+.locale-pill__chevron { width: 0.875rem; height: 0.875rem; opacity: 0.7; }
+.locale-pill__dismiss {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 100%;
+  border-left: 1px solid currentColor;
+  border-color: color-mix(in oklab, currentColor 20%, transparent);
+  border-radius: 0 9999px 9999px 0;
+  color: inherit; opacity: 0.8;
+}
+.locale-pill--on-dark {
+  color: color-mix(in oklab, var(--bright-foreground) 90%, transparent);
+  background: color-mix(in oklab, var(--bright-foreground) 8%, transparent);
+  border-color: color-mix(in oklab, var(--bright-foreground) 18%, transparent);
+}
+.locale-pill--on-light {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+  border-color: var(--border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .locale-pill--on-dark:hover {
+    background: color-mix(in oklab, var(--bright-foreground) 14%, transparent);
+    border-color: color-mix(in oklab, var(--bright-foreground) 30%, transparent);
+  }
+  .locale-pill--on-light:hover { background: var(--background); }
+}
+@media (prefers-reduced-motion: reduce) { .locale-pill { transition: none; } }
+
+/* Science stills stay readable; all fades share their actual surface token. */
+.cine-copy { hyphens: none; letter-spacing: 0; }
+.cine-copy h2, .cine-copy h3 { text-wrap: balance; }
+.cine-copy p { text-wrap: pretty; }
+.cine-ken-burns { animation: cine-ken-burns 14s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes cine-ken-burns { from { transform: scale(1); } to { transform: scale(1.15); } }
+.cine-pill { border: 1px solid color-mix(in oklab, var(--cine-text) 18%, transparent); border-top-color: color-mix(in oklab, var(--cine-text) 25%, transparent); box-shadow: 0 1px 0 0 color-mix(in oklab, var(--cine-text) 5%, transparent), 0 3px 8px -2px color-mix(in oklab, var(--cine-ink) 70%, transparent), 0 8px 24px -6px color-mix(in oklab, var(--cine-ink) 50%, transparent), 0 16px 40px -10px color-mix(in oklab, var(--cine-ink) 30%, transparent); }
+.cine-pill:hover { border-color: color-mix(in oklab, var(--cine-gold) 35%, transparent); box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--cine-ink) 60%, transparent), 0 12px 28px -6px color-mix(in oklab, var(--cine-gold) 14%, transparent), 0 20px 44px -10px color-mix(in oklab, var(--cine-ink) 25%, transparent); }
+.cine-pill-image { will-change: transform; }
+.cine-pill-overlay { background: linear-gradient(to right, color-mix(in oklab, var(--cine-ink) 88%, transparent) 0%, color-mix(in oklab, var(--cine-ink) 72%, transparent) 30%, color-mix(in oklab, var(--cine-ink) 35%, transparent) 60%, color-mix(in oklab, var(--cine-ink) 15%, transparent) 100%); animation: cine-breathe 6s ease-in-out infinite; transition: opacity .6s ease; }
+.cine-pill:hover .cine-pill-overlay { animation-play-state: paused; opacity: .85; }
+.cine-pill-vignette { background: radial-gradient(ellipse at center, transparent 30%, color-mix(in oklab, var(--cine-ink) 65%, transparent) 100%); }
+.cine-pill-depth { box-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--cine-text) 10%, transparent), inset 0 -1px 3px 0 color-mix(in oklab, var(--cine-ink) 35%, transparent); }
+.cine-pill-shimmer { background: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--cine-text) 6%, transparent) 40%, color-mix(in oklab, var(--cine-text) 12%, transparent) 50%, color-mix(in oklab, var(--cine-text) 6%, transparent) 60%, transparent 100%); animation: cine-shimmer 7s ease-in-out infinite; }
+.cine-pill:hover .cine-pill-shimmer { animation-duration: 3s; }
+@keyframes cine-shimmer { 0% { transform: translateX(-100%) rotate(15deg); } 100% { transform: translateX(200%) rotate(15deg); } }
+@keyframes cine-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .92; } }
+.cine-sheet-bar { background: linear-gradient(to bottom, color-mix(in oklab, var(--cine-night) 80%, transparent), color-mix(in oklab, var(--cine-night) 45%, transparent) 55%, transparent); backdrop-filter: blur(2px); transition: background-color 250ms ease, backdrop-filter 250ms ease; }
+.cine-sheet-bar[data-solid] { background: color-mix(in oklab, #121318 85%, transparent); backdrop-filter: blur(12px); }
+@media (prefers-reduced-motion: reduce) { .cine-sheet-bar { transition: none; } }
+.cine-amber-hero { background: var(--cine-espresso); }
+.cine-amber-vignette { background: radial-gradient(ellipse 70% 95% at 0% 100%, color-mix(in oklab, var(--cine-espresso) 82%, transparent) 0%, color-mix(in oklab, var(--cine-espresso) 70%, transparent) 28%, color-mix(in oklab, var(--cine-espresso) 42%, transparent) 52%, color-mix(in oklab, var(--cine-espresso) 16%, transparent) 74%, transparent 100%), linear-gradient(to right, color-mix(in oklab, var(--cine-espresso) 28%, transparent) 0%, color-mix(in oklab, var(--cine-espresso) 10%, transparent) 38%, transparent 60%), linear-gradient(to top, color-mix(in oklab, var(--cine-espresso) 60%, transparent) 0%, color-mix(in oklab, var(--cine-espresso) 18%, transparent) 18%, transparent 34%); }
+.cine-amber-fade { background: linear-gradient(to top, var(--cine-espresso) 0%, color-mix(in oklab, var(--cine-espresso) 88%, transparent) 18%, color-mix(in oklab, var(--cine-espresso) 60%, transparent) 40%, color-mix(in oklab, var(--cine-espresso) 25%, transparent) 66%, transparent 100%); }
+.cine-hero-separate .cine-hero-still { margin-top: 4rem; }
+.cine-hero-separate .cine-hero-copy > p:last-child { max-width: 68ch; }
+.cine-water-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 88%, transparent 100%);
+}
+.cine-finale { background: var(--cine-night); }
+.cine-roads-mask { mask-image: linear-gradient(to bottom, transparent 0%, black 38%, black 85%, transparent 100%); }
+.cine-finale-mask-deep { mask-image: linear-gradient(to bottom, transparent 0%, transparent 24%, black 52%, black 88%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 24%, black 52%, black 88%, transparent 100%); }
+.cine-study-photo { filter: brightness(1.15) contrast(1.05); }
+@keyframes ken-burns-mobile-journey { 0% { transform: scale(1.24) translate(5%, -4%); } 100% { transform: scale(1.30) translate(-5%, 5%); } }
+@media (max-width: 639px) { .cine-ken-burns { animation: ken-burns-mobile-journey 16s ease-in-out infinite alternate; transform-origin: 50% 50%; } }
+.cine-study-card { box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--tide-ink) 35%, transparent);  background: var(--tide-paper); border-color: var(--tide-paper-line); }
+@media (prefers-reduced-motion: reduce) {
+  .cine-ken-burns, .cine-pill-shimmer, .cine-pill-overlay { animation: none !important; }
+  .cine-pill, .cine-pill svg { transition: none; }
+  .cine-pill-image { will-change: auto; }
+}
+
+/* Dual-phone stage: ambient cyan/gold backlight behind the devices. */
+.cine-phone-stage {
+  background:
+    radial-gradient(60% 55% at 30% 50%, color-mix(in oklab, var(--cine-cyan) 16%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 72% 50%, color-mix(in oklab, var(--cine-gold) 13%, transparent), transparent 70%);
+  border-color: color-mix(in oklab, var(--cine-text) 10%, transparent);
+}
+
+/* Study overlay above the science drawer/page: its own touch scroll, never the drawer underneath. */
+.cine-study-overlay, .cine-study-overlay > * { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* ── Editorial shorthand (`inlineMarks`): picture pointers + colour markers ──
+   Light is the default; any ancestor with data-rich-tone="dark" flips the ink. */
+:root {
+  --mark-gold-dot: oklch(0.56 0.12 75);   --mark-gold-ink: oklch(0.42 0.1 70);   --mark-gold-hl: oklch(0.82 0.13 85 / 0.38);
+  --mark-alarm-dot: linear-gradient(135deg, oklch(0.6 0.19 35), oklch(0.72 0.14 70)); --mark-alarm-ink: oklch(0.45 0.16 35); --mark-alarm-hl: oklch(0.75 0.15 45 / 0.3);
+  --mark-cyan-dot: oklch(0.55 0.11 225);  --mark-cyan-ink: oklch(0.43 0.1 230);  --mark-cyan-hl: oklch(0.82 0.09 210 / 0.38);
+  --mark-muted-dot: oklch(0.55 0.02 250); --mark-muted-ink: oklch(0.42 0.02 250); --mark-muted-hl: oklch(0.8 0.01 250 / 0.4);
+  --ref-bg: oklch(0.28 0.06 260 / 0.06); --ref-border: oklch(0.28 0.06 260 / 0.14); --ref-ink: oklch(0.32 0.04 260);
+  --quote-bg: oklch(0.55 0.11 225 / 0.07); --quote-border: oklch(0.55 0.11 225 / 0.22);
+}
+[data-rich-tone="dark"] {
+  --mark-gold-dot: oklch(0.83 0.13 85);   --mark-gold-ink: oklch(0.88 0.11 88);  --mark-gold-hl: oklch(0.83 0.13 85 / 0.24);
+  --mark-alarm-dot: linear-gradient(135deg, oklch(0.66 0.19 35), oklch(0.8 0.14 75)); --mark-alarm-ink: oklch(0.84 0.11 55); --mark-alarm-hl: oklch(0.7 0.17 40 / 0.28);
+  --mark-cyan-dot: oklch(0.82 0.11 210);  --mark-cyan-ink: oklch(0.87 0.09 210); --mark-cyan-hl: oklch(0.8 0.11 210 / 0.22);
+  --mark-muted-dot: oklch(0.7 0.02 250);  --mark-muted-ink: oklch(0.78 0.02 250); --mark-muted-hl: oklch(0.7 0.02 250 / 0.22);
+  --ref-bg: oklch(1 0 0 / 0.1); --ref-border: oklch(1 0 0 / 0.18); --ref-ink: oklch(1 0 0 / 0.82);
+  --quote-bg: oklch(0.82 0.11 210 / 0.1); --quote-border: oklch(0.82 0.11 210 / 0.3);
+}
+.rich-para { display: block; }
+.rich-para + .rich-para { margin-top: 0.75em; }
+.rich-strong { font-weight: 650; color: inherit; }
+.rich-ref {
+  display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap;
+  padding: 0.05em 0.55em; margin: 0 0.05em; border-radius: 999px;
+  font-size: 0.85em; font-style: italic; line-height: 1.5; vertical-align: 0.06em;
+  background: var(--ref-bg); border: 1px solid var(--ref-border); color: var(--ref-ink);
+}
+.rich-ref::before { content: "👁"; font-style: normal; font-size: 0.9em; opacity: 0.75; filter: grayscale(1); }
+.rich-ref[data-dir="left"]::before { content: "←"; filter: none; }
+.rich-ref[data-dir="right"]::before { content: "→"; filter: none; }
+.rich-ref[data-dir="center"]::before { content: "◎"; filter: none; }
+.rich-ref-wrap { white-space: nowrap; }
+.rich-ref-wrap > .rich-ref { margin-right: 0.08em; }
+/* Spoken words / talker phrases: a quiet speech pill, never plain quotes. */
+.rich-quote {
+  quotes: none; font-style: italic; padding: 0.02em 0.5em 0.06em; margin: 0 0.04em; border-radius: 0.7em;
+  background: var(--quote-bg); border: 1px solid var(--quote-border); color: inherit;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.rich-quote::before { content: "„"; opacity: 0.55; margin-right: 0.08em; font-style: normal; }
+.rich-quote::after { content: "“"; opacity: 0.55; margin-left: 0.04em; font-style: normal; }
+:lang(en) .rich-quote::before { content: "“"; }
+:lang(en) .rich-quote::after { content: "”"; }
+.rich-paren { font-size: 0.9em; opacity: 0.8; font-weight: 400; }
+.rich-mark {
+  --dot: var(--mark-gold-dot); --ink: var(--mark-gold-ink); --hl: var(--mark-gold-hl);
+  color: var(--ink); font-weight: 600; padding: 0 0.12em 0 0.2em; white-space: nowrap; border-radius: 0.2em;
+  background: linear-gradient(to top, var(--hl) 0, var(--hl) 34%, transparent 34%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.rich-mark::before {
+  content: ""; display: inline-block; box-sizing: border-box; flex-shrink: 0; width: 8px; height: 8px; margin-right: 0.35em;
+  border-radius: 999px; background: var(--dot); vertical-align: 0.12em;
+}
+.rich-mark[data-tone="alarm"] { --dot: var(--mark-alarm-dot); --ink: var(--mark-alarm-ink); --hl: var(--mark-alarm-hl); }
+.rich-mark[data-tone="cyan"]  { --dot: var(--mark-cyan-dot);  --ink: var(--mark-cyan-ink);  --hl: var(--mark-cyan-hl); }
+.rich-mark[data-tone="muted"] { --dot: transparent; --ink: var(--mark-muted-ink); --hl: var(--mark-muted-hl); }
+.rich-mark[data-tone="muted"]::before { border: 1.5px dashed var(--mark-muted-dot); width: 8px; height: 8px; }
+
+/* Landing (Cobalt Navy): brighter shorthand ink; drawers set their own tone and stay unchanged. */
+.landing-root[data-rich-tone="dark"] {
+  --mark-cyan-dot: oklch(0.86 0.12 205); --mark-cyan-ink: oklch(0.9 0.08 205); --mark-cyan-hl: oklch(0.78 0.12 210 / 0.2);
+  --mark-gold-ink: oklch(0.9 0.11 88); --mark-alarm-ink: oklch(0.86 0.11 55); --mark-muted-ink: oklch(0.82 0.02 250);
+  --ref-bg: oklch(1 0 0 / 0.12); --ref-border: oklch(1 0 0 / 0.22); --ref-ink: oklch(1 0 0 / 0.9);
+}
+
+/* Light surfaces inside dark guide pages (white heroes, letter, white cards) keep the light marker ink; long guide highlights may wrap on phones. */
+.guide-page :is(.guide-hero, .mk-letter-card), [data-rich-tone="light"] {
+  --mark-gold-dot: oklch(0.56 0.12 75); --mark-gold-ink: oklch(0.42 0.1 70); --mark-gold-hl: oklch(0.82 0.13 85 / 0.38);
+  --mark-cyan-dot: oklch(0.55 0.11 225); --mark-cyan-ink: oklch(0.43 0.1 230); --mark-cyan-hl: oklch(0.82 0.09 210 / 0.38);
+  --mark-alarm-ink: oklch(0.45 0.16 35); --mark-muted-ink: oklch(0.42 0.02 250);
+  --ref-bg: oklch(0.28 0.06 260 / 0.06); --ref-border: oklch(0.28 0.06 260 / 0.14); --ref-ink: oklch(0.32 0.04 260);
+  --quote-bg: oklch(0.55 0.11 225 / 0.07); --quote-border: oklch(0.55 0.11 225 / 0.22);
+}
+.guide-page .rich-mark { white-space: normal; }
+
+/* Landing science pill: "extra knowledge" lens entrance (armed by JS only, once). */
+.cine-pill-sweep { opacity: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--cine-text) 22%, transparent) 50%, transparent 70%); transform: translateX(-100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .cine-pill[data-pill-reveal="armed"] { opacity: 0; transform: translateY(12px) scale(0.96); filter: blur(8px); }
+  .cine-pill[data-pill-reveal="armed"] :is(.cine-pill-eyebrow, .cine-pill-title) { opacity: 0; transform: translateY(4px); }
+  .cine-pill[data-pill-reveal="armed"] .cine-pill-chevron { opacity: 0; transform: translateX(-4px); }
+  .cine-pill[data-pill-reveal="in"] { animation: cine-pill-reveal 0.9s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+  .cine-pill[data-pill-reveal="in"] .cine-pill-image { animation: cine-pill-kenburns 1.6s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+  .cine-pill[data-pill-reveal="in"] .cine-pill-sweep { animation: cine-pill-sweep-once 1s cubic-bezier(0.22,1,0.36,1) 0.7s both; }
+  .cine-pill[data-pill-reveal="in"] .cine-pill-eyebrow { animation: cine-pill-text 0.6s cubic-bezier(0.22,1,0.36,1) 0.75s both; }
+  .cine-pill[data-pill-reveal="in"] .cine-pill-title { animation: cine-pill-text 0.6s cubic-bezier(0.22,1,0.36,1) 0.83s both; }
+  .cine-pill[data-pill-reveal="in"] .cine-pill-chevron { animation: cine-pill-chev 0.6s cubic-bezier(0.22,1,0.36,1) 0.95s both; }
+}
+@keyframes cine-pill-reveal { from { opacity: 0; transform: translateY(12px) scale(0.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes cine-pill-kenburns { from { transform: scale(1.12); } to { transform: scale(1.04); } }
+@keyframes cine-pill-sweep-once { 0% { opacity: 0; transform: translateX(-100%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
+@keyframes cine-pill-text { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes cine-pill-chev { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+
+/* Light cinematic pill (landing → Tide model): cream wash left, colourful waves right. */
+:root { --cine-cream: oklch(0.985 0.02 90); --cine-cream-ink: oklch(0.24 0.07 262); }
+.cine-pill[data-tone="light"] { border-color: color-mix(in oklab, var(--cine-cream) 70%, transparent); box-shadow: 0 1px 0 0 color-mix(in oklab, var(--cine-cream) 40%, transparent) inset, 0 10px 30px -10px color-mix(in oklab, var(--cine-ink) 70%, transparent); }
+.cine-pill[data-tone="light"] .cine-pill-overlay { background: linear-gradient(to right, color-mix(in oklab, var(--cine-cream) 94%, transparent) 0%, color-mix(in oklab, var(--cine-cream) 86%, transparent) 38%, color-mix(in oklab, var(--cine-cream) 40%, transparent) 68%, transparent 100%); animation: none; }
+.cine-pill[data-tone="light"] .cine-pill-vignette { background: radial-gradient(ellipse at center, transparent 55%, color-mix(in oklab, var(--cine-cream) 30%, transparent) 100%); }
+.cine-pill[data-tone="light"] .cine-pill-shimmer { opacity: .4; }
+.cine-pill[data-tone="light"] .cine-pill-eyebrow { color: color-mix(in oklab, var(--cine-cream-ink) 75%, transparent); }
+.cine-pill[data-tone="light"] .cine-pill-title { color: var(--cine-cream-ink); }
+.cine-pill[data-tone="light"] .cine-pill-chevron { background: var(--cine-cream); color: var(--cine-cream-ink); border-color: color-mix(in oklab, var(--cine-cream-ink) 15%, transparent); }
+
+/* Footer Science Hub: long titles stay on one line and fade out to the right. */
+.footer-fade[data-overflow="true"] { mask-image: linear-gradient(to right, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, black 90%, transparent); }
+
+/* Night mode: warm, dim, one anchor card, one moon button. */
+.elija-night-vignette {
+  background: radial-gradient(ellipse at 50% 42%, transparent 0%, var(--color-elija-void) 78%);
+}
+.elija-night-card {
+  box-shadow: 0 0 0 1px var(--elija-night-moonlight), 0 0 80px 10px var(--elija-night-moonlight);
+  filter: saturate(0.7) brightness(0.72) sepia(0.15);
+  animation: elija-night-breathe 9s ease-in-out infinite;
+}
+.elija-night-moon {
+  background: color-mix(in oklab, var(--elija-night-ink) 12%, transparent);
+  box-shadow: 0 0 0 1px var(--elija-night-moonlight), 0 0 40px var(--elija-night-moonlight);
+}
+@keyframes elija-night-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elija-night-card { animation: none; }
+}
+
+/* ── Wish promises (hourglass later today / promised day) ───────────── */
+/* Amber = hourglass running today; ice = promised day (not today). */
+@utility talk-pill-later {
+  background: oklch(0.84 0.12 78);
+  color: oklch(0.28 0.07 60);
+  --foreground: oklch(0.28 0.07 60);
+  border: 1px solid oklch(1 0 0 / 0.5);
+}
+@utility talk-pill-future {
+  background: oklch(0.95 0.03 230);
+  color: oklch(0.3 0.08 255);
+  --foreground: oklch(0.3 0.08 255);
+  border: 1px solid oklch(1 0 0 / 0.7);
+}
+/* Warm yellow = gentle no with an alternative (matches the menu icon). */
+@utility talk-pill-replace {
+  background: oklch(0.9 0.13 95);
+  color: oklch(0.3 0.07 75);
+  --foreground: oklch(0.3 0.07 75);
+  border: 1px solid oklch(1 0 0 / 0.55);
+}
+@utility promise-card-later {
+  background: linear-gradient(180deg, oklch(0.36 0.07 70 / 0.55), oklch(0.26 0.05 60 / 0.55));
+  border: 1px solid oklch(0.84 0.12 78 / 0.55);
+  color: oklch(0.97 0.02 85);
+}
+@utility promise-card-future {
+  background: linear-gradient(180deg, oklch(0.97 0.02 230), oklch(0.91 0.04 235));
+  border: 1px solid oklch(1 0 0 / 0.8);
+  color: oklch(0.28 0.08 255);
+}
+/* Calm slate = "macht Pause" (not danger, just not possible now). */
+@utility promise-card-pause {
+  background: linear-gradient(180deg, oklch(0.88 0.01 250), oklch(0.8 0.015 250));
+  border: 1px solid oklch(1 0 0 / 0.7);
+  color: oklch(0.27 0.02 255);
+  --foreground: oklch(0.27 0.02 255);
+}
+@utility talk-pill-paused {
+  background: oklch(0.82 0.015 250);
+  color: oklch(0.27 0.02 255);
+  --foreground: oklch(0.27 0.02 255);
+  border: 1px solid oklch(1 0 0 / 0.55);
+}
+@utility hourglass-sand { fill: oklch(0.83 0.13 80); }
+@utility hourglass-frame { stroke: oklch(0.93 0.04 80); fill: none; }
+@utility hourglass-glass { fill: oklch(1 0 0 / 0.1); stroke: oklch(1 0 0 / 0.55); }
+@utility hourglass-stream { stroke: oklch(0.83 0.13 80); stroke-dasharray: 2 3; animation: hourglass-fall 0.6s linear infinite; }
+@keyframes hourglass-fall { to { stroke-dashoffset: -10; } }
+@media (prefers-reduced-motion: reduce) { .hourglass-stream { animation: none; } }
+/* Sand is through: calm warm glow (no flashing) so the child sees "jetzt geht es los". */
+@utility promise-due-glow {
+  box-shadow: 0 0 0 3px oklch(0.86 0.14 82), 0 0 24px 4px oklch(0.84 0.13 80 / 0.55);
+  animation: promise-due-breathe 2.4s ease-in-out infinite;
+}
+@keyframes promise-due-breathe { 50% { box-shadow: 0 0 0 3px oklch(0.86 0.14 82), 0 0 36px 8px oklch(0.84 0.13 80 / 0.7); } }
+@media (prefers-reduced-motion: reduce) { .promise-due-glow { animation: none; } }
+
+/* Premium action tiers — "card" finishes for pricier image models.
+   Feels like an upgrade (silver/gold/black card), never like a warning. */
+.premium-fish-pill { background: oklch(1 0 0); color: oklch(0.3 0.05 250); box-shadow: 0 1px 2px oklch(0 0 0 / 0.12); }
+.premium-tier { position: relative; overflow: hidden; transition: filter .2s, transform .15s; }
+.premium-tier:hover { filter: brightness(1.05); }
+.premium-tier::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, oklch(1 0 0 / 0.35) 48%, transparent 66%); transform: translateX(-100%); animation: premium-sheen 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes premium-sheen { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .premium-tier::after { animation: none; } }
+.premium-tier-silver { background: linear-gradient(135deg, oklch(0.86 0.01 250), oklch(0.7 0.015 250) 55%, oklch(0.9 0.005 250)); color: oklch(0.22 0.02 250); }
+.premium-tier-gold { background: linear-gradient(135deg, oklch(0.86 0.12 85), oklch(0.72 0.14 70) 55%, oklch(0.88 0.1 90)); color: oklch(0.25 0.06 60); }
+.premium-tier-black { background: linear-gradient(135deg, oklch(0.32 0.01 260), oklch(0.16 0.01 260) 55%, oklch(0.28 0.02 260)); color: oklch(0.95 0.03 85); box-shadow: inset 0 0 0 1px oklch(0.78 0.1 85 / 0.55); }
+.premium-tier-black .premium-fish-pill { background: oklch(0.86 0.1 85); color: oklch(0.2 0.02 260); }
+
+/* Indeterminate progress stripe for inline picture work. */
+.image-work-bar {
+  background: linear-gradient(90deg, transparent, var(--color-sky-500, oklch(0.68 0.15 237)), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: image-work-bar 1.6s ease-in-out infinite;
+}
+@keyframes image-work-bar { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@media (prefers-reduced-motion: reduce) { .image-work-bar { animation: none; background-size: 100% 100%; opacity: .5; } }
+
+/* Demo Experience: kids' tablet rubber case (matte silicone, thick corner guards). */
+.exp-bumper {
+  background:
+    radial-gradient(120% 90% at 30% 15%, oklch(0.62 0.16 250) 0%, var(--exp-bumper) 45%, oklch(0.42 0.15 252) 100%);
+  box-shadow:
+    inset 0 3px 6px oklch(0.75 0.12 250 / 0.55),
+    inset 0 -6px 12px oklch(0.3 0.12 255 / 0.6),
+    0 30px 60px oklch(0.12 0.04 260 / 0.55);
+}
+.exp-bumper-corner {
+  background: radial-gradient(circle at 50% 50%, oklch(0.55 0.16 250) 0%, var(--exp-bumper) 70%);
+  box-shadow: inset 0 2px 4px oklch(0.78 0.1 250 / 0.5), inset 0 -4px 8px oklch(0.3 0.12 255 / 0.5);
+  z-index: 0;
+}
+
+/* Demo Experience: parent iPhone — neutral titanium-silver band, true-black bezel and Dynamic Island. */
+.exp-phone-frame {
+  /* White frame, one even band — no outer rings that the clip could cut into corner "horns". */
+  background: linear-gradient(160deg, oklch(0.99 0.003 260) 0%, oklch(0.93 0.006 260) 100%);
+  box-shadow: inset 0 0 0 1px oklch(0.82 0.008 260), inset 0 2px 3px oklch(1 0 0 / 0.9);
+}
+.exp-phone-island { background: oklch(0.05 0 0); box-shadow: inset 0 0 0 1px oklch(0.18 0 0); }
+
+/* Demo Experience: light chrome over the deep-blue stage, continuous cursor, and live speech wave. */
+.exp-header {
+  background: linear-gradient(180deg, oklch(0.18 0.055 256 / 0.92) 0%, oklch(0.18 0.055 256 / 0) 100%);
+}
+.exp-close {
+  background: oklch(1 0 0 / 0.14);
+  color: oklch(0.99 0.004 85);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.24);
+}
+.exp-close:hover {
+  background: oklch(1 0 0 / 0.22);
+}
+.exp-controls {
+  background: oklch(0.995 0.002 85 / 0.96);
+  box-shadow: 0 4px 16px oklch(0.1 0.04 260 / 0.2), inset 0 0 0 1px oklch(0.86 0.012 255 / 0.7);
+}
+.exp-white {
+  background: oklch(0.995 0.002 85 / 0.98);
+  box-shadow: 0 10px 30px oklch(0.1 0.04 260 / 0.28), inset 0 0 0 1px oklch(0.88 0.01 255 / 0.75);
+}
+.exp-boot-card {
+  background: #ffffff;
+  box-shadow: 0 24px 60px oklch(0.1 0.04 260 / 0.35), inset 0 0 0 1px oklch(0.92 0.008 255 / 0.8);
+}
+.exp-mobile-tools {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.exp-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.exp-hide-scrollbar::-webkit-scrollbar { display: none; }
+.exp-divider-line {
+  background: linear-gradient(90deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.48) 50%, oklch(1 0 0 / 0.16));
+  box-shadow: 0 0 8px oklch(0.72 0.14 236 / 0.35);
+}
+.exp-divider-line-v {
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.48) 50%, oklch(1 0 0 / 0.16));
+  box-shadow: 0 0 8px oklch(0.72 0.14 236 / 0.35);
+}
+.exp-divider-handle {
+  background: oklch(0.995 0.002 85 / 0.96);
+  box-shadow: 0 2px 10px oklch(0.08 0.04 260 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.35);
+}
+.exp-divider-dot {
+  background: oklch(0.32 0.06 255 / 0.55);
+}
+.exp-scroll-track {
+  background: oklch(1 0 0 / 0.16);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.12);
+}
+.exp-scroll-thumb {
+  background: oklch(0.995 0.002 85 / 0.9);
+  box-shadow: 0 1px 4px oklch(0.08 0.04 260 / 0.4);
+}
+.exp-hint-ring {
+  border: 2px solid oklch(0.99 0 0 / 0.92);
+  box-shadow: 0 0 0 6px oklch(0.72 0.14 236 / 0.35);
+  animation: exp-ring-pulse 1.6s ease-in-out infinite;
+}
+@keyframes exp-ring-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.95; }
+  50% { transform: scale(1.22); opacity: 0.45; }
+}
+.exp-cursor {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: oklch(0.99 0.004 85 / 0.92);
+  color: var(--exp-ink);
+  box-shadow: 0 10px 26px oklch(0.1 0.04 260 / 0.38), 0 0 0 3px oklch(0.72 0.14 236 / 0.55);
+  transition: left 600ms cubic-bezier(0.22, 1, 0.36, 1), top 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease;
+}
+.exp-cursor-pulse {
+  transform: scale(1.14);
+  box-shadow: 0 12px 30px oklch(0.1 0.04 260 / 0.4), 0 0 0 8px oklch(0.72 0.14 236 / 0.4);
+}
+.exp-cursor-press {
+  transform: scale(0.84);
+  box-shadow: 0 4px 14px oklch(0.1 0.04 260 / 0.45), 0 0 0 12px oklch(0.72 0.14 236 / 0.25);
+}
+.exp-audio-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+.exp-audio-wave i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--exp-talker);
+  animation: exp-wave 0.9s ease-in-out infinite;
+}
+.exp-audio-wave i:nth-child(2) { animation-delay: 0.18s; }
+.exp-audio-wave i:nth-child(3) { animation-delay: 0.36s; }
+.exp-audio-wave.exp-wave-muted i { animation-duration: 1.5s; opacity: 0.6; }
+@keyframes exp-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Live: an activity card docked under the slim toolbox reads as one unit with it. */
+.live-dock-card { border-radius: 1rem; }
+.live-dock-card > * { box-shadow: 0 0 0 1px color-mix(in oklab, var(--now-surface) 90%, transparent), 0 10px 24px -16px var(--now-surface); border-radius: inherit; }
+/* Docked cards are opaque: the time rail gap and the card never let chat shine through. */
+.live-dock-card > * { box-shadow: none; }
+/* Opaque exactly at the card's own edges: white base under the card's tint, nothing around it. */
+/* Opaque exactly at the card's own edges, in the dark chrome tone (never a white slab). */
+.live-dock-card .live-row-card::before,
+.now-episode .live-row-card::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--now-surface); }
+.live-dock-card .live-row-card::after,
+.now-episode .live-row-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-color: inherit; }
+/* Slim Now box: scrolled past its place, the whole box stays one unit flush
+   under the toolbox and only shrinks — the action dock folds away, the Talker
+   stays inside the box's left column. */
+html[data-live-now-stuck="true"] .now-episode {
+  border-top-left-radius: 0; border-top-right-radius: 0; border-top-color: transparent;
+  box-shadow: 0 18px 40px -22px var(--primary);
+}
+html[data-live-now-stuck="true"] [data-planner-toolbox].live-now-surface {
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  border-bottom-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.now-episode [data-live-action-dock] { max-height: 6rem; opacity: 1; overflow: hidden; transition: max-height 220ms ease-out, opacity 180ms ease-out, margin 220ms ease-out, padding 220ms ease-out; }
+html[data-live-now-stuck="true"] .now-episode [data-live-action-dock] { max-height: 0; min-height: 0 !important; opacity: 0; margin-block: 0; padding-block: 0; border-top-width: 0; pointer-events: none; }
+html[data-live-now-stuck="true"] .now-episode .live-now-word { max-height: 0; opacity: 0; }
+html[data-live-now-stuck="true"] .now-episode .live-row-card { min-height: 0; cursor: pointer; }
+html[data-live-now-stuck="true"] .now-episode .live-now-emblem { position: relative; container-type: size; align-self: stretch; min-height: 0; }
+html[data-live-now-stuck="true"] .now-episode .live-now-talk { position: absolute; top: 0.25rem; bottom: 0.25rem; left: 50%; translate: -50% 0; min-height: 0; max-height: none; padding-block: 0; }
+html[data-live-now-stuck="true"] .now-episode .live-now-talk-label { display: none !important; }
+/* Repeat stacks: the pill itself is the pile (two offset edges under it). */
+.kid-stack-pill { box-shadow: 0 3px 0 -1px var(--app-raised), 0 3px 0 0 color-mix(in oklab, var(--foreground) 14%, transparent), 0 6px 0 -2px color-mix(in oklab, var(--app-raised) 70%, transparent), 0 6px 0 -1px color-mix(in oklab, var(--foreground) 8%, transparent); }
+
+/* Dark drawers: same chunky grab handle as light drawers. */
+.drawer-on-dark > div:first-child {
+  width: 4rem;
+  height: 0.5rem;
+  background: oklch(1 0 0 / 0.45) !important;
+}
+
+/* TEACCH: a paused wish tile rests visibly — picture softly desaturated, badge stays crisp. */
+button:has([data-wish-badge="pause"]) :is(img, svg, [data-kid-tile-picture]):not([data-wish-badge] *) {
+  filter: saturate(0.85) brightness(0.92);
+}
+
+/* Focus Mode: a still, soft light behind the picture — no motion, low contrast. */
+.routine-origin-mark {
+  --origin-bg: var(--routine-blue-bg);
+  --origin-fg: var(--routine-blue-fg);
+  background: var(--origin-bg);
+  color: var(--origin-fg);
+  border-color: color-mix(in oklab, var(--origin-fg) 25%, transparent);
+}
+.routine-origin-mark[data-routine-color="pink"] { --origin-bg: var(--routine-pink-bg); --origin-fg: var(--routine-pink-fg); }
+.routine-origin-mark[data-routine-color="mint"] { --origin-bg: var(--routine-mint-bg); --origin-fg: var(--routine-mint-fg); }
+.routine-origin-mark[data-routine-color="peach"] { --origin-bg: var(--routine-peach-bg); --origin-fg: var(--routine-peach-fg); }
+.routine-origin-mark[data-routine-color="lavender"] { --origin-bg: var(--routine-lavender-bg); --origin-fg: var(--routine-lavender-fg); }
+.elija-focus-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--elija-night-ink) 16%, transparent) 0%, transparent 70%);
+  filter: blur(24px);
+}
+.light-drawer .wish-option.justify-center { justify-content: center; }
+
+/* Auto-Update für Vorlagen — bear-brown note (Live, Plan, review drawer). */
+.bubble-bear-update {
+  --bubble-tail: oklch(0.27 0.045 55);
+  --bubble-border: oklch(0.5 0.07 64);
+  background: oklch(0.27 0.045 55 / 0.96);
+  border: 1px solid oklch(0.76 0.09 70 / 0.5);
+  box-shadow: 0 10px 28px -16px oklch(0.2 0.04 55 / 0.6);
+}
+.bubble-bear-update-title { color: oklch(0.97 0.015 80); }
+.bubble-bear-update-primary { background: oklch(0.8 0.12 80); color: oklch(0.24 0.05 55); }
+.bubble-bear-update-primary:hover { background: oklch(0.85 0.11 82); color: oklch(0.24 0.05 55); }
+.bubble-bear-update-secondary { background: oklch(1 0 0 / 0.1); color: oklch(0.97 0.015 80); border: 1px solid oklch(1 0 0 / 0.25); }
+.bubble-bear-update-meta { color: oklch(0.88 0.05 80); }
+.bubble-bear-update-thumb { box-shadow: 0 0 0 2px oklch(0.36 0.06 55); background: oklch(1 0 0); }
+.bubble-bear-update-close { color: oklch(0.92 0.02 80); }
+.bubble-bear-update-chip { background: oklch(1 0 0 / 0.12); color: oklch(0.95 0.03 80); }
+.bubble-bear-update-link { color: oklch(0.86 0.1 80); }
+.bubble-bear-update-link:hover { color: oklch(0.92 0.08 82); }
+.bubble-bear-update-link:focus-visible { outline: 2px solid oklch(0.85 0.11 82); outline-offset: 2px; }
+.bubble-bear-update-close:hover { background: oklch(1 0 0 / 0.1); color: oklch(1 0 0); }
+.bubble-bear-update-primary:focus-visible,
+.bubble-bear-update-secondary:focus-visible,
+.bubble-bear-update-close:focus-visible { outline: 2px solid oklch(0.85 0.11 82); outline-offset: 2px; }
+/* The bear's calm daily status line — same bear-brown chat bubble as his updates, just slimmer. */
+.bear-status-line {
+  --bubble-tail: oklch(0.27 0.045 55);
+  --bubble-border: oklch(0.45 0.065 62);
+  background: oklch(0.27 0.045 55 / 0.94);
+  border: 1px solid oklch(0.76 0.09 70 / 0.38);
+  box-shadow: 0 8px 22px -16px oklch(0.2 0.04 55 / 0.55);
+  color: oklch(0.97 0.015 80);
+}
+.bear-status-line-row:hover .bear-status-line { background: oklch(0.31 0.05 55 / 0.96); --bubble-tail: oklch(0.31 0.05 55); }
+.bear-status-line-row:focus-visible { outline: none; }
+.bear-status-line-row:focus-visible .bear-status-line { outline: 2px solid oklch(0.85 0.11 82); outline-offset: 2px; }
+.bear-status-line-eyebrow { color: oklch(0.88 0.05 80); }
+.bear-status-line-text { color: oklch(0.97 0.015 80); }
+.bear-status-line-chevron { color: oklch(0.86 0.1 80); }
+
+
+/* ─── Plan horizon (hub tiles + day overlays) ─────────────────────────────── */
+.plan-horizon-tile-tomorrow {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--horizon-tomorrow) 80%, oklch(0.56 0.13 250)), var(--horizon-tomorrow));
+  color: var(--horizon-tomorrow-ink);
+  border: 1px solid color-mix(in oklab, var(--horizon-tomorrow-ink) 16%, transparent);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 16px 30px -22px color-mix(in oklab, var(--horizon-tomorrow) 95%, transparent);
+}
+.plan-horizon-tile-tomorrow .plan-horizon-tile-muted { color: var(--horizon-tomorrow-muted); }
+.plan-horizon-tile-tomorrow .plan-horizon-kind {
+  color: var(--horizon-tomorrow-ink);
+  background: color-mix(in oklab, var(--horizon-tomorrow-ink) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--horizon-tomorrow-ink) 24%, transparent);
+}
+.plan-horizon-tile-day2 {
+  background: linear-gradient(160deg, var(--horizon-day2-soft), var(--horizon-day2));
+  color: var(--horizon-day2-ink);
+  border: 1px solid oklch(0.78 0.07 245 / 0.65);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 14px 26px -22px oklch(0.4 0.08 250 / 0.6);
+}
+.plan-horizon-tile-day2 .plan-horizon-tile-muted { color: var(--horizon-day2-muted); }
+.plan-horizon-tile-day2 .plan-horizon-kind {
+  color: oklch(0.36 0.1 252);
+  background: oklch(1 0 0 / 0.62);
+  border: 1px solid oklch(0.78 0.07 245 / 0.7);
+}
+.plan-horizon-auto-pill {
+  color: oklch(0.36 0.1 252);
+  background: oklch(0.93 0.04 245);
+  border: 1px solid oklch(0.8 0.07 245);
+}
+
+/* Day overlays: retint the shared planner per horizon step. Two classes beat
+ * `.theme-blue` (also the planner's own nested wrapper), so tomorrow keeps
+ * Live's ink system on the lighter landing blue. */
+.theme-blue.plan-horizon-tomorrow,
+.plan-horizon-tomorrow .theme-blue {
+  --background: var(--horizon-tomorrow);
+  --card: var(--horizon-tomorrow-raised);
+  --popover: var(--horizon-tomorrow-raised);
+  --secondary: var(--horizon-tomorrow-raised);
+  --muted: var(--horizon-tomorrow-control);
+  --muted-foreground: var(--horizon-tomorrow-muted);
+  --border: oklch(0.56 0.07 255);
+  --input: oklch(0.56 0.07 255);
+}
+.theme-default.plan-horizon-day2 {
+  --background: var(--horizon-day2);
+  --muted: oklch(0.85 0.055 245);
+  --muted-foreground: var(--horizon-day2-muted);
+  --border: oklch(0.76 0.07 245);
+  background-color: var(--background);
+  color: var(--horizon-day2-ink);
+}
+.theme-default.plan-horizon-later {
+  --background: var(--horizon-later);
+  background-color: var(--background);
+}
+.plan-day-header {
+  background: color-mix(in oklab, var(--background) 90%, transparent);
+  border-bottom: 0;
+  box-shadow: none;
+}
+.plan-day-header-muted { color: var(--muted-foreground); }
+.plan-day-close.plan-day-close {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 24%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Fullscreen surfaces that grow out of the tapped tile (Talker motion). */
+.fullscreen-grow { animation: talk-overlay-in 360ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+.fullscreen-grow[data-state="closed"] { animation: talk-overlay-out 240ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .fullscreen-grow,
+  .fullscreen-grow[data-state="closed"] { animation-duration: 1ms; }
+}
+
+/* Plan toolbox: the light-blue "add activity" control. */
+.plan-add-button {
+  color: oklch(0.34 0.12 252);
+  background: oklch(0.92 0.05 240);
+  border: 1px solid oklch(0.78 0.09 240);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 4px 10px -6px oklch(0.45 0.12 250 / 0.5);
+}
+.plan-add-button:hover { background: oklch(0.89 0.065 240); }
+.plan-add-button--open {
+  color: oklch(0.36 0.05 255);
+  background: oklch(0.96 0.02 245);
+  border-color: oklch(0.84 0.03 245);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8);
+}
+
+/* Template learning drawer: week coverage cells and rule chips. */
+.learn-cell-own { color: oklch(0.38 0.12 250); background: oklch(0.93 0.045 245); border: 1px solid oklch(0.8 0.08 245); }
+.learn-cell-learned { color: oklch(0.37 0.1 155); background: oklch(0.93 0.06 155); border: 1px solid oklch(0.78 0.09 155); }
+.learn-cell-borrowed { color: oklch(0.44 0.1 65); background: oklch(0.95 0.05 80); border: 1px solid oklch(0.82 0.09 80); }
+.learn-cell-none { color: oklch(0.48 0.02 250); background: oklch(0.975 0.004 250); border: 1px dashed oklch(0.72 0.02 250); }
+.learn-rule-chip { color: oklch(0.34 0.08 155); background: oklch(0.95 0.035 155); border: 1px solid oklch(0.82 0.07 155); }
+.learn-primary { color: oklch(0.99 0 0); background: oklch(0.45 0.12 155); }
+.learn-primary:hover { background: oklch(0.41 0.12 155); }
+.learn-origin-note { color: oklch(0.34 0.08 155); background: oklch(0.95 0.035 155); border: 1px solid oklch(0.82 0.07 155); }
+
+/* Talker sentence labels: at most two lines, the second fades out to the right. */
+@utility talker-label-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+/* Hidden CMS paragraphs: gone for visitors (incl. their wrapper), a dashed strip for the founder editor. */
+.cms-hidden-text { display: none; }
+:is(p, li, h1, h2, h3, h4, blockquote):has(> .cms-hidden-text:only-child) { display: none; }
+html[data-cms-editor] :is(p, li, h1, h2, h3, h4, blockquote):has(> .cms-hidden-text:only-child) { display: block; }
+html[data-cms-editor] .cms-hidden-text { display: block; border: 1px dashed oklch(0.7 0.02 250); border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: oklch(0.45 0.02 250); background: oklch(0.97 0.005 250 / 0.7); }
+
+/* PDA questionnaire: progress stays below the shared two-row header. */
+.pda-progress { top: 9.25rem; }
+.pda-scale { transition: background-color 160ms, box-shadow 160ms; }
+.pda-question { color: var(--foreground); }
+@media (min-width: 768px) { .pda-progress { top: 8.25rem; } }
+@media (prefers-reduced-motion: reduce) { .pda-scale { transition: none; } }
+
+.pda-question, .pda-result, .pda-invitation { --muted-foreground: oklch(0.42 0.025 258); }

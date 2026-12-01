@@ -11,7 +11,13 @@
 import { randomUUID } from "crypto";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  isPiiEncryptionConfigured,
+  readEncryptedClinicalNotes,
+  writeEncryptedClinicalNotes,
+} from "./pii.server";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
+import { assertSandboxAllowed } from "@/server/demoSandbox.server";
 
 const MEDICAL_BUCKET = "medical-documents";
 
@@ -112,6 +118,16 @@ export async function getMedicalDocumentBundle(
   }
 
   const meta = (doc.metadata as Record<string, unknown>) ?? {};
+
+  let encryptedNotes: string | null = null;
+  if (isPiiEncryptionConfigured()) {
+    try {
+      encryptedNotes = await readEncryptedClinicalNotes(doc.id);
+    } catch {
+      encryptedNotes = null; // fall back to legacy plaintext below
+    }
+  }
+
   return {
     id: doc.id,
     title: doc.title,
@@ -129,7 +145,11 @@ export async function getMedicalDocumentBundle(
           : null,
     summary: typeof meta.summary === "string" ? (meta.summary as string) : null,
     tags: Array.isArray(meta.tags) ? (meta.tags as string[]) : [],
-    personalNotes: typeof meta.personal_notes === "string" ? (meta.personal_notes as string) : null,
+    // Read-through: ciphertext wins, plaintext metadata is the legacy fallback
+    // for rows written before field-level encryption was enabled.
+    personalNotes:
+      encryptedNotes ??
+      (typeof meta.personal_notes === "string" ? (meta.personal_notes as string) : null),
     futureItems,
   };
 }
@@ -201,6 +221,7 @@ export async function createFutureItemResolutionUploadUrl(input: {
   mimeType: string;
 }): Promise<{ ok: true; storagePath: string; token: string }> {
   const admin = await getVerifiedAdminFamily(input.accessToken);
+  assertSandboxAllowed(admin.familyId, "storage-upload");
   const ext = (input.fileName.split(".").pop() ?? "bin")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "")
@@ -228,8 +249,19 @@ export async function saveDocumentPersonalNotes(input: {
     .eq("is_deleted", false)
     .maybeSingle();
   if (getErr || !doc) throw new Error("medical-doc-not-found");
+  const notes = input.notes.slice(0, 20000);
   const meta = (doc.metadata as Record<string, unknown>) ?? {};
-  const next = { ...meta, personal_notes: input.notes.slice(0, 20000) };
+
+  // Clinical notes are free-form health data (DSGVO Art. 9). When encryption
+  // is configured they live only in `clinical_notes_enc`; the plaintext key is
+  // actively removed so enabling the key also migrates the row on next save.
+  let next: Record<string, unknown> = { ...meta, personal_notes: notes };
+  if (isPiiEncryptionConfigured()) {
+    await writeEncryptedClinicalNotes(input.documentId, notes);
+    const { personal_notes: _dropped, ...rest } = meta;
+    next = rest;
+  }
+
   const { error } = await client
     .from("documents_registry")
     .update({ metadata: next, updated_by: admin.userId })

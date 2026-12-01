@@ -10,6 +10,7 @@
  * circuits, AND the server fn rejects production hosts, AND the
  * credentials table is service-role-only.
  */
+import { withTimeout } from "@elija-os/core/auth/withTimeout";
 import { supabase } from "@/integrations/supabase/client";
 import { isDevOrPreviewEnv } from "@/lib/devOrPreviewEnv";
 import { getDevTestParentCredentialsFn } from "@/lib/devSandbox/devTestParent.functions";
@@ -37,16 +38,20 @@ export async function maybeAutoSignInDevParent(): Promise<boolean> {
 
   inFlight = (async () => {
     try {
-      const { data: existing } = await supabase.auth.getSession();
+      const { data: existing } = await withTimeout(supabase.auth.getSession(), 4000);
       if (existing.session?.access_token) return true;
 
-      const creds = await getDevTestParentCredentialsFn();
+      const creds = await withTimeout(getDevTestParentCredentialsFn(), 15000);
       if (!creds?.email || !creds?.password) return false;
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email: creds.email,
-        password: creds.password,
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: creds.email,
+          password: creds.password,
+        }),
+        20000,
+      );
+
       if (error) {
         // eslint-disable-next-line no-console
         console.warn("[devBypass] sign-in failed:", error.message);

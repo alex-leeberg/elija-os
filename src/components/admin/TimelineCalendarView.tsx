@@ -78,14 +78,22 @@ export function TimelineCalendarView({
       if (matchedIso?.has(d.dayDate)) matchedDays.push(dt);
       if (selectedIso?.has(d.dayDate)) selectedDays.push(dt);
     }
-    return { dataDays, meltdownDays, clinicDays, holidayDays, weekendDays, matchedDays, selectedDays };
+    return {
+      dataDays,
+      meltdownDays,
+      clinicDays,
+      holidayDays,
+      weekendDays,
+      matchedDays,
+      selectedDays,
+    };
   }, [days, matchedIso, selectedIso]);
 
   return (
-    <div className={cn("rounded-2xl border border-border bg-card p-3 pointer-events-auto")}>
+    <div className={cn("rounded-2xl border border-border glass-slate p-3 pointer-events-auto")}>
       {onToggleSelectMode && (
         <div className="mb-2 flex items-center justify-between gap-2 px-1">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {selectMode ? t("history:view.selectHint") : ""}
           </span>
           <Button
@@ -141,28 +149,25 @@ export function TimelineCalendarView({
             "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors",
           caption_label: "text-sm font-medium text-foreground",
           dropdowns: "flex items-center gap-1 text-sm font-medium text-foreground",
-          today:
-            "bg-slate-100 text-slate-900 rounded-md dark:bg-slate-800 dark:text-slate-100",
-          selected:
-            "bg-slate-900 text-white rounded-md dark:bg-slate-100 dark:text-slate-900",
+          today: "bg-slate-100 text-slate-900 rounded-md",
+          selected: "bg-slate-900 text-white rounded-md",
           day: "relative h-9 w-9 text-center text-sm rounded-md",
           day_button:
             "h-9 w-9 rounded-md p-0 font-normal hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400",
-          outside: "text-muted-foreground/50",
+          outside: "text-muted-foreground",
           disabled: "opacity-40",
         }}
         modifiersClassNames={{
           weekendDay: "text-muted-foreground",
           // Phase 3 — pastel yellow highlight for tag-filter matches.
-          matchedDay: "bg-yellow-100/70 dark:bg-yellow-900/30",
+          matchedDay: "bg-yellow-100/70",
           hasData:
             "after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-slate-500 after:content-['']",
           meltdownDay: "ring-2 ring-orange-400/70",
           clinicDay: "ring-2 ring-rose-400/70",
           holidayDay: "ring-2 ring-yellow-400/70",
           // Phase 5 — blue checkmark ring for multi-select.
-          bulkSelected:
-            "ring-2 ring-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-100",
+          bulkSelected: "ring-2 ring-blue-500 bg-blue-50 text-blue-900",
         }}
         onDayClick={(date, _modifiers, e) => {
           const y = date.getFullYear();
@@ -188,4 +193,3 @@ export function TimelineCalendarView({
     </div>
   );
 }
-

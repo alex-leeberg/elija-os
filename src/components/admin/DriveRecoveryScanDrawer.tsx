@@ -56,7 +56,7 @@ export function DriveRecoveryScanDrawer({ getAccessToken, disabled }: Props) {
         <button
           type="button"
           disabled={disabled}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:glass-slate disabled:opacity-50"
         >
           <History className="h-4 w-4" />
           {t("settings:drive.recoveryScanCta")}
@@ -90,7 +90,7 @@ export function DriveRecoveryScanDrawer({ getAccessToken, disabled }: Props) {
               })}
             </p>
             {result.skipped + result.failed > 0 ? (
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {t("settings:drive.recoveryScanResultExtras", {
                   skipped: result.skipped,
                   failed: result.failed,
@@ -98,7 +98,7 @@ export function DriveRecoveryScanDrawer({ getAccessToken, disabled }: Props) {
               </p>
             ) : null}
             {result.truncated && result.remaining > 0 ? (
-              <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-medium text-amber-900">
+              <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-sm font-medium text-amber-900">
                 {t("settings:drive.recoveryScanResultRemaining", {
                   remaining: result.remaining,
                 })}

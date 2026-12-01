@@ -2,7 +2,7 @@
  * Phase 8.4 — Future Timeline (pending to-dos & appointments).
  *
  * Items appear ABOVE "Today" on the Life Timeline so nothing is hidden in tabs.
- * Used by both the admin UI and the Bear-Brother agent (create / update / complete).
+ * Used by both the admin UI and the Bear agent (create / update / complete).
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,6 +25,7 @@ export type FutureItem = {
   completedAt: string | null;
   tags: string[];
   metadata: { [key: string]: string | number | boolean | null };
+  sourceDocumentId: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -46,6 +47,7 @@ function rowToItem(row: any): FutureItem {
     completedAt: row.completed_at ?? null,
     tags: row.tags ?? [],
     metadata: row.metadata ?? {},
+    sourceDocumentId: row.source_document_id ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -57,6 +59,7 @@ export async function listFutureItems(input: {
   accessToken: string;
   includeCompleted?: boolean;
   limit?: number;
+  dueDate?: string;
 }): Promise<{ items: FutureItem[] }> {
   const admin = await getVerifiedAdminFamily(input.accessToken);
   const limit = Math.min(200, Math.max(1, input.limit ?? 100));
@@ -64,7 +67,7 @@ export async function listFutureItems(input: {
   let q = supabaseAdmin
     .from("future_timeline_items")
     .select(
-      "id, title, notes, kind, priority, due_date, due_time, status, completed_at, tags, metadata, created_at, updated_at",
+      "id, title, notes, kind, priority, due_date, due_time, status, completed_at, tags, metadata, source_document_id, created_at, updated_at",
     )
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false);
@@ -72,6 +75,7 @@ export async function listFutureItems(input: {
   if (!input.includeCompleted) {
     q = q.in("status", ["pending", "in_progress"]);
   }
+  if (input.dueDate) q = q.eq("due_date", input.dueDate);
 
   const { data, error } = await q
     .order("due_date", { ascending: true, nullsFirst: false })

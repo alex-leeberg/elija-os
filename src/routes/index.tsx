@@ -1,37 +1,50 @@
-/**
- * `/` — public kid-iPad entry point.
- *
- * The full Kid View implementation now lives in
- * `@/components/kid/KidPlannerCanvas` so it can also be mounted as an
- * in-place overlay inside `/admin/live` (Phase 4.3) without any router
- * teardown or auth re-check. This route is a thin shim: it owns the
- * route head metadata + manifest link, and renders the canvas in
- * standalone mode (PIN gate, on-device admin trigger, kiosk-exit
- * target, presence broadcast — all active).
- */
-import { createFileRoute } from "@tanstack/react-router";
-
-import { KidPlannerCanvas } from "@/components/kid/KidPlannerCanvas";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ElijaOS — Visual Planner" },
+      { title: "Elija OS — Visueller Tagesplaner & Talker" },
       {
         name: "description",
-        content: "A calm, offline-resilient visual planner interface for Elija.",
+        content:
+          "Open-Source visueller Tagesplaner, Bildkarten-Talker und Gezeiten-Energiemodell für Familien.",
       },
-      { property: "og:title", content: "ElijaOS — Visual Planner" },
+      { property: "og:title", content: "Elija OS" },
       {
         property: "og:description",
-        content: "A calm, offline-resilient visual planner interface for Elija.",
+        content: "Visueller Tagesplaner & Bildkarten-Talker (AGPL-3.0).",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "manifest", href: "/manifest.json" }],
   }),
-  component: ElijaHome,
+  component: AppOnlyIndex,
 });
 
-function ElijaHome() {
-  return <KidPlannerCanvas />;
+function AppOnlyIndex() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data.session) {
+        void navigate({ to: "/admin/live", replace: true });
+      } else {
+        void navigate({ to: "/login", replace: true });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-[#0A192F] text-white">
+      <p className="text-sm opacity-80">Elija OS wird geladen…</p>
+    </div>
+  );
 }

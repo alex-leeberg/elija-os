@@ -27,6 +27,7 @@ export type PlannerAction =
       previousActiveItemId?: string;
     }
   | { type: "completeActive"; now: number }
+  | { type: "replaceActive"; item: PlannerQueueItem; now: number }
   | { type: "restartQueue"; now: number };
 
 export function createPlannerState(
@@ -78,6 +79,19 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
       ...state,
       activeStartedAt: now,
       queue: normalizeQueue(restoredItems, state.safeSpaceFallback),
+    };
+  }
+
+  if (action.type === "replaceActive") {
+    const activeItem = getActiveItem(state);
+    if (!activeItem) return state;
+    const remaining = state.queue
+      .filter((item) => item.id !== activeItem.id && item.status !== "completed")
+      .sort((a, b) => a.position - b.position);
+    return {
+      ...state,
+      activeStartedAt: action.now,
+      queue: normalizeQueue([action.item, ...remaining], state.safeSpaceFallback),
     };
   }
 

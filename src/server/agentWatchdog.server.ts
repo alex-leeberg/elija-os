@@ -17,6 +17,32 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSandboxBlocked } from "@/lib/demo/sandboxPolicy";
+import { failureDetailRows, planGoalFanout } from "@elija-os/core/agent/goalFanout";
+
+/**
+ * Authoritative allowlist of tenants that may run background agents.
+ * Backed by the SQL rule `public.operational_family_ids()` so the worker and
+ * the database can never disagree about what counts as a real tenant.
+ *
+ * Fail-closed: if the lookup errors we return an empty set, which suppresses
+ * telemetry instead of storming a database that is already unhappy.
+ */
+async function loadOperationalFamilyIds(client: any): Promise<Set<string>> {
+  try {
+    const { data, error } = await client.rpc("operational_family_ids");
+    if (error) return new Set<string>();
+    const ids = (data ?? []) as Array<string | { operational_family_ids?: string }>;
+    return new Set(
+      ids
+        .map((row) => (typeof row === "string" ? row : row?.operational_family_ids))
+        .filter((v): v is string => typeof v === "string"),
+    );
+  } catch {
+    return new Set<string>();
+  }
+}
+
 
 type Severity = "low" | "medium" | "critical";
 
@@ -86,29 +112,56 @@ export async function withGoalRun<T>(
     .eq("enabled", true)
     .eq("is_deleted", false);
 
-  const goalRows = (goals ?? []) as Array<{ id: string; family_id: string; schedule_cron: string | null }>;
+  const rawGoalRows = (goals ?? []) as Array<{ id: string; family_id: string; schedule_cron: string | null }>;
+
+  // Only real (operational) tenants get run telemetry. Demo/sandbox/test
+  // tenants inherit goal rows from a DB trigger; instrumenting them once
+  // amplified a single cron tick into hundreds of writes.
+  //
+  // Telemetry is O(1): one aggregate run row per tick regardless of how many
+  // tenants a slug covers. Per-tenant rows are written only when the tick
+  // FAILS, so incidents stay diagnosable without a write storm.
+  const operationalIds = await loadOperationalFamilyIds(client);
+  const plan = planGoalFanout(rawGoalRows, operationalIds);
+  const goalRows = plan.rows;
+  const fanoutWarnings: string[] = [];
+  if (plan.ceilingExceeded) {
+    fanoutWarnings.push(
+      `slug=${slug} covers ${plan.tenantCount} tenants — per-tenant failure detail suppressed (aggregate still recorded)`,
+    );
+  }
+  if (plan.skippedSynthetic > 0) {
+    fanoutWarnings.push(`skipped ${plan.skippedSynthetic} non-operational tenant(s)`);
+  }
+
 
   // Diagnostic: a route that wraps `withGoalRun` but has no corresponding
   // enabled goal row is a silent black hole (the cron runs, nobody is
   // counting). Surface it as a top-level warning so the watchdog UI shows
   // a chip instead of crickets.
-  const noGoalRowWarning = goalRows.length === 0 ? `no enabled agent_goals row for slug=${slug}` : null;
+  const noGoalRowWarning =
+    rawGoalRows.length === 0 ? `no enabled agent_goals row for slug=${slug}` : null;
 
-  // Record "started" rows up front so a crash mid-handler is still visible.
-  const runIds: Array<{ goalId: string; familyId: string; runId: string }> = [];
-  for (const g of goalRows) {
+
+  // One "started" row up front, anchored to the first operational tenant, so a
+  // crash mid-handler is still visible.
+  let aggregateRunId: string | null = null;
+  if (plan.anchor) {
     const { data: inserted } = await client
       .from("agent_goal_runs")
-      .insert({ goal_id: g.id, family_id: g.family_id, status: "started" })
+      .insert({
+        goal_id: plan.anchor.id,
+        family_id: plan.anchor.family_id,
+        status: "started",
+        payload_summary: { aggregate: true, tenant_count: plan.tenantCount },
+      })
       .select("id")
       .single();
-    if (inserted?.id) {
-      runIds.push({ goalId: g.id, familyId: g.family_id, runId: inserted.id as string });
-    }
+    aggregateRunId = (inserted?.id as string | undefined) ?? null;
     await client
       .from("agent_goals")
       .update({ last_status: "running", last_run_outcome: "running" })
-      .eq("id", g.id);
+      .in("id", goalRows.map((g) => g.id));
   }
 
   let raw: T | RichGoalResult<T> | undefined;
@@ -141,14 +194,19 @@ export async function withGoalRun<T>(
     summary = raw === undefined ? "ok" : safeOneLineSummary(raw);
     unwrapped = raw as T;
   }
+  if (fanoutWarnings.length > 0) {
+    warnings.push(...fanoutWarnings);
+  }
   if (noGoalRowWarning) {
     warnings.push(noGoalRowWarning);
+
     if (outcome === "success") outcome = "warning";
   }
 
   const dbStatus = outcome === "failed" ? "failed" : "success";
 
-  for (const r of runIds) {
+  // 1) Close the single aggregate run row.
+  if (aggregateRunId) {
     await client
       .from("agent_goal_runs")
       .update({
@@ -157,59 +215,48 @@ export async function withGoalRun<T>(
         duration_ms: durationMs,
         error: errorMsg ? errorMsg.slice(0, 4000) : null,
         outcome,
-        summary,
+        summary:
+          plan.tenantCount > 1 ? `[${plan.tenantCount} tenants] ${summary}`.slice(0, 600) : summary,
         warnings,
+        payload_summary: { aggregate: true, tenant_count: plan.tenantCount },
       })
-      .eq("id", r.runId);
+      .eq("id", aggregateRunId);
   }
 
-  for (const g of goalRows) {
-    if (errorMsg) {
-      const { data: row } = await client
-        .from("agent_goals")
-        .select("consecutive_failures, total_failures, total_runs")
-        .eq("id", g.id)
-        .single();
-      const cf = ((row?.consecutive_failures as number) ?? 0) + 1;
-      const tf = ((row?.total_failures as number) ?? 0) + 1;
-      const tr = ((row?.total_runs as number) ?? 0) + 1;
-      await client
-        .from("agent_goals")
-        .update({
-          last_run_at: finishedAt.toISOString(),
-          last_status: "failed",
-          last_run_outcome: "failed",
-          last_run_summary: summary,
-          last_warnings: warnings,
-          last_error: errorMsg.slice(0, 2000),
-          last_duration_ms: durationMs,
-          consecutive_failures: cf,
-          total_failures: tf,
-          total_runs: tr,
-        })
-        .eq("id", g.id);
-    } else {
-      const { data: row } = await client
-        .from("agent_goals")
-        .select("total_runs")
-        .eq("id", g.id)
-        .single();
-      const tr = ((row?.total_runs as number) ?? 0) + 1;
-      await client
-        .from("agent_goals")
-        .update({
-          last_run_at: finishedAt.toISOString(),
-          last_status: "success",
-          last_run_outcome: outcome,
-          last_run_summary: summary,
-          last_warnings: warnings,
-          last_error: null,
-          last_duration_ms: durationMs,
-          consecutive_failures: 0,
-          total_runs: tr,
-        })
-        .eq("id", g.id);
+  // 2) Per-tenant detail rows ONLY on failure, and only up to the sanity
+  //    ceiling. Success ticks stay O(1).
+  if (errorMsg) {
+    const detail = failureDetailRows(plan).filter((g) => g.id !== plan.anchor?.id);
+    if (detail.length > 0) {
+      await client.from("agent_goal_runs").insert(
+        detail.map((g) => ({
+          goal_id: g.id,
+          family_id: g.family_id,
+          started_at: startedAt.toISOString(),
+          finished_at: finishedAt.toISOString(),
+          status: "failed",
+          duration_ms: durationMs,
+          error: errorMsg!.slice(0, 4000),
+          outcome,
+          summary,
+          warnings,
+        })),
+      );
     }
+  }
+
+  // 3) Roll up `agent_goals` for every operational tenant in ONE statement, so
+  //    bookkeeping cost does not grow with the number of families.
+  if (goalRows.length > 0) {
+    await client.rpc("agent_goal_rollup", {
+      _goal_ids: goalRows.map((g) => g.id),
+      _status: dbStatus,
+      _outcome: errorMsg ? "failed" : outcome,
+      _summary: summary,
+      _warnings: warnings,
+      _error: errorMsg ?? null,
+      _duration_ms: durationMs,
+    });
   }
 
   return errorMsg
@@ -343,7 +390,11 @@ export async function runWatchdogScan(): Promise<{
     .eq("is_deleted", false)
     .neq("category", "roadmap");
 
-  const rows = (goals ?? []) as GoalRow[];
+  // Synthetic tenants (demo sandbox, onboarding template, automated tests)
+  // must never open alerts or trigger escalation SMS.
+  const scanOperationalIds = await loadOperationalFamilyIds(client);
+  const rows = ((goals ?? []) as GoalRow[]).filter((r) => scanOperationalIds.has(r.family_id));
+
 
   // Self-check: if the worker watchdog last_run_at is older than the SQL canary
   // by >5 min, open a watchdog_dead alert. (This block runs from inside the
@@ -505,7 +556,7 @@ async function openOrUpdateAlert(
     source: "web",
     body: webBody,
     // CRITICAL: classify SRE alerts so they are NEVER pulled into the
-    // Bear-Brother AI history (which fetches `conversation` + `command`
+    // Bear AI history (which fetches `conversation` + `command`
     // only). Hallucination-safe — see Phase 4 of the pre-launch epic.
     message_class: "system_ack",
     metadata: {
@@ -547,6 +598,7 @@ async function openOrUpdateAlert(
       // Tight SMS body — full prompt is in the web alert.
       const smsBody = `🚨 Medo Watchdog: "${g.title}" ${kind.replace("_", " ")} (${severity}). Open the app for the Lovable fix-prompt.`;
       for (const p of list) {
+        if (isSandboxBlocked(g.family_id, "sms-send")) break;
         const r = await sendSms(p.phone_e164, p.twilio_number, smsBody);
         if (r.ok) {
           if (r.sid) sids.push(r.sid);

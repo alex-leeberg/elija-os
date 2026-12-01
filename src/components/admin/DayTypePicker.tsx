@@ -22,7 +22,7 @@ export function DayTypePicker({
   className?: string;
   disabled?: boolean;
 }) {
-  const px = size === "sm" ? "px-2 py-1 text-[11px]" : "px-2.5 py-1.5 text-xs";
+  const px = size === "sm" ? "px-2 py-1 text-sm" : "px-2.5 py-1.5 text-sm";
   return (
     <div
       className={cn(

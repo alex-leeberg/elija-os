@@ -1,1 +1,0 @@
-ALTER TABLE public.symbol_assets DROP CONSTRAINT IF EXISTS symbol_assets_symbol_set_id_activity_concept_id_key;

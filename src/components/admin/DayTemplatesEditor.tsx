@@ -209,17 +209,17 @@ export function DayTemplatesEditor({
     <section className="space-y-6">
       <ul className="space-y-3">
         {list.map((t) => (
-          <li key={t.id ?? "new"} className="rounded-2xl border border-border bg-card p-4">
+          <li key={t.id ?? "new"} className="rounded-2xl border border-border glass-slate p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold">
                   {t.name}{" "}
-                  <span className="ml-2 text-xs text-muted-foreground">
+                  <span className="ml-2 text-sm text-muted-foreground">
                     {t.defaultWeekdays.join(", ") || "—"} · {t.blocks.length} blocks
                   </span>
                 </p>
                 {t.description ? (
-                  <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
                 ) : null}
               </div>
               <div className="flex gap-2">
@@ -229,7 +229,7 @@ export function DayTemplatesEditor({
                     setDraft({ ...t });
                     setDraftConceptIds(t.blocks.map((b) => b.activityConceptId ?? null));
                   }}
-                  className="rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold hover:bg-accent"
+                  className="rounded-full border border-border bg-background px-3 py-1 text-sm font-semibold hover:bg-accent"
                 >
                   Edit
                 </button>
@@ -247,14 +247,14 @@ export function DayTemplatesEditor({
                           toast.error("Could not duplicate");
                         }
                       }}
-                      className="rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold hover:bg-accent"
+                      className="rounded-full border border-border bg-background px-3 py-1 text-sm font-semibold hover:bg-accent"
                     >
                       Duplicate
                     </button>
                     <button
                       type="button"
                       onClick={() => remove(t.id!)}
-                      className="rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                      className="rounded-full border border-border bg-background px-3 py-1 text-sm font-semibold text-destructive hover:bg-destructive/10"
                     >
                       Remove
                     </button>
@@ -269,7 +269,7 @@ export function DayTemplatesEditor({
         ) : null}
       </ul>
 
-      <div className="space-y-3 rounded-3xl border border-primary/30 bg-card p-5">
+      <div className="space-y-3 rounded-3xl border border-primary/30 glass-slate p-5">
         <p className="text-sm font-semibold">AI Extract — paste a routine, get blocks</p>
         <textarea
           value={extractText}
@@ -322,7 +322,7 @@ export function DayTemplatesEditor({
                 setExtractBusy(false);
               }
             }}
-            className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+            className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             {extractBusy ? "Extracting…" : "AI Extract"}
           </button>
@@ -333,7 +333,7 @@ export function DayTemplatesEditor({
               <button
                 type="button"
                 disabled={hasBlocking}
-                className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => {
                   setDraft((d) => ({
                     ...d,
@@ -364,14 +364,14 @@ export function DayTemplatesEditor({
             {extracted.map((b, idx) => (
               <li
                 key={idx}
-                className={`rounded-lg border p-2 text-xs ${
+                className={`rounded-lg border p-2 text-sm ${
                   b.needsMapping && !b.conceptId
                     ? "border-destructive/60 bg-destructive/5"
                     : "border-border bg-background"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-muted-foreground">
+                  <span className="font-mono text-sm text-muted-foreground">
                     {b.startTime}{b.endTime ? `–${b.endTime}` : ""}
                   </span>
                   <span className="flex-1 truncate font-medium">{b.title}</span>
@@ -388,7 +388,7 @@ export function DayTemplatesEditor({
                 </div>
                 {b.needsMapping ? (
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="text-[10px] text-destructive">Map to activity:</span>
+                    <span className="text-sm text-destructive">Map to activity:</span>
                     <select
                       value={b.conceptId ?? ""}
                       onChange={(e) =>
@@ -398,7 +398,7 @@ export function DayTemplatesEditor({
                           ),
                         )
                       }
-                      className="h-7 flex-1 rounded border border-border bg-background px-1 text-[11px]"
+                      className="h-7 flex-1 rounded border border-border bg-background px-1 text-sm"
                     >
                       <option value="">— Select Activity —</option>
                       {concepts.map((c) => (
@@ -412,7 +412,7 @@ export function DayTemplatesEditor({
                       onClick={() =>
                         setCreateTarget({ kind: "extracted", index: idx, defaultLabel: b.title })
                       }
-                      className="rounded border border-primary/40 bg-primary/10 px-2 text-[11px] font-semibold text-primary hover:bg-primary/20"
+                      className="rounded border border-primary/40 bg-primary/10 px-2 text-sm font-semibold text-primary hover:bg-primary/20"
                     >
                       + Create
                     </button>
@@ -424,10 +424,10 @@ export function DayTemplatesEditor({
         ) : null}
       </div>
 
-      <div className="space-y-4 rounded-3xl border border-dashed border-border bg-card p-6 text-card-foreground">
+      <div className="space-y-4 rounded-3xl border border-bright/20 bg-bright/5 p-6 text-card-foreground">
         <p className="text-sm font-semibold">{draft.id ? "Edit template" : "New template"}</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
             Name
             <input
               value={draft.name}
@@ -436,7 +436,7 @@ export function DayTemplatesEditor({
               className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+          <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
             Description
             <input
               value={draft.description}
@@ -518,22 +518,22 @@ export function DayTemplatesEditor({
                 className="h-9 rounded-lg border border-border bg-background px-3 text-sm"
               />
               <div className="flex gap-1">
-                <button type="button" onClick={() => moveBlock(idx, -1)} className="rounded border border-border px-2 text-xs">↑</button>
-                <button type="button" onClick={() => moveBlock(idx, 1)} className="rounded border border-border px-2 text-xs">↓</button>
+                <button type="button" onClick={() => moveBlock(idx, -1)} className="rounded border border-border px-2 text-sm">↑</button>
+                <button type="button" onClick={() => moveBlock(idx, 1)} className="rounded border border-border px-2 text-sm">↓</button>
                 <button
                   type="button"
                   onClick={() => {
                     setDraft((d) => ({ ...d, blocks: d.blocks.filter((_, i) => i !== idx) }));
                     setDraftConceptIds((prev) => prev.filter((_, i) => i !== idx));
                   }}
-                  className="rounded border border-border px-2 text-xs text-destructive"
+                  className="rounded border border-border px-2 text-sm text-destructive"
                 >
                   ✕
                 </button>
               </div>
               </div>
               <div className="flex items-center gap-2 pl-1">
-                <span className="text-[10px] uppercase text-muted-foreground">Activity:</span>
+                <span className="text-xs uppercase text-muted-foreground">Activity:</span>
                 <select
                   value={draftConceptIds[idx] ?? ""}
                   onChange={(e) => {
@@ -552,7 +552,7 @@ export function DayTemplatesEditor({
                       return next;
                     });
                   }}
-                  className="h-7 flex-1 rounded border border-border bg-background px-1 text-[11px]"
+                  className="h-7 flex-1 rounded border border-border bg-background px-1 text-sm"
                 >
                   <option value="">— None —</option>
                   {concepts.map((c) => (
@@ -571,7 +571,7 @@ export function DayTemplatesEditor({
               setDraft((d) => ({ ...d, blocks: [...d.blocks, { ...EMPTY_BLOCK }] }));
               setDraftConceptIds((prev) => [...prev, null]);
             }}
-            className="rounded-full border border-dashed border-border bg-background px-3 py-1 text-xs font-semibold hover:bg-accent"
+            className="rounded-full border border-bright/30 bg-bright/5 px-3 py-1 text-sm font-semibold text-foreground hover:bg-bright/10"
           >
             + Add block
           </button>
@@ -590,12 +590,12 @@ export function DayTemplatesEditor({
             <button
               type="button"
               onClick={() => setDraft(EMPTY)}
-              className="rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold hover:bg-accent"
+              className="rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold hover:bg-accent"
             >
               Cancel edit
             </button>
           ) : null}
-          <p className={`text-xs ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+          <p className={`text-sm ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
             {message}
           </p>
         </div>

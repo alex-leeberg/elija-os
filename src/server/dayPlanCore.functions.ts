@@ -8,7 +8,7 @@ import {
   ensureBackboneBeforeAi,
   setPlannedDayClearedAt,
 } from "./dayPlanCore.server";
-import { assertWalletHasFishOrHibernate } from "./hibernationResponse.server";
+import { assertFishForAction } from "./aiBudget.server";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
 
 const PlanDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -41,12 +41,12 @@ export const aiFillGapsFn = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    // Gate the AI call on wallet balance BEFORE burning fish. On empty
-    // wallet this throws a 402 hibernation Response the client parses
-    // via `useHibernationGuard` into a Winterschlaf notice — not an
-    // error toast.
+    // Priced gate: the price comes from the single pricing table, so the
+    // gate can never drift from what the UI advertises. Free actions
+    // (0 🐟) intentionally bypass the wallet; a priced one throws the 402
+    // hibernation Response the client parses via `useHibernationGuard`.
     const admin = await getVerifiedAdminFamily(data.accessToken);
-    await assertWalletHasFishOrHibernate(admin.familyId);
+    await assertFishForAction(admin.familyId, "planning_autofill");
     return aiFillGaps(data.accessToken, data.planDate, {
       fromTime: data.fromTime,
       toTime: data.toTime,
@@ -71,10 +71,13 @@ export const clearPlannedDayFn = createServerFn({ method: "POST" })
       .object({
         accessToken: z.string().min(1),
         planDate: PlanDateSchema,
+        // "purge" is the curation intent: veto tombstones and the day's kid
+        // messages go too, so an emptied day is really empty.
+        mode: z.enum(["protect-past", "purge"]).optional(),
       })
       .parse(input),
   )
-  .handler(async ({ data }) => clearPlannedDay(data.accessToken, data.planDate));
+  .handler(async ({ data }) => clearPlannedDay(data.accessToken, data.planDate, data.mode));
 
 export const setPlannedDayClearedAtFn = createServerFn({ method: "POST" })
   .inputValidator((input) =>

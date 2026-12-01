@@ -81,3 +81,23 @@ describe("plannerReducer.hydrate — V2 timer continuity", () => {
     expect(next.activeStartedAt).toBe(5_555_555);
   });
 });
+
+describe("plannerReducer optimistic card transitions", () => {
+  it("promotes the next card immediately after completion", () => {
+    const initial = baseState([makeItem("a", 0, { status: "active", minDurationSeconds: 0 }), makeItem("b", 1, { status: "next" })], 1_000);
+    const next = plannerReducer(initial, { type: "completeActive", now: 2_000 });
+    expect(next.queue.map((row) => row.id)).toEqual(["b"]);
+    expect(next.queue[0]?.status).toBe("active");
+  });
+
+  it("replaces a vetoed card locally while preserving the rest of the queue", () => {
+    const initial = baseState([makeItem("a", 0, { status: "active" }), makeItem("b", 1, { status: "next" })], 1_000);
+    const next = plannerReducer(initial, {
+      type: "replaceActive",
+      item: makeItem("replacement", 0),
+      now: 2_000,
+    });
+    expect(next.queue.map((row) => row.id)).toEqual(["replacement", "b"]);
+    expect(next.queue.map((row) => row.status)).toEqual(["active", "next"]);
+  });
+});

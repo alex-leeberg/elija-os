@@ -6,6 +6,7 @@
  * that the agent merges with Google Calendar to compute today's plan.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { getVerifiedAdminFamily } from "./plannerSync.server";
@@ -285,6 +286,8 @@ export async function extractDayTemplate(
     .select("id, concept_key, label, tags")
     .eq("family_id", admin.familyId)
     .eq("is_deleted", false)
+    // Micro-steps never appear as a template block of their own.
+    .is("parent_concept_id", null)
     .order("label", { ascending: true });
   const catalog = (concepts ?? []) as Array<{
     id: string;
@@ -301,7 +304,7 @@ Match each block to an existing activity_concept by id when you are confident; o
     .map((c) => `${c.id} — ${c.label} — ${(c.tags ?? []).join(",")}`)
     .join("\n")}\n\nReturn ONLY the JSON object {"blocks":[...]} with no prose.`;
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await aiGatewayFetch(AI_CHAT_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -312,7 +315,7 @@ Match each block to an existing activity_concept by id when you are confident; o
       ],
       response_format: { type: "json_object" },
     }),
-  });
+  }, { familyId: admin.familyId, trigger: "user" });
   if (!res.ok) {
     const text = (await res.text()).slice(0, 300);
     throw new Error(`ai-extract-failed: ${res.status} ${text}`);
@@ -472,6 +475,8 @@ export async function listFamilyConceptsForPicker(
     .select("id, concept_key, label, tags")
     .eq("family_id", familyId)
     .eq("is_deleted", false)
+    // Micro-steps never appear in an activity picker.
+    .is("parent_concept_id", null)
     .order("label", { ascending: true });
   return ((data ?? []) as Array<{ id: string; concept_key: string; label: string; tags: string[] | null }>).map(
     (r) => ({ id: r.id, conceptKey: r.concept_key, label: r.label, tags: r.tags ?? [] }),

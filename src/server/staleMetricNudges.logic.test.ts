@@ -63,12 +63,13 @@ describe("buildStaleNudgeBody", () => {
       lastValue: 19.75,
       unit: "kg",
       daysSince: 4,
+      childName: "Lukas",
     });
-    expect(s).toContain("Gewicht");
+    expect(s).toContain("Lukas' Gewicht");
     expect(s).toContain("19,75 kg");
     expect(s).toContain("4 Tage her");
     expect(s).toContain("21.05.2026");
-    expect(s.startsWith("🐻")).toBe(true);
+    expect(s.startsWith("Erinnerung:")).toBe(true);
   });
   it("falls back when no prior measurement exists", () => {
     const s = buildStaleNudgeBody({

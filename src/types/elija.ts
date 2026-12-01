@@ -8,6 +8,8 @@
  * import from server code, route loaders, components, and tests alike.
  */
 import type { DaySegment } from "@/lib/planner/daySegments";
+import type { ChildChoiceMode } from "@elija-os/core/kid/childChoiceMode";
+import type { RoutineOrigin } from "@elija-os/core/planner/routineOrigin";
 
 export type PlannerQueueItem = {
   id: string;
@@ -21,11 +23,21 @@ export type PlannerQueueItem = {
   endTime?: string;
   minDurationSeconds?: number;
   updatedAt: string;
+  /** History row captured an older activity version than exists now. */
+  isOlderVersion?: boolean;
   /** AI Routing Brain rationale (set only on AI-generated draft items). */
   aiRationale?: string;
+  /**
+   * Live plan = protocol. When the child refused this card, the row survives
+   * read-only with the veto timestamp; it books ZERO energy and consumes no
+   * time in the waterfall.
+   */
+  vetoedAt?: string | null;
+  /** ISO time the card was ticked off (protocol view uses it for ordering). */
+  completedAt?: string | null;
   /** Phase 5.3 — parent lock; when true the kid UI must NOT allow completion. */
   isLocked?: boolean;
-  /** Provenance of this item: AI fillers wear a 🐻; touching one flips to manual+lock. */
+  /** Provenance of this item: AI fillers wear the Elija logo; touching one flips to manual+lock. */
   source?: "ai" | "template" | "manual" | "calendar";
   /** Stable id of the underlying planned_day_items row (when present). */
   plannedDayItemId?: string;
@@ -37,12 +49,18 @@ export type PlannerQueueItem = {
   parentItemId?: string | null;
   /** Phase 3 — True when this row is a routine container (groups children). */
   isRoutine?: boolean;
+  /** Saved master backing this routine instance; enables the shared full editor. */
+  savedRoutineId?: string | null;
   /** Phase 3 — Pastel color key: blue | pink | mint | peach | lavender. */
   routineColor?: string | null;
+  /** A source mark only: independent activity, never grouped by this value. */
+  routineOrigin?: RoutineOrigin | null;
   /** Phase 7.3 — When set, this item was injected as a Special-Interest bridge before the referenced planned_day_items.id. */
   interestBridgeFor?: string | null;
   /** Phase 7.3 — The interest tag that triggered the bridge (e.g. "trains"). */
   interestTag?: string | null;
+  /** Bedtime card carried into the morning: the evening it belongs to. */
+  noteDayKey?: string | null;
   /** Phase 1 (routine card) — populated client-side by shapeQueueForKidView
    * when family setting kid_view_routine_display='card'. Up to 6 children. */
   routineChildren?: Array<{ conceptId: string; label: string; symbol: string }>;
@@ -51,6 +69,8 @@ export type PlannerQueueItem = {
    * by `shapeQueueForKidView` so the Kid View never sees it.
    */
   conceptColor?: string | null;
+  /** How the permanent Pause control may change this activity. */
+  childChoiceMode?: ChildChoiceMode;
 };
 
 export type ActiveSymbol = {
@@ -149,17 +169,83 @@ export const DEFAULT_NIGHT_MODE_SETTINGS: NightModeSettings = {
  * set yet.
  */
 export const LEGACY_CONCEPT_GLYPHS: ActiveSymbol[] = [
-  { id: "symbol-garden", conceptId: "garden", label: "Garten", glyph: "✿", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-bouncy-castle", conceptId: "bouncy-castle", label: "Hüpfburg", glyph: "▵", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-marble-run", conceptId: "marble-run", label: "Kugelbahn", glyph: "●", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-wash-hands", conceptId: "wash-hands", label: "Hände waschen", glyph: "◌", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-bathroom", conceptId: "bathroom", label: "Badezimmer", glyph: "□", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-sleep", conceptId: "sleep", label: "Bett / Schlafen", glyph: "☾", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-car-ride", conceptId: "car-ride", label: "Auto fahren", glyph: "▱", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-food", conceptId: "food", label: "Essen", glyph: "◍", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-drink", conceptId: "drink", label: "Trinken", glyph: "▽", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-brush-teeth", conceptId: "brush-teeth", label: "Zähne putzen", glyph: "∥", updatedAt: "1970-01-01T00:00:00.000Z" },
-  { id: "symbol-rest", conceptId: "safe-space", label: "Pause", glyph: "⌂", updatedAt: "1970-01-01T00:00:00.000Z" },
+  {
+    id: "symbol-garden",
+    conceptId: "garden",
+    label: "Garten",
+    glyph: "✿",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-bouncy-castle",
+    conceptId: "bouncy-castle",
+    label: "Hüpfburg",
+    glyph: "▵",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-marble-run",
+    conceptId: "marble-run",
+    label: "Kugelbahn",
+    glyph: "●",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-wash-hands",
+    conceptId: "wash-hands",
+    label: "Hände waschen",
+    glyph: "◌",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-bathroom",
+    conceptId: "bathroom",
+    label: "Badezimmer",
+    glyph: "□",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-sleep",
+    conceptId: "sleep",
+    label: "Bett / Schlafen",
+    glyph: "☾",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-car-ride",
+    conceptId: "car-ride",
+    label: "Auto fahren",
+    glyph: "▱",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-food",
+    conceptId: "food",
+    label: "Essen",
+    glyph: "◍",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-drink",
+    conceptId: "drink",
+    label: "Trinken",
+    glyph: "▽",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-brush-teeth",
+    conceptId: "brush-teeth",
+    label: "Zähne putzen",
+    glyph: "∥",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
+  {
+    id: "symbol-rest",
+    conceptId: "safe-space",
+    label: "Pause",
+    glyph: "⌂",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  },
 ];
 
 /**

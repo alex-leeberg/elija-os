@@ -8,7 +8,9 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { childFirstName } from "@elija-os/core/tenant/childName";
 import { recordFamilyEvent } from "./familyEvents.server";
+import { isSandboxBlocked } from "@/lib/demo/sandboxPolicy";
 
 const TWILIO_GATEWAY = "https://connector-gateway.lovable.dev/twilio";
 
@@ -45,6 +47,7 @@ async function sendSms(to: string, from: string | null, body: string): Promise<b
 }
 
 async function smsAllParents(familyId: string, body: string) {
+  if (isSandboxBlocked(familyId, "sms-send")) return { sent: 0, attempted: 0 };
   const client = supabaseAdmin as any;
   const { data: phones } = await client
     .from("parent_phone_links")
@@ -129,19 +132,23 @@ async function injectCalmingAtTop(familyId: string): Promise<{ ok: boolean; item
     : { ok: false };
 }
 
-function bodyForEvent(eventType: string, payload: Record<string, unknown> | null): string {
+function bodyForEvent(
+  eventType: string,
+  payload: Record<string, unknown> | null,
+  childName: string,
+): string {
   const p = payload ?? {};
   switch (eventType) {
     case "health_high_hr":
-      return `🚨 Elija HR spike: ${p.bpm ?? "?"} bpm (>${p.threshold ?? "?"}). Beruhigungs-Aktivität wurde automatisch oben in den Plan gelegt.`;
+      return `🚨 ${childName} HR spike: ${p.bpm ?? "?"} bpm (>${p.threshold ?? "?"}). Beruhigungs-Aktivität wurde automatisch oben in den Plan gelegt.`;
     case "health_low_hr":
-      return `⚠️ Elija HR niedrig: ${p.bpm ?? "?"} bpm (<${p.threshold ?? "?"}). Bitte kurz checken.`;
+      return `⚠️ ${childName} HR niedrig: ${p.bpm ?? "?"} bpm (<${p.threshold ?? "?"}). Bitte kurz checken.`;
     case "health_low_spo2":
-      return `⚠️ Elija SpO2 niedrig: ${p.spo2 ?? "?"}% (<${p.threshold ?? "?"}). Bitte kurz checken.`;
+      return `⚠️ ${childName} SpO2 niedrig: ${p.spo2 ?? "?"}% (<${p.threshold ?? "?"}). Bitte kurz checken.`;
     case "health_panic_compound":
-      return `🚨 KRITISCH Elija: HR-Spitze + niedriger SpO2 innerhalb ${p.window_minutes ?? 2} Min. Mögliche Hyperventilation/Panik. Bitte SOFORT checken.`;
+      return `🚨 KRITISCH ${childName}: HR-Spitze + niedriger SpO2 innerhalb ${p.window_minutes ?? 2} Min. Mögliche Hyperventilation/Panik. Bitte SOFORT checken.`;
     default:
-      return `Elija Bio-Alarm: ${eventType}`;
+      return `${childName} Bio-Alarm: ${eventType}`;
   }
 }
 
@@ -150,7 +157,9 @@ export async function handleBiometricAlarm(
   eventType: string,
   payload: Record<string, unknown> | null,
 ): Promise<{ smsAttempted: number; smsSent: number; injectedItemId?: string }> {
-  const body = bodyForEvent(eventType, payload);
+  const { getActiveChildProfile } = await import("./childProfile.server");
+  const childProfile = await getActiveChildProfile(familyId);
+  const body = bodyForEvent(eventType, payload, childFirstName(childProfile?.displayName));
 
   // Inject calming activity on HR spikes AND on the compound panic event.
   const shouldInject =

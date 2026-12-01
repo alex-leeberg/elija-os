@@ -9,7 +9,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
-import { Pause, Play, PowerOff } from "lucide-react";
+import { Moon, Sunrise } from "lucide-react";
 import { toast } from "sonner";
 
 import { AsyncButton } from "@/components/ui/async-button";
@@ -21,6 +21,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { cn } from "@/lib/utils";
+import { PrivacyShieldSummary } from "@/components/privacy/PrivacyShield";
 import { getFreshAccessToken } from "@/lib/sync/adminAuthToken";
 import { setAiPausedUntilFn } from "@/server/brainBoard.functions";
 
@@ -49,54 +51,52 @@ export function MasterPauseDrawer({
 }) {
   const { t } = useTranslation(["brainboard"]);
   const setPaused = useServerFn(setAiPausedUntilFn);
-  const isPaused =
-    !!pausedUntil && new Date(pausedUntil).getTime() > Date.now();
+  const isPaused = !!pausedUntil && new Date(pausedUntil).getTime() > Date.now();
 
   async function setUntil(iso: string | null) {
     const accessToken = await getFreshAccessToken();
     if (!accessToken) return;
     try {
       await setPaused({ data: { accessToken, pausedUntil: iso } });
-      toast.success(
-        iso === null
-          ? t("brainboard:toast.resumed")
-          : t("brainboard:toast.paused"),
-      );
+      toast.success(iso === null ? t("brainboard:toast.resumed") : t("brainboard:toast.paused"));
       onChanged?.();
       onOpenChange(false);
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : t("brainboard:toast.saveFailed"),
-      );
+      console.error("[MasterPauseDrawer] save failed", err);
+      toast.error(t("brainboard:toast.saveFailed"));
     }
   }
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[90vh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader className="rounded-t-[10px] bg-gradient-to-br from-slate-100 to-indigo-100 text-left">
           <DrawerTitle>{t("brainboard:pause.title")}</DrawerTitle>
-          <DrawerDescription>
-            {t("brainboard:pause.description")}
-          </DrawerDescription>
+          <DrawerDescription>{t("brainboard:pause.description")}</DrawerDescription>
           {typeof fishBalance === "number" ? (
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-700 dark:text-sky-300">
-              <span aria-hidden>🐟</span>
-              {t("brainboard:wallet.balanceInline", {
-                fish: fishBalance.toLocaleString(),
-              })}
+            <div
+              className={cn(
+                "mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium",
+                isPaused ? "bg-slate-500/10 text-slate-600" : "bg-sky-500/10 text-sky-700",
+              )}
+            >
+              {isPaused ? <Moon className="h-4 w-4" aria-hidden /> : <span aria-hidden>🐟</span>}
+              {isPaused
+                ? t("brainboard:pause.noBurn")
+                : t("brainboard:wallet.balanceInline", {
+                    fish: fishBalance.toLocaleString(),
+                  })}
             </div>
           ) : null}
+          <div className="mt-2">
+            <PrivacyShieldSummary />
+          </div>
         </DrawerHeader>
 
         <div className="grid gap-2 px-4 pb-2">
           {isPaused && (
-            <AsyncButton
-              variant="default"
-              className="h-12"
-              onClick={() => setUntil(null)}
-            >
-              <Play className="mr-2 h-4 w-4" aria-hidden />
+            <AsyncButton variant="default" className="h-12" onClick={() => setUntil(null)}>
+              <Sunrise className="mr-2 h-4 w-4" aria-hidden />
               {t("brainboard:pause.resume")}
             </AsyncButton>
           )}
@@ -105,23 +105,23 @@ export function MasterPauseDrawer({
               key={opt.key}
               variant="secondary"
               className="h-12 justify-start text-base"
-              onClick={() =>
-                setUntil(new Date(Date.now() + opt.hours * 3_600_000).toISOString())
-              }
+              onClick={() => setUntil(new Date(Date.now() + opt.hours * 3_600_000).toISOString())}
             >
-              <Pause className="mr-2 h-4 w-4" aria-hidden />
+              <Moon className="mr-2 h-4 w-4" aria-hidden />
               {t(`brainboard:pause.option.${opt.key}`)}
             </AsyncButton>
           ))}
         </div>
 
         <DrawerFooter>
+          {/* Deliberately not destructive-red: hibernation is a calm,
+              reversible state, not a dangerous one. */}
           <AsyncButton
-            variant="destructive"
-            className="h-12"
+            variant="secondary"
+            className="h-12 bg-slate-800 text-slate-50 hover:bg-slate-900"
             onClick={() => setUntil(INDEFINITE_ISO)}
           >
-            <PowerOff className="mr-2 h-4 w-4" aria-hidden />
+            <Moon className="mr-2 h-4 w-4" aria-hidden />
             {t("brainboard:pause.indefinite")}
           </AsyncButton>
         </DrawerFooter>

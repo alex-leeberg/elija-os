@@ -10,8 +10,18 @@ import {
   getVerifiedAdminFamily,
   ROOT_ADMIN_EMAIL,
 } from "./plannerSync.server";
-import { listFamilyMembers, setProfileAvatar } from "./familyMembers.server";
+import {
+  createAvatarUploadTicket,
+  createCaregiverPhotoTicket,
+  listFamilyMembers,
+  setCaregiverPhoto,
+  setProfileAvatar,
+} from "./familyMembers.server";
 import { upsertCaregiver } from "./caregiverProfiles.server";
+import { canCurateFamily } from "@elija-os/core/demo/familyCuration";
+
+const canCurate = (admin: { isSuperAdmin: boolean; isFounder: boolean; familyId: string }) =>
+  canCurateFamily({ isSuperAdmin: admin.isSuperAdmin, isFounder: admin.isFounder, familyId: admin.familyId });
 
 const Access = z.object({ accessToken: z.string().min(1) });
 
@@ -20,7 +30,7 @@ export const listFamilyMembersFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const admin = await getVerifiedAdminFamily(data.accessToken);
     const members = await listFamilyMembers(admin.familyId, admin.userId, ROOT_ADMIN_EMAIL);
-    return { members, isSuperAdmin: admin.isSuperAdmin };
+    return { members, isSuperAdmin: admin.isSuperAdmin, canCurate: canCurate(admin) };
   });
 
 const UpsertSchema = Access.extend({
@@ -55,7 +65,7 @@ export const upsertFamilyMemberFn = createServerFn({ method: "POST" })
   .inputValidator((d) => UpsertSchema.parse(d))
   .handler(async ({ data }) => {
     const admin = await getVerifiedAdminFamily(data.accessToken);
-    if (!admin.isSuperAdmin) throw new Error("super-admin-required");
+    if (!canCurate(admin)) throw new Error("super-admin-required");
     const client = supabaseAdmin as any;
 
     // 1. Resolve linked user via invite (if any).
@@ -108,10 +118,21 @@ export const upsertFamilyMemberFn = createServerFn({ method: "POST" })
         .eq("user_id", userId);
     }
 
-    // 3. Upsert caregiver_profile (rich agent context).
+    // 3. Upsert caregiver_profile (rich agent context). Keep curated Mama/Papa roles.
+    let keptRole: "father" | "mother" | null = null;
+    if (data.caregiverProfileId) {
+      const { data: cgRow } = await client
+        .from("caregiver_profiles")
+        .select("role")
+        .eq("id", data.caregiverProfileId)
+        .eq("family_id", admin.familyId)
+        .maybeSingle();
+      if (cgRow?.role === "father" || cgRow?.role === "mother") keptRole = cgRow.role;
+    }
     await upsertCaregiver(data.accessToken, {
       id: data.caregiverProfileId ?? null,
-      role: data.role === "admin" ? "father" : "caregiver",
+      // Admin = family member (stored father/mother); Betreuer:in = external caregiver.
+      role: data.role === "admin" ? (keptRole ?? "father") : "caregiver",
       displayName: data.displayName,
       preferredChannel: data.preferredChannel ?? "either",
       preferredLanguage: data.preferredLanguage ?? "de",
@@ -220,7 +241,22 @@ export const upsertFamilyMemberFn = createServerFn({ method: "POST" })
               linkId = inserted?.id ?? null;
             }
           }
+          // Wave 4 — keep the encrypted mirror + blind index in sync with the
+          // plaintext column so the eventual plaintext cutover is a no-op.
+          if (linkId) {
+            try {
+              const { writeEncryptedParentPhone, isPiiEncryptionConfigured } = await import(
+                "./pii.server"
+              );
+              if (isPiiEncryptionConfigured()) {
+                await writeEncryptedParentPhone(linkId, phone);
+              }
+            } catch {
+              /* encryption mirror is best-effort; never block the save */
+            }
+          }
           if (linkId && linkId !== existingLinkId) {
+
             await client
               .from("caregiver_profiles")
               .update({ linked_phone_id: linkId, updated_by: admin.userId })
@@ -246,17 +282,61 @@ export const upsertFamilyMemberFn = createServerFn({ method: "POST" })
     }
 
     const members = await listFamilyMembers(admin.familyId, admin.userId, ROOT_ADMIN_EMAIL);
-    return { members, isSuperAdmin: admin.isSuperAdmin };
+    return { members, isSuperAdmin: admin.isSuperAdmin, canCurate: canCurate(admin) };
   });
 
+/**
+ * Bucket-relative object key (what we persist today) or a legacy absolute URL.
+ * `z.string().url()` would reject the key form and break every upload.
+ */
 const AvatarSchema = Access.extend({
-  avatarUrl: z.string().url().max(500).nullable(),
+  avatarUrl: z
+    .string()
+    .max(500)
+    .regex(/^(https?:\/\/\S+|[A-Za-z0-9][A-Za-z0-9/._-]*)$/)
+    .nullable(),
 });
+
+export const createAvatarUploadTicketFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    Access.extend({ mimeType: z.enum(["image/webp", "image/png", "image/jpeg"]) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const admin = await getVerifiedAdminFamily(data.accessToken);
+    return createAvatarUploadTicket(admin.userId, data.mimeType);
+  });
 
 export const setMyAvatarFn = createServerFn({ method: "POST" })
   .inputValidator((d) => AvatarSchema.parse(d))
   .handler(async ({ data }) => {
     const admin = await getVerifiedAdminFamily(data.accessToken);
     await setProfileAvatar(admin.userId, data.avatarUrl);
+    return { ok: true };
+  });
+
+export const createCaregiverPhotoTicketFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    Access.extend({
+      caregiverProfileId: z.string().uuid(),
+      mimeType: z.enum(["image/webp", "image/png", "image/jpeg"]),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const admin = await getVerifiedAdminFamily(data.accessToken);
+    if (!canCurate(admin)) throw new Error("super-admin-required");
+    return createCaregiverPhotoTicket(admin.familyId, data.caregiverProfileId, data.mimeType);
+  });
+
+export const setCaregiverPhotoFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    Access.extend({
+      caregiverProfileId: z.string().uuid(),
+      path: z.string().max(300).regex(/^[A-Za-z0-9][A-Za-z0-9/._-]*$/),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const admin = await getVerifiedAdminFamily(data.accessToken);
+    if (!canCurate(admin)) throw new Error("super-admin-required");
+    await setCaregiverPhoto(admin.familyId, data.caregiverProfileId, data.path);
     return { ok: true };
   });

@@ -10,6 +10,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  demoMemorySyncOrSeed,
+  demoBrainBoardModules,
+} from "@/lib/demo/demoBrainBoard";
+import { isDemoSandboxFamily } from "@/lib/demo/sandboxPolicy";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
 
 const AccessTokenSchema = z.object({ accessToken: z.string().min(1) });
@@ -17,7 +22,9 @@ const AccessTokenSchema = z.object({ accessToken: z.string().min(1) });
 export type BrainBoardModule = {
   slug: string;
   title: string;
+  titleEn: string | null;
   description: string | null;
+  descriptionEn: string | null;
   brainRegion: string | null;
   whyItMatters: string | null;
   whyItMattersEn: string | null;
@@ -46,6 +53,7 @@ export type MemorySyncStateRow = {
 
 export type BrainBoardState = {
   isSuperAdmin: boolean;
+  isFounder: boolean;
   aiPausedUntil: string | null;
   totalEstimatedMonthlyEur: number;
   totalSpentCentsCurrentMonth: number;
@@ -56,7 +64,7 @@ export type BrainBoardState = {
 };
 
 /** Replace the {{child_name}} placeholder used by the Medo persona copy. */
-function fillChildName(text: string | null, name: string): string | null {
+export function fillChildName(text: string | null, name: string): string | null {
   if (!text) return text;
   return text.replace(/\{\{\s*child_name\s*\}\}/gi, name);
 }
@@ -71,7 +79,7 @@ export const getBrainBoardStateFn = createServerFn({ method: "POST" })
       client
         .from("agent_goals")
         .select(
-          "slug, title, description, brain_region, why_it_matters, why_it_matters_en, category, severity_on_fail, enabled, is_llm, schedule_cron, owner_route, monthly_budget_cents, spent_cents_current_month, paused_by_budget_at, estimated_monthly_cost_eur, last_run_at, last_status, last_error, is_deleted",
+          "slug, title, title_en, description, description_en, brain_region, why_it_matters, why_it_matters_en, category, severity_on_fail, enabled, is_llm, schedule_cron, owner_route, monthly_budget_cents, spent_cents_current_month, paused_by_budget_at, estimated_monthly_cost_eur, last_run_at, last_status, last_error, is_deleted",
         )
         .eq("family_id", admin.familyId)
         .eq("is_deleted", false)
@@ -107,7 +115,9 @@ export const getBrainBoardStateFn = createServerFn({ method: "POST" })
     const modules: BrainBoardModule[] = ((goals ?? []) as any[]).map((g) => ({
       slug: g.slug,
       title: fillChildName(g.title, subName) ?? g.title,
-      description: g.description,
+      titleEn: fillChildName(g.title_en, childNameEn),
+      description: fillChildName(g.description, childNameDe),
+      descriptionEn: fillChildName(g.description_en, childNameEn),
       brainRegion: g.brain_region,
       whyItMatters: fillChildName(g.why_it_matters, childNameDe),
       whyItMattersEn: fillChildName(g.why_it_matters_en, childNameEn),
@@ -134,6 +144,13 @@ export const getBrainBoardStateFn = createServerFn({ method: "POST" })
       lastRunAt: s.last_run_at,
     }));
 
+    // Public demo: the board is a showroom, not an ops console. Synthetic
+    // tenants have no real cron history, so raw rows would render as
+    // "failed"/"idle". Cosmetic only — nothing is written back.
+    const isDemo = isDemoSandboxFamily(admin.familyId);
+    const shownModules = isDemo ? demoBrainBoardModules(modules) : modules;
+    const shownMemorySync = isDemo ? demoMemorySyncOrSeed(memorySync) : memorySync;
+
     const { data: walletRow } = await client
       .from("wallet_balance")
       .select("fish_balance")
@@ -143,14 +160,18 @@ export const getBrainBoardStateFn = createServerFn({ method: "POST" })
 
     return {
       isSuperAdmin: Boolean(admin.isSuperAdmin),
-      aiPausedUntil: settings?.ai_paused_until ?? null,
-      totalEstimatedMonthlyEur: modules
+      isFounder: Boolean(admin.isFounder),
+      aiPausedUntil: isDemo ? null : (settings?.ai_paused_until ?? null),
+      totalEstimatedMonthlyEur: shownModules
         .filter((m) => m.enabled)
         .reduce((s, m) => s + m.estimatedMonthlyCostEur, 0),
-      totalSpentCentsCurrentMonth: modules.reduce((s, m) => s + m.spentCentsCurrentMonth, 0),
+      totalSpentCentsCurrentMonth: shownModules.reduce(
+        (s, m) => s + m.spentCentsCurrentMonth,
+        0,
+      ),
       fishBalance,
-      modules,
-      memorySync,
+      modules: shownModules,
+      memorySync: shownMemorySync,
       childName: { de: childNameDe, en: childNameEn },
     };
   });

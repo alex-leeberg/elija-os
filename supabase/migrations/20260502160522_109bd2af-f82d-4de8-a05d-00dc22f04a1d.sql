@@ -1,2 +1,0 @@
-ALTER TABLE public.locations DROP CONSTRAINT IF EXISTS locations_zone_check;
-ALTER TABLE public.locations ADD CONSTRAINT locations_zone_check CHECK (zone IN ('ground_floor','upstairs','basement','outside','vehicle','external','other'));

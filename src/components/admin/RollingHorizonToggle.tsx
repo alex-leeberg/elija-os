@@ -57,7 +57,7 @@ export function RollingHorizonToggle({
           <p className="text-sm font-semibold text-foreground">
             {t("settings:horizon.title")}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {t("settings:horizon.description")}
           </p>
         </div>
@@ -68,7 +68,7 @@ export function RollingHorizonToggle({
           aria-label={t("settings:horizon.ariaLabel")}
         />
       </div>
-      <p className="mt-3 text-[11px] uppercase tracking-wide text-muted-foreground/80">
+      <p className="mt-3 text-sm uppercase tracking-wide text-muted-foreground/80">
         {t("settings:horizon.intervalHint")}
       </p>
     </div>

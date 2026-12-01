@@ -9,13 +9,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Check, Copy, Smartphone, Zap } from "lucide-react";
 
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { LightDrawerCard, LightDrawerShell } from "@/components/ui/light-drawer";
 import { Button } from "@/components/ui/button";
 import {
   getAppleHealthIngestStatus,
@@ -44,7 +38,11 @@ function InlineCopyButton({ value, ariaLabel }: { value: string; ariaLabel: stri
       aria-label={ariaLabel}
       className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground active:scale-90 transition"
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? (
+        <Check className="h-3.5 w-3.5 text-emerald-500" />
+      ) : (
+        <Copy className="h-3.5 w-3.5" />
+      )}
     </button>
   );
 }
@@ -82,7 +80,7 @@ function CopyField({
         <div className="flex min-w-0 items-center gap-1">
           <p className="text-sm font-semibold text-foreground break-all">{label}</p>
           {copyableLabel ? (
-            <InlineCopyButton value={label} ariaLabel={t("settings:apple.copyHeaderName")} />
+            <InlineCopyButton value={label} ariaLabel={t("settings:appleHealth.copyHeaderName")} />
           ) : null}
         </div>
         <button
@@ -92,7 +90,7 @@ function CopyField({
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? t("settings:apple.copied") : t("settings:apple.copy")}
+          {copied ? t("settings:appleHealth.copied") : t("settings:appleHealth.copy")}
         </button>
       </div>
       {multiline ? (
@@ -124,27 +122,25 @@ function CredentialsBlock({
   secretLoading: boolean;
 }) {
   const { t } = useTranslation(["settings"]);
-  const secretValue = secretLoading
-    ? t("settings:apple.secretLoading")
-    : ingestSecret ?? "—";
+  const secretValue = secretLoading ? t("settings:appleHealth.secretLoading") : (ingestSecret ?? "—");
 
   return (
-    <div className="space-y-5 rounded-2xl border border-border bg-background p-4">
+    <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800">
       <h4 className="text-base font-semibold text-foreground">
-        {t("settings:apple.apiCredentials")}
+        {t("settings:appleHealth.apiCredentials")}
       </h4>
-      <CopyField label={t("settings:apple.url")} value={ingestUrl} />
+      <CopyField label={t("settings:appleHealth.url")} value={ingestUrl} />
 
       {!secretLoading && !secretConfigured ? (
         <div
           role="alert"
-          className="flex gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-400/60 dark:bg-amber-950/60 dark:text-amber-100"
+          className="flex gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-amber-900"
         >
-          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" />
           <div>
-            <p className="text-sm font-bold">{t("settings:apple.secretNotConfiguredTitle")}</p>
+            <p className="text-sm font-bold">{t("settings:appleHealth.secretNotConfiguredTitle")}</p>
             <p className="mt-1 text-sm leading-relaxed">
-              {t("settings:apple.secretNotConfiguredBody")}
+              {t("settings:appleHealth.secretNotConfiguredBody")}
             </p>
           </div>
         </div>
@@ -156,7 +152,7 @@ function CredentialsBlock({
         copyableLabel
         disabled={!ingestSecret}
       />
-      <p className="text-sm text-muted-foreground -mt-3">{t("settings:apple.secretHint")}</p>
+      <p className="text-sm text-muted-foreground -mt-3">{t("settings:appleHealth.secretHint")}</p>
 
       <CopyField
         label="x-family-token"
@@ -165,8 +161,8 @@ function CredentialsBlock({
         disabled={!token}
       />
 
-      <CopyField label={t("settings:apple.bodyTemplate")} value={samplePayload} multiline />
-      <p className="text-sm text-muted-foreground -mt-2">{t("settings:apple.supportedKeys")}</p>
+      <CopyField label={t("settings:appleHealth.bodyTemplate")} value={samplePayload} multiline />
+      <p className="text-sm text-muted-foreground -mt-2">{t("settings:appleHealth.supportedKeys")}</p>
     </div>
   );
 }
@@ -227,10 +223,10 @@ export function AppleHealthIngestSection({ getAccessToken, isAdmin }: Props) {
       const r = await rotate({ data: { accessToken: tk } });
       setToken(r.token);
       setSetAt(r.setAt);
-      setMessage(t("settings:apple.rotated"));
+      setMessage(t("settings:appleHealth.rotated"));
       setStatus("idle");
     } catch {
-      setMessage(t("settings:apple.rotateFailed"));
+      setMessage(t("settings:appleHealth.rotateFailed"));
       setStatus("error");
     }
   }
@@ -253,7 +249,7 @@ export function AppleHealthIngestSection({ getAccessToken, isAdmin }: Props) {
   );
 
   const primarySteps = [1, 2, 3, 4, 5, 6, 7].map((n) =>
-    t(`settings:apple.primaryStep${n}` as const),
+    t(`settings:appleHealth.primaryStep${n}` as const),
   );
 
   const credentialsProps = {
@@ -266,41 +262,27 @@ export function AppleHealthIngestSection({ getAccessToken, isAdmin }: Props) {
   };
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 text-card-foreground">
-      <h3 className="text-2xl font-semibold tracking-normal">{t("settings:apple.title")}</h3>
-      <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-        {t("settings:apple.description")}
-      </p>
+    <>
+      <LightDrawerCard eyebrow={t("settings:appleHealth.whatTitle")}>
+        <p className="text-lg leading-relaxed text-slate-800">{t("settings:appleHealth.whatBody")}</p>
+        <p className="mt-3 text-base leading-relaxed text-slate-700">{t("settings:appleHealth.description")}</p>
+      </LightDrawerCard>
 
-      <div
-        role="alert"
-        className="mt-5 flex gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-400/60 dark:bg-amber-950/60 dark:text-amber-100"
-      >
-        <AlertTriangle className="h-6 w-6 shrink-0 text-amber-700 dark:text-amber-300" />
-        <div>
-          <p className="text-base font-bold">{t("settings:apple.disclaimerTitle")}</p>
-          <p className="mt-1 text-base leading-relaxed">{t("settings:apple.disclaimer")}</p>
-        </div>
-      </div>
-
-      <div className="mt-6 rounded-2xl border border-border bg-background p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-muted-foreground">
-              {t("settings:apple.tokenLabel")}
-            </p>
+      <LightDrawerCard eyebrow={t("settings:appleHealth.step1Title")}>
+        <p className="text-base leading-relaxed text-slate-700">{t("settings:appleHealth.step1Body")}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-700">{t("settings:appleHealth.tokenLabel")}</p>
             {token ? (
-              <code className="mt-1 block break-all rounded-md bg-muted px-2 py-1 font-mono text-sm">
+              <code className="mt-1 block break-all rounded-md bg-slate-100 px-2 py-1 font-mono text-sm text-slate-900">
                 {token}
               </code>
             ) : (
-              <p className="mt-1 text-base text-muted-foreground">
-                {t("settings:apple.notConfigured")}
-              </p>
+              <p className="mt-1 text-base text-slate-700">{t("settings:appleHealth.notConfigured")}</p>
             )}
             {setAt ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("settings:apple.lastRotated", { date: new Date(setAt).toLocaleString() })}
+              <p className="mt-1 text-sm text-slate-600">
+                {t("settings:appleHealth.lastRotated", { date: new Date(setAt).toLocaleString() })}
               </p>
             ) : null}
           </div>
@@ -310,111 +292,109 @@ export function AppleHealthIngestSection({ getAccessToken, isAdmin }: Props) {
             disabled={!isAdmin || status === "saving" || status === "loading"}
             className="h-11 rounded-full px-5 text-base"
           >
-            {token ? t("settings:apple.rotate") : t("settings:apple.generate")}
+            {token ? t("settings:appleHealth.rotate") : t("settings:appleHealth.generate")}
           </Button>
         </div>
         {message ? (
-          <p className={`mt-3 text-sm ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
-            {message}
-          </p>
+          <p className={`mt-3 text-sm ${status === "error" ? "text-destructive" : "text-slate-700"}`}>{message}</p>
         ) : null}
+      </LightDrawerCard>
+
+      <LightDrawerCard eyebrow={t("settings:appleHealth.step2Title")}>
+        <p className="text-base leading-relaxed text-slate-700">{t("settings:appleHealth.step2Body")}</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setHaeOpen(true)}
+            className="focus-ring flex flex-col items-start gap-2 rounded-2xl border-2 border-emerald-500/40 bg-emerald-50 p-4 text-left transition hover:border-emerald-500/70 active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-2">
+              <Zap className="h-6 w-6 text-emerald-600" aria-hidden />
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                {t("settings:appleHealth.primaryBadge")}
+              </span>
+            </span>
+            <span className="text-lg font-bold text-slate-900">{t("settings:appleHealth.setupHaeButton")}</span>
+            <span className="text-sm text-slate-700">{t("settings:appleHealth.primaryIntro")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShortcutOpen(true)}
+            className="focus-ring flex flex-col items-start gap-2 rounded-2xl border-2 border-sky-500/40 bg-sky-50 p-4 text-left transition hover:border-sky-500/70 active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-2">
+              <Smartphone className="h-6 w-6 text-sky-600" aria-hidden />
+              <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-sky-800">
+                {t("settings:appleHealth.backupBadge")}
+              </span>
+            </span>
+            <span className="text-lg font-bold text-slate-900">{t("settings:appleHealth.setupShortcutsButton")}</span>
+            <span className="text-sm text-slate-700">{t("settings:appleHealth.backupIntro")}</span>
+          </button>
+        </div>
+      </LightDrawerCard>
+
+      <LightDrawerCard>
+        <details>
+          <summary className="focus-ring cursor-pointer text-lg font-semibold text-slate-900">
+            {t("settings:appleHealth.techTitle")}
+          </summary>
+          <p className="mt-2 text-base text-slate-700">{t("settings:appleHealth.techBody")}</p>
+          <div className="mt-4">
+            <CredentialsBlock {...credentialsProps} />
+          </div>
+        </details>
+      </LightDrawerCard>
+
+      <div role="note" className="flex gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900">
+        <AlertTriangle className="h-6 w-6 shrink-0 text-amber-700" aria-hidden />
+        <div>
+          <p className="text-base font-bold">{t("settings:appleHealth.disclaimerTitle")}</p>
+          <p className="mt-1 text-base leading-relaxed">{t("settings:appleHealth.disclaimer")}</p>
+        </div>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={() => setHaeOpen(true)}
-          className="group flex flex-col items-start gap-2 rounded-2xl border-2 border-emerald-500/40 bg-emerald-500/10 p-5 text-left transition hover:border-emerald-500/70 hover:bg-emerald-500/15 active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-2">
-            <Zap className="h-6 w-6 text-emerald-500" />
-            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-              Primary
-            </span>
-          </div>
-          <p className="text-lg font-bold text-foreground">
-            {t("settings:apple.setupHaeButton")}
-          </p>
-          <p className="text-sm text-muted-foreground">{t("settings:apple.primaryIntro")}</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShortcutOpen(true)}
-          className="group flex flex-col items-start gap-2 rounded-2xl border-2 border-sky-500/40 bg-sky-500/10 p-5 text-left transition hover:border-sky-500/70 hover:bg-sky-500/15 active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-2">
-            <Smartphone className="h-6 w-6 text-sky-500" />
-            <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-              Backup
-            </span>
-          </div>
-          <p className="text-lg font-bold text-foreground">
-            {t("settings:apple.setupShortcutsButton")}
-          </p>
-          <p className="text-sm text-muted-foreground">{t("settings:apple.backupIntro")}</p>
-        </button>
-      </div>
-
-      <div className="mt-6">
+      <LightDrawerShell
+        nested
+        hue="green"
+        icon={Zap}
+        open={haeOpen}
+        onOpenChange={setHaeOpen}
+        title={t("settings:appleHealth.primaryTitle")}
+        description={t("settings:appleHealth.primaryIntro")}
+      >
+        <LightDrawerCard>
+          <ol className="space-y-3">
+            {primarySteps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                  {i + 1}
+                </span>
+                <p className="text-base leading-relaxed text-slate-800">{s}</p>
+              </li>
+            ))}
+          </ol>
+        </LightDrawerCard>
         <CredentialsBlock {...credentialsProps} />
-      </div>
+      </LightDrawerShell>
 
-      <Drawer open={haeOpen} onOpenChange={setHaeOpen}>
-        <DrawerContent className="max-h-[88vh]">
-          <DrawerHeader className="text-left">
-            <DrawerTitle className="text-xl">{t("settings:apple.primaryTitle")}</DrawerTitle>
-            <DrawerDescription className="text-base">
-              {t("settings:apple.primaryIntro")}
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="space-y-6 overflow-y-auto px-4 pb-8 sm:px-6">
-            <ol className="space-y-3">
-              {primarySteps.map((s, i) => (
-                <li key={i} className="flex gap-3 rounded-xl border border-border bg-card p-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                    {i + 1}
-                  </span>
-                  <p className="text-base leading-relaxed text-foreground">{s}</p>
-                </li>
-              ))}
-            </ol>
-            <CredentialsBlock {...credentialsProps} />
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      <Drawer open={shortcutOpen} onOpenChange={setShortcutOpen}>
-        <DrawerContent className="max-h-[88vh]">
-          <DrawerHeader className="text-left">
-            <DrawerTitle className="text-xl">{t("settings:apple.backupTitle")}</DrawerTitle>
-            <DrawerDescription className="text-base">
-              {t("settings:apple.backupIntro")}
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="space-y-6 overflow-y-auto px-4 pb-8 sm:px-6">
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-base font-bold text-foreground">
-                  {t("settings:apple.shortcutPushTitle")}
-                </p>
-                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-                  {t("settings:apple.shortcutPushSteps")}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-base font-bold text-foreground">
-                  {t("settings:apple.shortcutHourlyTitle")}
-                </p>
-                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-                  {t("settings:apple.shortcutHourlySteps")}
-                </p>
-              </div>
-            </div>
-            <CredentialsBlock {...credentialsProps} />
-          </div>
-        </DrawerContent>
-      </Drawer>
-    </div>
+      <LightDrawerShell
+        nested
+        hue="blue"
+        icon={Smartphone}
+        open={shortcutOpen}
+        onOpenChange={setShortcutOpen}
+        title={t("settings:appleHealth.backupTitle")}
+        description={t("settings:appleHealth.backupIntro")}
+      >
+        <LightDrawerCard eyebrow={t("settings:appleHealth.shortcutPushTitle")}>
+          <p className="text-base leading-relaxed text-slate-800">{t("settings:appleHealth.shortcutPushSteps")}</p>
+        </LightDrawerCard>
+        <LightDrawerCard eyebrow={t("settings:appleHealth.shortcutHourlyTitle")}>
+          <p className="text-base leading-relaxed text-slate-800">{t("settings:appleHealth.shortcutHourlySteps")}</p>
+        </LightDrawerCard>
+        <CredentialsBlock {...credentialsProps} />
+      </LightDrawerShell>
+    </>
   );
 }

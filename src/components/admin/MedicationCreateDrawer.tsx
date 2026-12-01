@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NumberDrawerField } from "@/components/ui/number-drawer-field";
 import { createFamilyMedicationTypeFn } from "@/server/medicationTypes.functions";
+import { SmartInput } from "@/components/ui/smart-input";
 
 /**
  * Phase 4 — Create a new per-family medication type. Stored in
@@ -102,7 +103,7 @@ export function MedicationCreateDrawer({
           <div className="flex flex-col gap-4 px-4 pb-2">
             <div className="flex items-end gap-3">
               <div className="flex flex-col gap-2">
-                <Label className="text-xs font-semibold text-muted-foreground">
+                <Label className="text-sm font-semibold text-muted-foreground">
                   {t("history:medication.create.iconLabel")}
                 </Label>
                 <IconPickerDrawer
@@ -114,14 +115,14 @@ export function MedicationCreateDrawer({
               <div className="flex flex-1 flex-col gap-2">
                 <Label
                   htmlFor="med-name"
-                  className="text-xs font-semibold text-muted-foreground"
+                  className="text-sm font-semibold text-muted-foreground"
                 >
                   {t("history:medication.create.nameLabel")}
                 </Label>
-                <Input
+                <SmartInput
                   id="med-name"
                   value={label}
-                  onChange={(e) => setLabel(e.target.value)}
+                  onChange={setLabel}
                   placeholder={t("history:medication.create.namePlaceholder")}
                   maxLength={80}
                 />
@@ -130,7 +131,7 @@ export function MedicationCreateDrawer({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">
-                <Label className="text-xs font-semibold text-muted-foreground">
+                <Label className="text-sm font-semibold text-muted-foreground">
                   {t("history:medication.create.doseLabel")}
                 </Label>
                 <NumberDrawerField
@@ -149,14 +150,14 @@ export function MedicationCreateDrawer({
               <div className="flex flex-col gap-2">
                 <Label
                   htmlFor="med-unit"
-                  className="text-xs font-semibold text-muted-foreground"
+                  className="text-sm font-semibold text-muted-foreground"
                 >
                   {t("history:medication.create.unitLabel")}
                 </Label>
-                <Input
+                <SmartInput
                   id="med-unit"
                   value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
+                  onChange={setUnit}
                   placeholder="mg / ml / IU"
                   maxLength={20}
                 />

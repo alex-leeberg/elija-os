@@ -9,76 +9,46 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TalkerRouteImport } from './routes/talker'
-import { Route as PlannerRouteImport } from './routes/planner'
-import { Route as MemoryRouteImport } from './routes/memory'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MemoryRouteImport } from './routes/memory'
+import { Route as OnlineTimerRouteImport } from './routes/online-timer'
+import { Route as PlannerRouteImport } from './routes/planner'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SanduhrRouteImport } from './routes/sanduhr'
+import { Route as TimerRouteImport } from './routes/timer'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminTimelineRouteImport } from './routes/admin.timeline'
-import { Route as AdminTemplatesRouteImport } from './routes/admin.templates'
-import { Route as AdminSymbolsRouteImport } from './routes/admin.symbols'
-import { Route as AdminSomatogramRouteImport } from './routes/admin.somatogram'
-import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as AdminQueueRouteImport } from './routes/admin.queue'
-import { Route as AdminNutritionRouteImport } from './routes/admin.nutrition'
-import { Route as AdminLogbookRouteImport } from './routes/admin.logbook'
-import { Route as AdminLiveRouteImport } from './routes/admin.live'
-import { Route as AdminHistoryRouteImport } from './routes/admin.history'
-import { Route as AdminDocumentsRouteImport } from './routes/admin.documents'
 import { Route as AdminBearRouteImport } from './routes/admin.bear'
+import { Route as AdminBrainRouteImport } from './routes/admin.brain'
+import { Route as AdminDocumentsRouteImport } from './routes/admin.documents'
+import { Route as AdminHistoryRouteImport } from './routes/admin.history'
+import { Route as AdminLiveRouteImport } from './routes/admin.live'
+import { Route as AdminLogbookRouteImport } from './routes/admin.logbook'
+import { Route as AdminNutritionRouteImport } from './routes/admin.nutrition'
+import { Route as AdminPlanRouteImport } from './routes/admin.plan'
+import { Route as AdminQueueRouteImport } from './routes/admin.queue'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSomatogramRouteImport } from './routes/admin.somatogram'
+import { Route as AdminSymbolsRouteImport } from './routes/admin.symbols'
+import { Route as AdminTemplatesRouteImport } from './routes/admin.templates'
+import { Route as AdminTimelineRouteImport } from './routes/admin.timeline'
+import { Route as AdminPlanIndexRouteImport } from './routes/admin.plan.index'
+import { Route as AdminPlanDayRouteImport } from './routes/admin.plan.day'
+import { Route as AdminPlanTemplatesRouteImport } from './routes/admin.plan.templates'
 import { Route as ApiSymbolAssetSplatRouteImport } from './routes/api/symbol-asset.$'
-import { Route as ApiPublicSmsInboundRouteImport } from './routes/api/public/sms-inbound'
-import { Route as ApiPublicIngestAppleHealthRouteImport } from './routes/api/public/ingest/apple-health'
-import { Route as ApiPublicDevSeedTestParentRouteImport } from './routes/api/public/dev/seed-test-parent'
-import { Route as ApiPublicDebugBiometricSmokeRouteImport } from './routes/api/public/debug/biometric-smoke'
-import { Route as ApiPublicCronWatchdogRouteImport } from './routes/api/public/cron/watchdog'
-import { Route as ApiPublicCronTrustedHumanFailoverRouteImport } from './routes/api/public/cron/trusted-human-failover'
-import { Route as ApiPublicCronStaleMetricNudgesRouteImport } from './routes/api/public/cron/stale-metric-nudges'
-import { Route as ApiPublicCronSpecialInterestInfusionRouteImport } from './routes/api/public/cron/special-interest-infusion'
-import { Route as ApiPublicCronSocialGraphMemoryRouteImport } from './routes/api/public/cron/social-graph-memory'
-import { Route as ApiPublicCronSleepGuardianRouteImport } from './routes/api/public/cron/sleep-guardian'
-import { Route as ApiPublicCronSensoryProtectionRouteImport } from './routes/api/public/cron/sensory-protection'
-import { Route as ApiPublicCronRollingHorizonRouteImport } from './routes/api/public/cron/rolling-horizon'
-import { Route as ApiPublicCronRemindersRouteImport } from './routes/api/public/cron/reminders'
-import { Route as ApiPublicCronProactivePrepRouteImport } from './routes/api/public/cron/proactive-prep'
-import { Route as ApiPublicCronOfflineSnapshotFreshnessRouteImport } from './routes/api/public/cron/offline-snapshot-freshness'
-import { Route as ApiPublicCronMissedPulseEscalationRouteImport } from './routes/api/public/cron/missed-pulse-escalation'
-import { Route as ApiPublicCronLinguisticMirrorRouteImport } from './routes/api/public/cron/linguistic-mirror'
-import { Route as ApiPublicCronKidUiNudgesRouteImport } from './routes/api/public/cron/kid-ui-nudges'
-import { Route as ApiPublicCronHolidaySyncRouteImport } from './routes/api/public/cron/holiday-sync'
-import { Route as ApiPublicCronHealthMonitorSpo2RouteImport } from './routes/api/public/cron/health-monitor-spo2'
-import { Route as ApiPublicCronHealthMonitorSleepRouteImport } from './routes/api/public/cron/health-monitor-sleep'
-import { Route as ApiPublicCronHealthMonitorRouteImport } from './routes/api/public/cron/health-monitor'
-import { Route as ApiPublicCronExecutiveScaffoldRouteImport } from './routes/api/public/cron/executive-scaffold'
-import { Route as ApiPublicCronEscalateUnackRouteImport } from './routes/api/public/cron/escalate-unack'
-import { Route as ApiPublicCronDrivePollRouteImport } from './routes/api/public/cron/drive-poll'
-import { Route as ApiPublicCronDayRolloverRouteImport } from './routes/api/public/cron/day-rollover'
-import { Route as ApiPublicCronDailyRemindersRouteImport } from './routes/api/public/cron/daily-reminders'
-import { Route as ApiPublicCronCounterfactualReviewRouteImport } from './routes/api/public/cron/counterfactual-review'
-import { Route as ApiPublicCronBuildMemoryRouteImport } from './routes/api/public/cron/build-memory'
-import { Route as ApiPublicCronBrainRulesLearnerRouteImport } from './routes/api/public/cron/brain-rules-learner'
-import { Route as ApiPublicCronBackupStorageRouteImport } from './routes/api/public/cron/backup-storage'
-import { Route as ApiPublicCronBackupDbFreshnessRouteImport } from './routes/api/public/cron/backup-db-freshness'
-import { Route as ApiPublicCronBackupDbRouteImport } from './routes/api/public/cron/backup-db'
-import { Route as ApiPublicCronBackfillHealthMemoryRouteImport } from './routes/api/public/cron/backfill-health-memory'
-import { Route as ApiPublicCronAgentRcaRouteImport } from './routes/api/public/cron/agent-rca'
-import { Route as ApiPublicCronAdaptiveReplanningRouteImport } from './routes/api/public/cron/adaptive-replanning'
 import { Route as ApiPublicAgentThinkRouteImport } from './routes/api/public/agent/think'
+import { Route as ApiPublicCronDailyRemindersRouteImport } from './routes/api/public/cron/daily-reminders'
+import { Route as ApiPublicCronDayRolloverRouteImport } from './routes/api/public/cron/day-rollover'
+import { Route as ApiPublicCronProactivePrepRouteImport } from './routes/api/public/cron/proactive-prep'
+import { Route as ApiPublicCronRemindersRouteImport } from './routes/api/public/cron/reminders'
+import { Route as ApiPublicCronRollingHorizonRouteImport } from './routes/api/public/cron/rolling-horizon'
+import { Route as ApiPublicCronSymbolBatchRouteImport } from './routes/api/public/cron/symbol-batch'
 
-const TalkerRoute = TalkerRouteImport.update({
-  id: '/talker',
-  path: '/talker',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlannerRoute = PlannerRouteImport.update({
-  id: '/planner',
-  path: '/planner',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MemoryRoute = MemoryRouteImport.update({
-  id: '/memory',
-  path: '/memory',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -86,9 +56,44 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoryRoute = MemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineTimerRoute = OnlineTimerRouteImport.update({
+  id: '/online-timer',
+  path: '/online-timer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlannerRoute = PlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SanduhrRoute = SanduhrRouteImport.update({
+  id: '/sanduhr',
+  path: '/sanduhr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimerRoute = TimerRouteImport.update({
+  id: '/timer',
+  path: '/timer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -96,54 +101,14 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminTimelineRoute = AdminTimelineRouteImport.update({
-  id: '/timeline',
-  path: '/timeline',
+const AdminBearRoute = AdminBearRouteImport.update({
+  id: '/bear',
+  path: '/bear',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminTemplatesRoute = AdminTemplatesRouteImport.update({
-  id: '/templates',
-  path: '/templates',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSymbolsRoute = AdminSymbolsRouteImport.update({
-  id: '/symbols',
-  path: '/symbols',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSomatogramRoute = AdminSomatogramRouteImport.update({
-  id: '/somatogram',
-  path: '/somatogram',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminQueueRoute = AdminQueueRouteImport.update({
-  id: '/queue',
-  path: '/queue',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminNutritionRoute = AdminNutritionRouteImport.update({
-  id: '/nutrition',
-  path: '/nutrition',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminLogbookRoute = AdminLogbookRouteImport.update({
-  id: '/logbook',
-  path: '/logbook',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminLiveRoute = AdminLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminHistoryRoute = AdminHistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
+const AdminBrainRoute = AdminBrainRouteImport.update({
+  id: '/brain',
+  path: '/brain',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminDocumentsRoute = AdminDocumentsRouteImport.update({
@@ -151,84 +116,102 @@ const AdminDocumentsRoute = AdminDocumentsRouteImport.update({
   path: '/documents',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminBearRoute = AdminBearRouteImport.update({
-  id: '/bear',
-  path: '/bear',
+const AdminHistoryRoute = AdminHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminLiveRoute = AdminLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLogbookRoute = AdminLogbookRouteImport.update({
+  id: '/logbook',
+  path: '/logbook',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNutritionRoute = AdminNutritionRouteImport.update({
+  id: '/nutrition',
+  path: '/nutrition',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlanRoute = AdminPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminQueueRoute = AdminQueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSomatogramRoute = AdminSomatogramRouteImport.update({
+  id: '/somatogram',
+  path: '/somatogram',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSymbolsRoute = AdminSymbolsRouteImport.update({
+  id: '/symbols',
+  path: '/symbols',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTemplatesRoute = AdminTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTimelineRoute = AdminTimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlanIndexRoute = AdminPlanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminPlanRoute,
+} as any)
+const AdminPlanDayRoute = AdminPlanDayRouteImport.update({
+  id: '/day',
+  path: '/day',
+  getParentRoute: () => AdminPlanRoute,
+} as any)
+const AdminPlanTemplatesRoute = AdminPlanTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AdminPlanRoute,
 } as any)
 const ApiSymbolAssetSplatRoute = ApiSymbolAssetSplatRouteImport.update({
   id: '/api/symbol-asset/$',
   path: '/api/symbol-asset/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicSmsInboundRoute = ApiPublicSmsInboundRouteImport.update({
-  id: '/api/public/sms-inbound',
-  path: '/api/public/sms-inbound',
+const ApiPublicAgentThinkRoute = ApiPublicAgentThinkRouteImport.update({
+  id: '/api/public/agent/think',
+  path: '/api/public/agent/think',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicIngestAppleHealthRoute =
-  ApiPublicIngestAppleHealthRouteImport.update({
-    id: '/api/public/ingest/apple-health',
-    path: '/api/public/ingest/apple-health',
+const ApiPublicCronDailyRemindersRoute =
+  ApiPublicCronDailyRemindersRouteImport.update({
+    id: '/api/public/cron/daily-reminders',
+    path: '/api/public/cron/daily-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicDevSeedTestParentRoute =
-  ApiPublicDevSeedTestParentRouteImport.update({
-    id: '/api/public/dev/seed-test-parent',
-    path: '/api/public/dev/seed-test-parent',
+const ApiPublicCronDayRolloverRoute =
+  ApiPublicCronDayRolloverRouteImport.update({
+    id: '/api/public/cron/day-rollover',
+    path: '/api/public/cron/day-rollover',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicDebugBiometricSmokeRoute =
-  ApiPublicDebugBiometricSmokeRouteImport.update({
-    id: '/api/public/debug/biometric-smoke',
-    path: '/api/public/debug/biometric-smoke',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronWatchdogRoute = ApiPublicCronWatchdogRouteImport.update({
-  id: '/api/public/cron/watchdog',
-  path: '/api/public/cron/watchdog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicCronTrustedHumanFailoverRoute =
-  ApiPublicCronTrustedHumanFailoverRouteImport.update({
-    id: '/api/public/cron/trusted-human-failover',
-    path: '/api/public/cron/trusted-human-failover',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronStaleMetricNudgesRoute =
-  ApiPublicCronStaleMetricNudgesRouteImport.update({
-    id: '/api/public/cron/stale-metric-nudges',
-    path: '/api/public/cron/stale-metric-nudges',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronSpecialInterestInfusionRoute =
-  ApiPublicCronSpecialInterestInfusionRouteImport.update({
-    id: '/api/public/cron/special-interest-infusion',
-    path: '/api/public/cron/special-interest-infusion',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronSocialGraphMemoryRoute =
-  ApiPublicCronSocialGraphMemoryRouteImport.update({
-    id: '/api/public/cron/social-graph-memory',
-    path: '/api/public/cron/social-graph-memory',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronSleepGuardianRoute =
-  ApiPublicCronSleepGuardianRouteImport.update({
-    id: '/api/public/cron/sleep-guardian',
-    path: '/api/public/cron/sleep-guardian',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronSensoryProtectionRoute =
-  ApiPublicCronSensoryProtectionRouteImport.update({
-    id: '/api/public/cron/sensory-protection',
-    path: '/api/public/cron/sensory-protection',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronRollingHorizonRoute =
-  ApiPublicCronRollingHorizonRouteImport.update({
-    id: '/api/public/cron/rolling-horizon',
-    path: '/api/public/cron/rolling-horizon',
+const ApiPublicCronProactivePrepRoute =
+  ApiPublicCronProactivePrepRouteImport.update({
+    id: '/api/public/cron/proactive-prep',
+    path: '/api/public/cron/proactive-prep',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicCronRemindersRoute = ApiPublicCronRemindersRouteImport.update({
@@ -236,159 +219,38 @@ const ApiPublicCronRemindersRoute = ApiPublicCronRemindersRouteImport.update({
   path: '/api/public/cron/reminders',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicCronProactivePrepRoute =
-  ApiPublicCronProactivePrepRouteImport.update({
-    id: '/api/public/cron/proactive-prep',
-    path: '/api/public/cron/proactive-prep',
+const ApiPublicCronRollingHorizonRoute =
+  ApiPublicCronRollingHorizonRouteImport.update({
+    id: '/api/public/cron/rolling-horizon',
+    path: '/api/public/cron/rolling-horizon',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronOfflineSnapshotFreshnessRoute =
-  ApiPublicCronOfflineSnapshotFreshnessRouteImport.update({
-    id: '/api/public/cron/offline-snapshot-freshness',
-    path: '/api/public/cron/offline-snapshot-freshness',
+const ApiPublicCronSymbolBatchRoute =
+  ApiPublicCronSymbolBatchRouteImport.update({
+    id: '/api/public/cron/symbol-batch',
+    path: '/api/public/cron/symbol-batch',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronMissedPulseEscalationRoute =
-  ApiPublicCronMissedPulseEscalationRouteImport.update({
-    id: '/api/public/cron/missed-pulse-escalation',
-    path: '/api/public/cron/missed-pulse-escalation',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronLinguisticMirrorRoute =
-  ApiPublicCronLinguisticMirrorRouteImport.update({
-    id: '/api/public/cron/linguistic-mirror',
-    path: '/api/public/cron/linguistic-mirror',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronKidUiNudgesRoute =
-  ApiPublicCronKidUiNudgesRouteImport.update({
-    id: '/api/public/cron/kid-ui-nudges',
-    path: '/api/public/cron/kid-ui-nudges',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronHolidaySyncRoute =
-  ApiPublicCronHolidaySyncRouteImport.update({
-    id: '/api/public/cron/holiday-sync',
-    path: '/api/public/cron/holiday-sync',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronHealthMonitorSpo2Route =
-  ApiPublicCronHealthMonitorSpo2RouteImport.update({
-    id: '/api/public/cron/health-monitor-spo2',
-    path: '/api/public/cron/health-monitor-spo2',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronHealthMonitorSleepRoute =
-  ApiPublicCronHealthMonitorSleepRouteImport.update({
-    id: '/api/public/cron/health-monitor-sleep',
-    path: '/api/public/cron/health-monitor-sleep',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronHealthMonitorRoute =
-  ApiPublicCronHealthMonitorRouteImport.update({
-    id: '/api/public/cron/health-monitor',
-    path: '/api/public/cron/health-monitor',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronExecutiveScaffoldRoute =
-  ApiPublicCronExecutiveScaffoldRouteImport.update({
-    id: '/api/public/cron/executive-scaffold',
-    path: '/api/public/cron/executive-scaffold',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronEscalateUnackRoute =
-  ApiPublicCronEscalateUnackRouteImport.update({
-    id: '/api/public/cron/escalate-unack',
-    path: '/api/public/cron/escalate-unack',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronDrivePollRoute = ApiPublicCronDrivePollRouteImport.update({
-  id: '/api/public/cron/drive-poll',
-  path: '/api/public/cron/drive-poll',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicCronDayRolloverRoute =
-  ApiPublicCronDayRolloverRouteImport.update({
-    id: '/api/public/cron/day-rollover',
-    path: '/api/public/cron/day-rollover',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronDailyRemindersRoute =
-  ApiPublicCronDailyRemindersRouteImport.update({
-    id: '/api/public/cron/daily-reminders',
-    path: '/api/public/cron/daily-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronCounterfactualReviewRoute =
-  ApiPublicCronCounterfactualReviewRouteImport.update({
-    id: '/api/public/cron/counterfactual-review',
-    path: '/api/public/cron/counterfactual-review',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronBuildMemoryRoute =
-  ApiPublicCronBuildMemoryRouteImport.update({
-    id: '/api/public/cron/build-memory',
-    path: '/api/public/cron/build-memory',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronBrainRulesLearnerRoute =
-  ApiPublicCronBrainRulesLearnerRouteImport.update({
-    id: '/api/public/cron/brain-rules-learner',
-    path: '/api/public/cron/brain-rules-learner',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronBackupStorageRoute =
-  ApiPublicCronBackupStorageRouteImport.update({
-    id: '/api/public/cron/backup-storage',
-    path: '/api/public/cron/backup-storage',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronBackupDbFreshnessRoute =
-  ApiPublicCronBackupDbFreshnessRouteImport.update({
-    id: '/api/public/cron/backup-db-freshness',
-    path: '/api/public/cron/backup-db-freshness',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronBackupDbRoute = ApiPublicCronBackupDbRouteImport.update({
-  id: '/api/public/cron/backup-db',
-  path: '/api/public/cron/backup-db',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicCronBackfillHealthMemoryRoute =
-  ApiPublicCronBackfillHealthMemoryRouteImport.update({
-    id: '/api/public/cron/backfill-health-memory',
-    path: '/api/public/cron/backfill-health-memory',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicCronAgentRcaRoute = ApiPublicCronAgentRcaRouteImport.update({
-  id: '/api/public/cron/agent-rca',
-  path: '/api/public/cron/agent-rca',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicCronAdaptiveReplanningRoute =
-  ApiPublicCronAdaptiveReplanningRouteImport.update({
-    id: '/api/public/cron/adaptive-replanning',
-    path: '/api/public/cron/adaptive-replanning',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicAgentThinkRoute = ApiPublicAgentThinkRouteImport.update({
-  id: '/api/public/agent/think',
-  path: '/api/public/agent/think',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/login': typeof LoginRoute
   '/memory': typeof MemoryRoute
+  '/online-timer': typeof OnlineTimerRoute
   '/planner': typeof PlannerRoute
-  '/talker': typeof TalkerRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sanduhr': typeof SanduhrRoute
+  '/timer': typeof TimerRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/bear': typeof AdminBearRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/live': typeof AdminLiveRoute
   '/admin/logbook': typeof AdminLogbookRoute
   '/admin/nutrition': typeof AdminNutritionRoute
+  '/admin/plan': typeof AdminPlanRouteWithChildren
   '/admin/queue': typeof AdminQueueRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/somatogram': typeof AdminSomatogramRoute
@@ -396,51 +258,30 @@ export interface FileRoutesByFullPath {
   '/admin/templates': typeof AdminTemplatesRoute
   '/admin/timeline': typeof AdminTimelineRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/sms-inbound': typeof ApiPublicSmsInboundRoute
+  '/admin/plan/day': typeof AdminPlanDayRoute
+  '/admin/plan/templates': typeof AdminPlanTemplatesRoute
   '/api/symbol-asset/$': typeof ApiSymbolAssetSplatRoute
+  '/admin/plan/': typeof AdminPlanIndexRoute
   '/api/public/agent/think': typeof ApiPublicAgentThinkRoute
-  '/api/public/cron/adaptive-replanning': typeof ApiPublicCronAdaptiveReplanningRoute
-  '/api/public/cron/agent-rca': typeof ApiPublicCronAgentRcaRoute
-  '/api/public/cron/backfill-health-memory': typeof ApiPublicCronBackfillHealthMemoryRoute
-  '/api/public/cron/backup-db': typeof ApiPublicCronBackupDbRoute
-  '/api/public/cron/backup-db-freshness': typeof ApiPublicCronBackupDbFreshnessRoute
-  '/api/public/cron/backup-storage': typeof ApiPublicCronBackupStorageRoute
-  '/api/public/cron/brain-rules-learner': typeof ApiPublicCronBrainRulesLearnerRoute
-  '/api/public/cron/build-memory': typeof ApiPublicCronBuildMemoryRoute
-  '/api/public/cron/counterfactual-review': typeof ApiPublicCronCounterfactualReviewRoute
   '/api/public/cron/daily-reminders': typeof ApiPublicCronDailyRemindersRoute
   '/api/public/cron/day-rollover': typeof ApiPublicCronDayRolloverRoute
-  '/api/public/cron/drive-poll': typeof ApiPublicCronDrivePollRoute
-  '/api/public/cron/escalate-unack': typeof ApiPublicCronEscalateUnackRoute
-  '/api/public/cron/executive-scaffold': typeof ApiPublicCronExecutiveScaffoldRoute
-  '/api/public/cron/health-monitor': typeof ApiPublicCronHealthMonitorRoute
-  '/api/public/cron/health-monitor-sleep': typeof ApiPublicCronHealthMonitorSleepRoute
-  '/api/public/cron/health-monitor-spo2': typeof ApiPublicCronHealthMonitorSpo2Route
-  '/api/public/cron/holiday-sync': typeof ApiPublicCronHolidaySyncRoute
-  '/api/public/cron/kid-ui-nudges': typeof ApiPublicCronKidUiNudgesRoute
-  '/api/public/cron/linguistic-mirror': typeof ApiPublicCronLinguisticMirrorRoute
-  '/api/public/cron/missed-pulse-escalation': typeof ApiPublicCronMissedPulseEscalationRoute
-  '/api/public/cron/offline-snapshot-freshness': typeof ApiPublicCronOfflineSnapshotFreshnessRoute
   '/api/public/cron/proactive-prep': typeof ApiPublicCronProactivePrepRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
   '/api/public/cron/rolling-horizon': typeof ApiPublicCronRollingHorizonRoute
-  '/api/public/cron/sensory-protection': typeof ApiPublicCronSensoryProtectionRoute
-  '/api/public/cron/sleep-guardian': typeof ApiPublicCronSleepGuardianRoute
-  '/api/public/cron/social-graph-memory': typeof ApiPublicCronSocialGraphMemoryRoute
-  '/api/public/cron/special-interest-infusion': typeof ApiPublicCronSpecialInterestInfusionRoute
-  '/api/public/cron/stale-metric-nudges': typeof ApiPublicCronStaleMetricNudgesRoute
-  '/api/public/cron/trusted-human-failover': typeof ApiPublicCronTrustedHumanFailoverRoute
-  '/api/public/cron/watchdog': typeof ApiPublicCronWatchdogRoute
-  '/api/public/debug/biometric-smoke': typeof ApiPublicDebugBiometricSmokeRoute
-  '/api/public/dev/seed-test-parent': typeof ApiPublicDevSeedTestParentRoute
-  '/api/public/ingest/apple-health': typeof ApiPublicIngestAppleHealthRoute
+  '/api/public/cron/symbol-batch': typeof ApiPublicCronSymbolBatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/memory': typeof MemoryRoute
+  '/online-timer': typeof OnlineTimerRoute
   '/planner': typeof PlannerRoute
-  '/talker': typeof TalkerRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sanduhr': typeof SanduhrRoute
+  '/timer': typeof TimerRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/bear': typeof AdminBearRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/live': typeof AdminLiveRoute
@@ -453,58 +294,38 @@ export interface FileRoutesByTo {
   '/admin/templates': typeof AdminTemplatesRoute
   '/admin/timeline': typeof AdminTimelineRoute
   '/admin': typeof AdminIndexRoute
-  '/api/public/sms-inbound': typeof ApiPublicSmsInboundRoute
+  '/admin/plan/day': typeof AdminPlanDayRoute
+  '/admin/plan/templates': typeof AdminPlanTemplatesRoute
   '/api/symbol-asset/$': typeof ApiSymbolAssetSplatRoute
+  '/admin/plan': typeof AdminPlanIndexRoute
   '/api/public/agent/think': typeof ApiPublicAgentThinkRoute
-  '/api/public/cron/adaptive-replanning': typeof ApiPublicCronAdaptiveReplanningRoute
-  '/api/public/cron/agent-rca': typeof ApiPublicCronAgentRcaRoute
-  '/api/public/cron/backfill-health-memory': typeof ApiPublicCronBackfillHealthMemoryRoute
-  '/api/public/cron/backup-db': typeof ApiPublicCronBackupDbRoute
-  '/api/public/cron/backup-db-freshness': typeof ApiPublicCronBackupDbFreshnessRoute
-  '/api/public/cron/backup-storage': typeof ApiPublicCronBackupStorageRoute
-  '/api/public/cron/brain-rules-learner': typeof ApiPublicCronBrainRulesLearnerRoute
-  '/api/public/cron/build-memory': typeof ApiPublicCronBuildMemoryRoute
-  '/api/public/cron/counterfactual-review': typeof ApiPublicCronCounterfactualReviewRoute
   '/api/public/cron/daily-reminders': typeof ApiPublicCronDailyRemindersRoute
   '/api/public/cron/day-rollover': typeof ApiPublicCronDayRolloverRoute
-  '/api/public/cron/drive-poll': typeof ApiPublicCronDrivePollRoute
-  '/api/public/cron/escalate-unack': typeof ApiPublicCronEscalateUnackRoute
-  '/api/public/cron/executive-scaffold': typeof ApiPublicCronExecutiveScaffoldRoute
-  '/api/public/cron/health-monitor': typeof ApiPublicCronHealthMonitorRoute
-  '/api/public/cron/health-monitor-sleep': typeof ApiPublicCronHealthMonitorSleepRoute
-  '/api/public/cron/health-monitor-spo2': typeof ApiPublicCronHealthMonitorSpo2Route
-  '/api/public/cron/holiday-sync': typeof ApiPublicCronHolidaySyncRoute
-  '/api/public/cron/kid-ui-nudges': typeof ApiPublicCronKidUiNudgesRoute
-  '/api/public/cron/linguistic-mirror': typeof ApiPublicCronLinguisticMirrorRoute
-  '/api/public/cron/missed-pulse-escalation': typeof ApiPublicCronMissedPulseEscalationRoute
-  '/api/public/cron/offline-snapshot-freshness': typeof ApiPublicCronOfflineSnapshotFreshnessRoute
   '/api/public/cron/proactive-prep': typeof ApiPublicCronProactivePrepRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
   '/api/public/cron/rolling-horizon': typeof ApiPublicCronRollingHorizonRoute
-  '/api/public/cron/sensory-protection': typeof ApiPublicCronSensoryProtectionRoute
-  '/api/public/cron/sleep-guardian': typeof ApiPublicCronSleepGuardianRoute
-  '/api/public/cron/social-graph-memory': typeof ApiPublicCronSocialGraphMemoryRoute
-  '/api/public/cron/special-interest-infusion': typeof ApiPublicCronSpecialInterestInfusionRoute
-  '/api/public/cron/stale-metric-nudges': typeof ApiPublicCronStaleMetricNudgesRoute
-  '/api/public/cron/trusted-human-failover': typeof ApiPublicCronTrustedHumanFailoverRoute
-  '/api/public/cron/watchdog': typeof ApiPublicCronWatchdogRoute
-  '/api/public/debug/biometric-smoke': typeof ApiPublicDebugBiometricSmokeRoute
-  '/api/public/dev/seed-test-parent': typeof ApiPublicDevSeedTestParentRoute
-  '/api/public/ingest/apple-health': typeof ApiPublicIngestAppleHealthRoute
+  '/api/public/cron/symbol-batch': typeof ApiPublicCronSymbolBatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/login': typeof LoginRoute
   '/memory': typeof MemoryRoute
+  '/online-timer': typeof OnlineTimerRoute
   '/planner': typeof PlannerRoute
-  '/talker': typeof TalkerRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/sanduhr': typeof SanduhrRoute
+  '/timer': typeof TimerRoute
+  '/welcome': typeof WelcomeRoute
   '/admin/bear': typeof AdminBearRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/documents': typeof AdminDocumentsRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/live': typeof AdminLiveRoute
   '/admin/logbook': typeof AdminLogbookRoute
   '/admin/nutrition': typeof AdminNutritionRoute
+  '/admin/plan': typeof AdminPlanRouteWithChildren
   '/admin/queue': typeof AdminQueueRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/somatogram': typeof AdminSomatogramRoute
@@ -512,59 +333,39 @@ export interface FileRoutesById {
   '/admin/templates': typeof AdminTemplatesRoute
   '/admin/timeline': typeof AdminTimelineRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/sms-inbound': typeof ApiPublicSmsInboundRoute
+  '/admin/plan/day': typeof AdminPlanDayRoute
+  '/admin/plan/templates': typeof AdminPlanTemplatesRoute
   '/api/symbol-asset/$': typeof ApiSymbolAssetSplatRoute
+  '/admin/plan/': typeof AdminPlanIndexRoute
   '/api/public/agent/think': typeof ApiPublicAgentThinkRoute
-  '/api/public/cron/adaptive-replanning': typeof ApiPublicCronAdaptiveReplanningRoute
-  '/api/public/cron/agent-rca': typeof ApiPublicCronAgentRcaRoute
-  '/api/public/cron/backfill-health-memory': typeof ApiPublicCronBackfillHealthMemoryRoute
-  '/api/public/cron/backup-db': typeof ApiPublicCronBackupDbRoute
-  '/api/public/cron/backup-db-freshness': typeof ApiPublicCronBackupDbFreshnessRoute
-  '/api/public/cron/backup-storage': typeof ApiPublicCronBackupStorageRoute
-  '/api/public/cron/brain-rules-learner': typeof ApiPublicCronBrainRulesLearnerRoute
-  '/api/public/cron/build-memory': typeof ApiPublicCronBuildMemoryRoute
-  '/api/public/cron/counterfactual-review': typeof ApiPublicCronCounterfactualReviewRoute
   '/api/public/cron/daily-reminders': typeof ApiPublicCronDailyRemindersRoute
   '/api/public/cron/day-rollover': typeof ApiPublicCronDayRolloverRoute
-  '/api/public/cron/drive-poll': typeof ApiPublicCronDrivePollRoute
-  '/api/public/cron/escalate-unack': typeof ApiPublicCronEscalateUnackRoute
-  '/api/public/cron/executive-scaffold': typeof ApiPublicCronExecutiveScaffoldRoute
-  '/api/public/cron/health-monitor': typeof ApiPublicCronHealthMonitorRoute
-  '/api/public/cron/health-monitor-sleep': typeof ApiPublicCronHealthMonitorSleepRoute
-  '/api/public/cron/health-monitor-spo2': typeof ApiPublicCronHealthMonitorSpo2Route
-  '/api/public/cron/holiday-sync': typeof ApiPublicCronHolidaySyncRoute
-  '/api/public/cron/kid-ui-nudges': typeof ApiPublicCronKidUiNudgesRoute
-  '/api/public/cron/linguistic-mirror': typeof ApiPublicCronLinguisticMirrorRoute
-  '/api/public/cron/missed-pulse-escalation': typeof ApiPublicCronMissedPulseEscalationRoute
-  '/api/public/cron/offline-snapshot-freshness': typeof ApiPublicCronOfflineSnapshotFreshnessRoute
   '/api/public/cron/proactive-prep': typeof ApiPublicCronProactivePrepRoute
   '/api/public/cron/reminders': typeof ApiPublicCronRemindersRoute
   '/api/public/cron/rolling-horizon': typeof ApiPublicCronRollingHorizonRoute
-  '/api/public/cron/sensory-protection': typeof ApiPublicCronSensoryProtectionRoute
-  '/api/public/cron/sleep-guardian': typeof ApiPublicCronSleepGuardianRoute
-  '/api/public/cron/social-graph-memory': typeof ApiPublicCronSocialGraphMemoryRoute
-  '/api/public/cron/special-interest-infusion': typeof ApiPublicCronSpecialInterestInfusionRoute
-  '/api/public/cron/stale-metric-nudges': typeof ApiPublicCronStaleMetricNudgesRoute
-  '/api/public/cron/trusted-human-failover': typeof ApiPublicCronTrustedHumanFailoverRoute
-  '/api/public/cron/watchdog': typeof ApiPublicCronWatchdogRoute
-  '/api/public/debug/biometric-smoke': typeof ApiPublicDebugBiometricSmokeRoute
-  '/api/public/dev/seed-test-parent': typeof ApiPublicDevSeedTestParentRoute
-  '/api/public/ingest/apple-health': typeof ApiPublicIngestAppleHealthRoute
+  '/api/public/cron/symbol-batch': typeof ApiPublicCronSymbolBatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/login'
     | '/memory'
+    | '/online-timer'
     | '/planner'
-    | '/talker'
+    | '/reset-password'
+    | '/sanduhr'
+    | '/timer'
+    | '/welcome'
     | '/admin/bear'
+    | '/admin/brain'
     | '/admin/documents'
     | '/admin/history'
     | '/admin/live'
     | '/admin/logbook'
     | '/admin/nutrition'
+    | '/admin/plan'
     | '/admin/queue'
     | '/admin/settings'
     | '/admin/somatogram'
@@ -572,51 +373,30 @@ export interface FileRouteTypes {
     | '/admin/templates'
     | '/admin/timeline'
     | '/admin/'
-    | '/api/public/sms-inbound'
+    | '/admin/plan/day'
+    | '/admin/plan/templates'
     | '/api/symbol-asset/$'
+    | '/admin/plan/'
     | '/api/public/agent/think'
-    | '/api/public/cron/adaptive-replanning'
-    | '/api/public/cron/agent-rca'
-    | '/api/public/cron/backfill-health-memory'
-    | '/api/public/cron/backup-db'
-    | '/api/public/cron/backup-db-freshness'
-    | '/api/public/cron/backup-storage'
-    | '/api/public/cron/brain-rules-learner'
-    | '/api/public/cron/build-memory'
-    | '/api/public/cron/counterfactual-review'
     | '/api/public/cron/daily-reminders'
     | '/api/public/cron/day-rollover'
-    | '/api/public/cron/drive-poll'
-    | '/api/public/cron/escalate-unack'
-    | '/api/public/cron/executive-scaffold'
-    | '/api/public/cron/health-monitor'
-    | '/api/public/cron/health-monitor-sleep'
-    | '/api/public/cron/health-monitor-spo2'
-    | '/api/public/cron/holiday-sync'
-    | '/api/public/cron/kid-ui-nudges'
-    | '/api/public/cron/linguistic-mirror'
-    | '/api/public/cron/missed-pulse-escalation'
-    | '/api/public/cron/offline-snapshot-freshness'
     | '/api/public/cron/proactive-prep'
     | '/api/public/cron/reminders'
     | '/api/public/cron/rolling-horizon'
-    | '/api/public/cron/sensory-protection'
-    | '/api/public/cron/sleep-guardian'
-    | '/api/public/cron/social-graph-memory'
-    | '/api/public/cron/special-interest-infusion'
-    | '/api/public/cron/stale-metric-nudges'
-    | '/api/public/cron/trusted-human-failover'
-    | '/api/public/cron/watchdog'
-    | '/api/public/debug/biometric-smoke'
-    | '/api/public/dev/seed-test-parent'
-    | '/api/public/ingest/apple-health'
+    | '/api/public/cron/symbol-batch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/login'
     | '/memory'
+    | '/online-timer'
     | '/planner'
-    | '/talker'
+    | '/reset-password'
+    | '/sanduhr'
+    | '/timer'
+    | '/welcome'
     | '/admin/bear'
+    | '/admin/brain'
     | '/admin/documents'
     | '/admin/history'
     | '/admin/live'
@@ -629,57 +409,37 @@ export interface FileRouteTypes {
     | '/admin/templates'
     | '/admin/timeline'
     | '/admin'
-    | '/api/public/sms-inbound'
+    | '/admin/plan/day'
+    | '/admin/plan/templates'
     | '/api/symbol-asset/$'
+    | '/admin/plan'
     | '/api/public/agent/think'
-    | '/api/public/cron/adaptive-replanning'
-    | '/api/public/cron/agent-rca'
-    | '/api/public/cron/backfill-health-memory'
-    | '/api/public/cron/backup-db'
-    | '/api/public/cron/backup-db-freshness'
-    | '/api/public/cron/backup-storage'
-    | '/api/public/cron/brain-rules-learner'
-    | '/api/public/cron/build-memory'
-    | '/api/public/cron/counterfactual-review'
     | '/api/public/cron/daily-reminders'
     | '/api/public/cron/day-rollover'
-    | '/api/public/cron/drive-poll'
-    | '/api/public/cron/escalate-unack'
-    | '/api/public/cron/executive-scaffold'
-    | '/api/public/cron/health-monitor'
-    | '/api/public/cron/health-monitor-sleep'
-    | '/api/public/cron/health-monitor-spo2'
-    | '/api/public/cron/holiday-sync'
-    | '/api/public/cron/kid-ui-nudges'
-    | '/api/public/cron/linguistic-mirror'
-    | '/api/public/cron/missed-pulse-escalation'
-    | '/api/public/cron/offline-snapshot-freshness'
     | '/api/public/cron/proactive-prep'
     | '/api/public/cron/reminders'
     | '/api/public/cron/rolling-horizon'
-    | '/api/public/cron/sensory-protection'
-    | '/api/public/cron/sleep-guardian'
-    | '/api/public/cron/social-graph-memory'
-    | '/api/public/cron/special-interest-infusion'
-    | '/api/public/cron/stale-metric-nudges'
-    | '/api/public/cron/trusted-human-failover'
-    | '/api/public/cron/watchdog'
-    | '/api/public/debug/biometric-smoke'
-    | '/api/public/dev/seed-test-parent'
-    | '/api/public/ingest/apple-health'
+    | '/api/public/cron/symbol-batch'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/login'
     | '/memory'
+    | '/online-timer'
     | '/planner'
-    | '/talker'
+    | '/reset-password'
+    | '/sanduhr'
+    | '/timer'
+    | '/welcome'
     | '/admin/bear'
+    | '/admin/brain'
     | '/admin/documents'
     | '/admin/history'
     | '/admin/live'
     | '/admin/logbook'
     | '/admin/nutrition'
+    | '/admin/plan'
     | '/admin/queue'
     | '/admin/settings'
     | '/admin/somatogram'
@@ -687,113 +447,47 @@ export interface FileRouteTypes {
     | '/admin/templates'
     | '/admin/timeline'
     | '/admin/'
-    | '/api/public/sms-inbound'
+    | '/admin/plan/day'
+    | '/admin/plan/templates'
     | '/api/symbol-asset/$'
+    | '/admin/plan/'
     | '/api/public/agent/think'
-    | '/api/public/cron/adaptive-replanning'
-    | '/api/public/cron/agent-rca'
-    | '/api/public/cron/backfill-health-memory'
-    | '/api/public/cron/backup-db'
-    | '/api/public/cron/backup-db-freshness'
-    | '/api/public/cron/backup-storage'
-    | '/api/public/cron/brain-rules-learner'
-    | '/api/public/cron/build-memory'
-    | '/api/public/cron/counterfactual-review'
     | '/api/public/cron/daily-reminders'
     | '/api/public/cron/day-rollover'
-    | '/api/public/cron/drive-poll'
-    | '/api/public/cron/escalate-unack'
-    | '/api/public/cron/executive-scaffold'
-    | '/api/public/cron/health-monitor'
-    | '/api/public/cron/health-monitor-sleep'
-    | '/api/public/cron/health-monitor-spo2'
-    | '/api/public/cron/holiday-sync'
-    | '/api/public/cron/kid-ui-nudges'
-    | '/api/public/cron/linguistic-mirror'
-    | '/api/public/cron/missed-pulse-escalation'
-    | '/api/public/cron/offline-snapshot-freshness'
     | '/api/public/cron/proactive-prep'
     | '/api/public/cron/reminders'
     | '/api/public/cron/rolling-horizon'
-    | '/api/public/cron/sensory-protection'
-    | '/api/public/cron/sleep-guardian'
-    | '/api/public/cron/social-graph-memory'
-    | '/api/public/cron/special-interest-infusion'
-    | '/api/public/cron/stale-metric-nudges'
-    | '/api/public/cron/trusted-human-failover'
-    | '/api/public/cron/watchdog'
-    | '/api/public/debug/biometric-smoke'
-    | '/api/public/dev/seed-test-parent'
-    | '/api/public/ingest/apple-health'
+    | '/api/public/cron/symbol-batch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  LoginRoute: typeof LoginRoute
   MemoryRoute: typeof MemoryRoute
+  OnlineTimerRoute: typeof OnlineTimerRoute
   PlannerRoute: typeof PlannerRoute
-  TalkerRoute: typeof TalkerRoute
-  ApiPublicSmsInboundRoute: typeof ApiPublicSmsInboundRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SanduhrRoute: typeof SanduhrRoute
+  TimerRoute: typeof TimerRoute
+  WelcomeRoute: typeof WelcomeRoute
   ApiSymbolAssetSplatRoute: typeof ApiSymbolAssetSplatRoute
   ApiPublicAgentThinkRoute: typeof ApiPublicAgentThinkRoute
-  ApiPublicCronAdaptiveReplanningRoute: typeof ApiPublicCronAdaptiveReplanningRoute
-  ApiPublicCronAgentRcaRoute: typeof ApiPublicCronAgentRcaRoute
-  ApiPublicCronBackfillHealthMemoryRoute: typeof ApiPublicCronBackfillHealthMemoryRoute
-  ApiPublicCronBackupDbRoute: typeof ApiPublicCronBackupDbRoute
-  ApiPublicCronBackupDbFreshnessRoute: typeof ApiPublicCronBackupDbFreshnessRoute
-  ApiPublicCronBackupStorageRoute: typeof ApiPublicCronBackupStorageRoute
-  ApiPublicCronBrainRulesLearnerRoute: typeof ApiPublicCronBrainRulesLearnerRoute
-  ApiPublicCronBuildMemoryRoute: typeof ApiPublicCronBuildMemoryRoute
-  ApiPublicCronCounterfactualReviewRoute: typeof ApiPublicCronCounterfactualReviewRoute
   ApiPublicCronDailyRemindersRoute: typeof ApiPublicCronDailyRemindersRoute
   ApiPublicCronDayRolloverRoute: typeof ApiPublicCronDayRolloverRoute
-  ApiPublicCronDrivePollRoute: typeof ApiPublicCronDrivePollRoute
-  ApiPublicCronEscalateUnackRoute: typeof ApiPublicCronEscalateUnackRoute
-  ApiPublicCronExecutiveScaffoldRoute: typeof ApiPublicCronExecutiveScaffoldRoute
-  ApiPublicCronHealthMonitorRoute: typeof ApiPublicCronHealthMonitorRoute
-  ApiPublicCronHealthMonitorSleepRoute: typeof ApiPublicCronHealthMonitorSleepRoute
-  ApiPublicCronHealthMonitorSpo2Route: typeof ApiPublicCronHealthMonitorSpo2Route
-  ApiPublicCronHolidaySyncRoute: typeof ApiPublicCronHolidaySyncRoute
-  ApiPublicCronKidUiNudgesRoute: typeof ApiPublicCronKidUiNudgesRoute
-  ApiPublicCronLinguisticMirrorRoute: typeof ApiPublicCronLinguisticMirrorRoute
-  ApiPublicCronMissedPulseEscalationRoute: typeof ApiPublicCronMissedPulseEscalationRoute
-  ApiPublicCronOfflineSnapshotFreshnessRoute: typeof ApiPublicCronOfflineSnapshotFreshnessRoute
   ApiPublicCronProactivePrepRoute: typeof ApiPublicCronProactivePrepRoute
   ApiPublicCronRemindersRoute: typeof ApiPublicCronRemindersRoute
   ApiPublicCronRollingHorizonRoute: typeof ApiPublicCronRollingHorizonRoute
-  ApiPublicCronSensoryProtectionRoute: typeof ApiPublicCronSensoryProtectionRoute
-  ApiPublicCronSleepGuardianRoute: typeof ApiPublicCronSleepGuardianRoute
-  ApiPublicCronSocialGraphMemoryRoute: typeof ApiPublicCronSocialGraphMemoryRoute
-  ApiPublicCronSpecialInterestInfusionRoute: typeof ApiPublicCronSpecialInterestInfusionRoute
-  ApiPublicCronStaleMetricNudgesRoute: typeof ApiPublicCronStaleMetricNudgesRoute
-  ApiPublicCronTrustedHumanFailoverRoute: typeof ApiPublicCronTrustedHumanFailoverRoute
-  ApiPublicCronWatchdogRoute: typeof ApiPublicCronWatchdogRoute
-  ApiPublicDebugBiometricSmokeRoute: typeof ApiPublicDebugBiometricSmokeRoute
-  ApiPublicDevSeedTestParentRoute: typeof ApiPublicDevSeedTestParentRoute
-  ApiPublicIngestAppleHealthRoute: typeof ApiPublicIngestAppleHealthRoute
+  ApiPublicCronSymbolBatchRoute: typeof ApiPublicCronSymbolBatchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/talker': {
-      id: '/talker'
-      path: '/talker'
-      fullPath: '/talker'
-      preLoaderRoute: typeof TalkerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/planner': {
-      id: '/planner'
-      path: '/planner'
-      fullPath: '/planner'
-      preLoaderRoute: typeof PlannerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/memory': {
-      id: '/memory'
-      path: '/memory'
-      fullPath: '/memory'
-      preLoaderRoute: typeof MemoryRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -803,11 +497,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memory': {
+      id: '/memory'
+      path: '/memory'
+      fullPath: '/memory'
+      preLoaderRoute: typeof MemoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-timer': {
+      id: '/online-timer'
+      path: '/online-timer'
+      fullPath: '/online-timer'
+      preLoaderRoute: typeof OnlineTimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planner': {
+      id: '/planner'
+      path: '/planner'
+      fullPath: '/planner'
+      preLoaderRoute: typeof PlannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sanduhr': {
+      id: '/sanduhr'
+      path: '/sanduhr'
+      fullPath: '/sanduhr'
+      preLoaderRoute: typeof SanduhrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timer': {
+      id: '/timer'
+      path: '/timer'
+      fullPath: '/timer'
+      preLoaderRoute: typeof TimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -817,74 +560,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/timeline': {
-      id: '/admin/timeline'
-      path: '/timeline'
-      fullPath: '/admin/timeline'
-      preLoaderRoute: typeof AdminTimelineRouteImport
+    '/admin/bear': {
+      id: '/admin/bear'
+      path: '/bear'
+      fullPath: '/admin/bear'
+      preLoaderRoute: typeof AdminBearRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/templates': {
-      id: '/admin/templates'
-      path: '/templates'
-      fullPath: '/admin/templates'
-      preLoaderRoute: typeof AdminTemplatesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/symbols': {
-      id: '/admin/symbols'
-      path: '/symbols'
-      fullPath: '/admin/symbols'
-      preLoaderRoute: typeof AdminSymbolsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/somatogram': {
-      id: '/admin/somatogram'
-      path: '/somatogram'
-      fullPath: '/admin/somatogram'
-      preLoaderRoute: typeof AdminSomatogramRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/settings': {
-      id: '/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/queue': {
-      id: '/admin/queue'
-      path: '/queue'
-      fullPath: '/admin/queue'
-      preLoaderRoute: typeof AdminQueueRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/nutrition': {
-      id: '/admin/nutrition'
-      path: '/nutrition'
-      fullPath: '/admin/nutrition'
-      preLoaderRoute: typeof AdminNutritionRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/logbook': {
-      id: '/admin/logbook'
-      path: '/logbook'
-      fullPath: '/admin/logbook'
-      preLoaderRoute: typeof AdminLogbookRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/live': {
-      id: '/admin/live'
-      path: '/live'
-      fullPath: '/admin/live'
-      preLoaderRoute: typeof AdminLiveRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/history': {
-      id: '/admin/history'
-      path: '/history'
-      fullPath: '/admin/history'
-      preLoaderRoute: typeof AdminHistoryRouteImport
+    '/admin/brain': {
+      id: '/admin/brain'
+      path: '/brain'
+      fullPath: '/admin/brain'
+      preLoaderRoute: typeof AdminBrainRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/documents': {
@@ -894,270 +581,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDocumentsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/bear': {
-      id: '/admin/bear'
-      path: '/bear'
-      fullPath: '/admin/bear'
-      preLoaderRoute: typeof AdminBearRouteImport
+    '/admin/history': {
+      id: '/admin/history'
+      path: '/history'
+      fullPath: '/admin/history'
+      preLoaderRoute: typeof AdminHistoryRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/live': {
+      id: '/admin/live'
+      path: '/live'
+      fullPath: '/admin/live'
+      preLoaderRoute: typeof AdminLiveRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/logbook': {
+      id: '/admin/logbook'
+      path: '/logbook'
+      fullPath: '/admin/logbook'
+      preLoaderRoute: typeof AdminLogbookRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/nutrition': {
+      id: '/admin/nutrition'
+      path: '/nutrition'
+      fullPath: '/admin/nutrition'
+      preLoaderRoute: typeof AdminNutritionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/plan': {
+      id: '/admin/plan'
+      path: '/plan'
+      fullPath: '/admin/plan'
+      preLoaderRoute: typeof AdminPlanRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/queue': {
+      id: '/admin/queue'
+      path: '/queue'
+      fullPath: '/admin/queue'
+      preLoaderRoute: typeof AdminQueueRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/somatogram': {
+      id: '/admin/somatogram'
+      path: '/somatogram'
+      fullPath: '/admin/somatogram'
+      preLoaderRoute: typeof AdminSomatogramRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/symbols': {
+      id: '/admin/symbols'
+      path: '/symbols'
+      fullPath: '/admin/symbols'
+      preLoaderRoute: typeof AdminSymbolsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/templates': {
+      id: '/admin/templates'
+      path: '/templates'
+      fullPath: '/admin/templates'
+      preLoaderRoute: typeof AdminTemplatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/timeline': {
+      id: '/admin/timeline'
+      path: '/timeline'
+      fullPath: '/admin/timeline'
+      preLoaderRoute: typeof AdminTimelineRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/plan/': {
+      id: '/admin/plan/'
+      path: '/'
+      fullPath: '/admin/plan/'
+      preLoaderRoute: typeof AdminPlanIndexRouteImport
+      parentRoute: typeof AdminPlanRoute
+    }
+    '/admin/plan/day': {
+      id: '/admin/plan/day'
+      path: '/day'
+      fullPath: '/admin/plan/day'
+      preLoaderRoute: typeof AdminPlanDayRouteImport
+      parentRoute: typeof AdminPlanRoute
+    }
+    '/admin/plan/templates': {
+      id: '/admin/plan/templates'
+      path: '/templates'
+      fullPath: '/admin/plan/templates'
+      preLoaderRoute: typeof AdminPlanTemplatesRouteImport
+      parentRoute: typeof AdminPlanRoute
     }
     '/api/symbol-asset/$': {
       id: '/api/symbol-asset/$'
       path: '/api/symbol-asset/$'
       fullPath: '/api/symbol-asset/$'
       preLoaderRoute: typeof ApiSymbolAssetSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/sms-inbound': {
-      id: '/api/public/sms-inbound'
-      path: '/api/public/sms-inbound'
-      fullPath: '/api/public/sms-inbound'
-      preLoaderRoute: typeof ApiPublicSmsInboundRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/ingest/apple-health': {
-      id: '/api/public/ingest/apple-health'
-      path: '/api/public/ingest/apple-health'
-      fullPath: '/api/public/ingest/apple-health'
-      preLoaderRoute: typeof ApiPublicIngestAppleHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/dev/seed-test-parent': {
-      id: '/api/public/dev/seed-test-parent'
-      path: '/api/public/dev/seed-test-parent'
-      fullPath: '/api/public/dev/seed-test-parent'
-      preLoaderRoute: typeof ApiPublicDevSeedTestParentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/debug/biometric-smoke': {
-      id: '/api/public/debug/biometric-smoke'
-      path: '/api/public/debug/biometric-smoke'
-      fullPath: '/api/public/debug/biometric-smoke'
-      preLoaderRoute: typeof ApiPublicDebugBiometricSmokeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/watchdog': {
-      id: '/api/public/cron/watchdog'
-      path: '/api/public/cron/watchdog'
-      fullPath: '/api/public/cron/watchdog'
-      preLoaderRoute: typeof ApiPublicCronWatchdogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/trusted-human-failover': {
-      id: '/api/public/cron/trusted-human-failover'
-      path: '/api/public/cron/trusted-human-failover'
-      fullPath: '/api/public/cron/trusted-human-failover'
-      preLoaderRoute: typeof ApiPublicCronTrustedHumanFailoverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/stale-metric-nudges': {
-      id: '/api/public/cron/stale-metric-nudges'
-      path: '/api/public/cron/stale-metric-nudges'
-      fullPath: '/api/public/cron/stale-metric-nudges'
-      preLoaderRoute: typeof ApiPublicCronStaleMetricNudgesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/special-interest-infusion': {
-      id: '/api/public/cron/special-interest-infusion'
-      path: '/api/public/cron/special-interest-infusion'
-      fullPath: '/api/public/cron/special-interest-infusion'
-      preLoaderRoute: typeof ApiPublicCronSpecialInterestInfusionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/social-graph-memory': {
-      id: '/api/public/cron/social-graph-memory'
-      path: '/api/public/cron/social-graph-memory'
-      fullPath: '/api/public/cron/social-graph-memory'
-      preLoaderRoute: typeof ApiPublicCronSocialGraphMemoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/sleep-guardian': {
-      id: '/api/public/cron/sleep-guardian'
-      path: '/api/public/cron/sleep-guardian'
-      fullPath: '/api/public/cron/sleep-guardian'
-      preLoaderRoute: typeof ApiPublicCronSleepGuardianRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/sensory-protection': {
-      id: '/api/public/cron/sensory-protection'
-      path: '/api/public/cron/sensory-protection'
-      fullPath: '/api/public/cron/sensory-protection'
-      preLoaderRoute: typeof ApiPublicCronSensoryProtectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/rolling-horizon': {
-      id: '/api/public/cron/rolling-horizon'
-      path: '/api/public/cron/rolling-horizon'
-      fullPath: '/api/public/cron/rolling-horizon'
-      preLoaderRoute: typeof ApiPublicCronRollingHorizonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/reminders': {
-      id: '/api/public/cron/reminders'
-      path: '/api/public/cron/reminders'
-      fullPath: '/api/public/cron/reminders'
-      preLoaderRoute: typeof ApiPublicCronRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/proactive-prep': {
-      id: '/api/public/cron/proactive-prep'
-      path: '/api/public/cron/proactive-prep'
-      fullPath: '/api/public/cron/proactive-prep'
-      preLoaderRoute: typeof ApiPublicCronProactivePrepRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/offline-snapshot-freshness': {
-      id: '/api/public/cron/offline-snapshot-freshness'
-      path: '/api/public/cron/offline-snapshot-freshness'
-      fullPath: '/api/public/cron/offline-snapshot-freshness'
-      preLoaderRoute: typeof ApiPublicCronOfflineSnapshotFreshnessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/missed-pulse-escalation': {
-      id: '/api/public/cron/missed-pulse-escalation'
-      path: '/api/public/cron/missed-pulse-escalation'
-      fullPath: '/api/public/cron/missed-pulse-escalation'
-      preLoaderRoute: typeof ApiPublicCronMissedPulseEscalationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/linguistic-mirror': {
-      id: '/api/public/cron/linguistic-mirror'
-      path: '/api/public/cron/linguistic-mirror'
-      fullPath: '/api/public/cron/linguistic-mirror'
-      preLoaderRoute: typeof ApiPublicCronLinguisticMirrorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/kid-ui-nudges': {
-      id: '/api/public/cron/kid-ui-nudges'
-      path: '/api/public/cron/kid-ui-nudges'
-      fullPath: '/api/public/cron/kid-ui-nudges'
-      preLoaderRoute: typeof ApiPublicCronKidUiNudgesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/holiday-sync': {
-      id: '/api/public/cron/holiday-sync'
-      path: '/api/public/cron/holiday-sync'
-      fullPath: '/api/public/cron/holiday-sync'
-      preLoaderRoute: typeof ApiPublicCronHolidaySyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/health-monitor-spo2': {
-      id: '/api/public/cron/health-monitor-spo2'
-      path: '/api/public/cron/health-monitor-spo2'
-      fullPath: '/api/public/cron/health-monitor-spo2'
-      preLoaderRoute: typeof ApiPublicCronHealthMonitorSpo2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/health-monitor-sleep': {
-      id: '/api/public/cron/health-monitor-sleep'
-      path: '/api/public/cron/health-monitor-sleep'
-      fullPath: '/api/public/cron/health-monitor-sleep'
-      preLoaderRoute: typeof ApiPublicCronHealthMonitorSleepRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/health-monitor': {
-      id: '/api/public/cron/health-monitor'
-      path: '/api/public/cron/health-monitor'
-      fullPath: '/api/public/cron/health-monitor'
-      preLoaderRoute: typeof ApiPublicCronHealthMonitorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/executive-scaffold': {
-      id: '/api/public/cron/executive-scaffold'
-      path: '/api/public/cron/executive-scaffold'
-      fullPath: '/api/public/cron/executive-scaffold'
-      preLoaderRoute: typeof ApiPublicCronExecutiveScaffoldRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/escalate-unack': {
-      id: '/api/public/cron/escalate-unack'
-      path: '/api/public/cron/escalate-unack'
-      fullPath: '/api/public/cron/escalate-unack'
-      preLoaderRoute: typeof ApiPublicCronEscalateUnackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/drive-poll': {
-      id: '/api/public/cron/drive-poll'
-      path: '/api/public/cron/drive-poll'
-      fullPath: '/api/public/cron/drive-poll'
-      preLoaderRoute: typeof ApiPublicCronDrivePollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/day-rollover': {
-      id: '/api/public/cron/day-rollover'
-      path: '/api/public/cron/day-rollover'
-      fullPath: '/api/public/cron/day-rollover'
-      preLoaderRoute: typeof ApiPublicCronDayRolloverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/daily-reminders': {
-      id: '/api/public/cron/daily-reminders'
-      path: '/api/public/cron/daily-reminders'
-      fullPath: '/api/public/cron/daily-reminders'
-      preLoaderRoute: typeof ApiPublicCronDailyRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/counterfactual-review': {
-      id: '/api/public/cron/counterfactual-review'
-      path: '/api/public/cron/counterfactual-review'
-      fullPath: '/api/public/cron/counterfactual-review'
-      preLoaderRoute: typeof ApiPublicCronCounterfactualReviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/build-memory': {
-      id: '/api/public/cron/build-memory'
-      path: '/api/public/cron/build-memory'
-      fullPath: '/api/public/cron/build-memory'
-      preLoaderRoute: typeof ApiPublicCronBuildMemoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/brain-rules-learner': {
-      id: '/api/public/cron/brain-rules-learner'
-      path: '/api/public/cron/brain-rules-learner'
-      fullPath: '/api/public/cron/brain-rules-learner'
-      preLoaderRoute: typeof ApiPublicCronBrainRulesLearnerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/backup-storage': {
-      id: '/api/public/cron/backup-storage'
-      path: '/api/public/cron/backup-storage'
-      fullPath: '/api/public/cron/backup-storage'
-      preLoaderRoute: typeof ApiPublicCronBackupStorageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/backup-db-freshness': {
-      id: '/api/public/cron/backup-db-freshness'
-      path: '/api/public/cron/backup-db-freshness'
-      fullPath: '/api/public/cron/backup-db-freshness'
-      preLoaderRoute: typeof ApiPublicCronBackupDbFreshnessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/backup-db': {
-      id: '/api/public/cron/backup-db'
-      path: '/api/public/cron/backup-db'
-      fullPath: '/api/public/cron/backup-db'
-      preLoaderRoute: typeof ApiPublicCronBackupDbRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/backfill-health-memory': {
-      id: '/api/public/cron/backfill-health-memory'
-      path: '/api/public/cron/backfill-health-memory'
-      fullPath: '/api/public/cron/backfill-health-memory'
-      preLoaderRoute: typeof ApiPublicCronBackfillHealthMemoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/agent-rca': {
-      id: '/api/public/cron/agent-rca'
-      path: '/api/public/cron/agent-rca'
-      fullPath: '/api/public/cron/agent-rca'
-      preLoaderRoute: typeof ApiPublicCronAgentRcaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/adaptive-replanning': {
-      id: '/api/public/cron/adaptive-replanning'
-      path: '/api/public/cron/adaptive-replanning'
-      fullPath: '/api/public/cron/adaptive-replanning'
-      preLoaderRoute: typeof ApiPublicCronAdaptiveReplanningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/agent/think': {
@@ -1167,16 +693,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgentThinkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/daily-reminders': {
+      id: '/api/public/cron/daily-reminders'
+      path: '/api/public/cron/daily-reminders'
+      fullPath: '/api/public/cron/daily-reminders'
+      preLoaderRoute: typeof ApiPublicCronDailyRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/day-rollover': {
+      id: '/api/public/cron/day-rollover'
+      path: '/api/public/cron/day-rollover'
+      fullPath: '/api/public/cron/day-rollover'
+      preLoaderRoute: typeof ApiPublicCronDayRolloverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/proactive-prep': {
+      id: '/api/public/cron/proactive-prep'
+      path: '/api/public/cron/proactive-prep'
+      fullPath: '/api/public/cron/proactive-prep'
+      preLoaderRoute: typeof ApiPublicCronProactivePrepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/reminders': {
+      id: '/api/public/cron/reminders'
+      path: '/api/public/cron/reminders'
+      fullPath: '/api/public/cron/reminders'
+      preLoaderRoute: typeof ApiPublicCronRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/rolling-horizon': {
+      id: '/api/public/cron/rolling-horizon'
+      path: '/api/public/cron/rolling-horizon'
+      fullPath: '/api/public/cron/rolling-horizon'
+      preLoaderRoute: typeof ApiPublicCronRollingHorizonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/symbol-batch': {
+      id: '/api/public/cron/symbol-batch'
+      path: '/api/public/cron/symbol-batch'
+      fullPath: '/api/public/cron/symbol-batch'
+      preLoaderRoute: typeof ApiPublicCronSymbolBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminPlanRouteChildren {
+  AdminPlanDayRoute: typeof AdminPlanDayRoute
+  AdminPlanTemplatesRoute: typeof AdminPlanTemplatesRoute
+  AdminPlanIndexRoute: typeof AdminPlanIndexRoute
+}
+
+const AdminPlanRouteChildren: AdminPlanRouteChildren = {
+  AdminPlanDayRoute: AdminPlanDayRoute,
+  AdminPlanTemplatesRoute: AdminPlanTemplatesRoute,
+  AdminPlanIndexRoute: AdminPlanIndexRoute,
+}
+
+const AdminPlanRouteWithChildren = AdminPlanRoute._addFileChildren(
+  AdminPlanRouteChildren,
+)
+
 interface AdminRouteChildren {
   AdminBearRoute: typeof AdminBearRoute
+  AdminBrainRoute: typeof AdminBrainRoute
   AdminDocumentsRoute: typeof AdminDocumentsRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
   AdminLiveRoute: typeof AdminLiveRoute
   AdminLogbookRoute: typeof AdminLogbookRoute
   AdminNutritionRoute: typeof AdminNutritionRoute
+  AdminPlanRoute: typeof AdminPlanRouteWithChildren
   AdminQueueRoute: typeof AdminQueueRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSomatogramRoute: typeof AdminSomatogramRoute
@@ -1188,11 +774,13 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminBearRoute: AdminBearRoute,
+  AdminBrainRoute: AdminBrainRoute,
   AdminDocumentsRoute: AdminDocumentsRoute,
   AdminHistoryRoute: AdminHistoryRoute,
   AdminLiveRoute: AdminLiveRoute,
   AdminLogbookRoute: AdminLogbookRoute,
   AdminNutritionRoute: AdminNutritionRoute,
+  AdminPlanRoute: AdminPlanRouteWithChildren,
   AdminQueueRoute: AdminQueueRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSomatogramRoute: AdminSomatogramRoute,
@@ -1207,53 +795,22 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  LoginRoute: LoginRoute,
   MemoryRoute: MemoryRoute,
+  OnlineTimerRoute: OnlineTimerRoute,
   PlannerRoute: PlannerRoute,
-  TalkerRoute: TalkerRoute,
-  ApiPublicSmsInboundRoute: ApiPublicSmsInboundRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SanduhrRoute: SanduhrRoute,
+  TimerRoute: TimerRoute,
+  WelcomeRoute: WelcomeRoute,
   ApiSymbolAssetSplatRoute: ApiSymbolAssetSplatRoute,
   ApiPublicAgentThinkRoute: ApiPublicAgentThinkRoute,
-  ApiPublicCronAdaptiveReplanningRoute: ApiPublicCronAdaptiveReplanningRoute,
-  ApiPublicCronAgentRcaRoute: ApiPublicCronAgentRcaRoute,
-  ApiPublicCronBackfillHealthMemoryRoute:
-    ApiPublicCronBackfillHealthMemoryRoute,
-  ApiPublicCronBackupDbRoute: ApiPublicCronBackupDbRoute,
-  ApiPublicCronBackupDbFreshnessRoute: ApiPublicCronBackupDbFreshnessRoute,
-  ApiPublicCronBackupStorageRoute: ApiPublicCronBackupStorageRoute,
-  ApiPublicCronBrainRulesLearnerRoute: ApiPublicCronBrainRulesLearnerRoute,
-  ApiPublicCronBuildMemoryRoute: ApiPublicCronBuildMemoryRoute,
-  ApiPublicCronCounterfactualReviewRoute:
-    ApiPublicCronCounterfactualReviewRoute,
   ApiPublicCronDailyRemindersRoute: ApiPublicCronDailyRemindersRoute,
   ApiPublicCronDayRolloverRoute: ApiPublicCronDayRolloverRoute,
-  ApiPublicCronDrivePollRoute: ApiPublicCronDrivePollRoute,
-  ApiPublicCronEscalateUnackRoute: ApiPublicCronEscalateUnackRoute,
-  ApiPublicCronExecutiveScaffoldRoute: ApiPublicCronExecutiveScaffoldRoute,
-  ApiPublicCronHealthMonitorRoute: ApiPublicCronHealthMonitorRoute,
-  ApiPublicCronHealthMonitorSleepRoute: ApiPublicCronHealthMonitorSleepRoute,
-  ApiPublicCronHealthMonitorSpo2Route: ApiPublicCronHealthMonitorSpo2Route,
-  ApiPublicCronHolidaySyncRoute: ApiPublicCronHolidaySyncRoute,
-  ApiPublicCronKidUiNudgesRoute: ApiPublicCronKidUiNudgesRoute,
-  ApiPublicCronLinguisticMirrorRoute: ApiPublicCronLinguisticMirrorRoute,
-  ApiPublicCronMissedPulseEscalationRoute:
-    ApiPublicCronMissedPulseEscalationRoute,
-  ApiPublicCronOfflineSnapshotFreshnessRoute:
-    ApiPublicCronOfflineSnapshotFreshnessRoute,
   ApiPublicCronProactivePrepRoute: ApiPublicCronProactivePrepRoute,
   ApiPublicCronRemindersRoute: ApiPublicCronRemindersRoute,
   ApiPublicCronRollingHorizonRoute: ApiPublicCronRollingHorizonRoute,
-  ApiPublicCronSensoryProtectionRoute: ApiPublicCronSensoryProtectionRoute,
-  ApiPublicCronSleepGuardianRoute: ApiPublicCronSleepGuardianRoute,
-  ApiPublicCronSocialGraphMemoryRoute: ApiPublicCronSocialGraphMemoryRoute,
-  ApiPublicCronSpecialInterestInfusionRoute:
-    ApiPublicCronSpecialInterestInfusionRoute,
-  ApiPublicCronStaleMetricNudgesRoute: ApiPublicCronStaleMetricNudgesRoute,
-  ApiPublicCronTrustedHumanFailoverRoute:
-    ApiPublicCronTrustedHumanFailoverRoute,
-  ApiPublicCronWatchdogRoute: ApiPublicCronWatchdogRoute,
-  ApiPublicDebugBiometricSmokeRoute: ApiPublicDebugBiometricSmokeRoute,
-  ApiPublicDevSeedTestParentRoute: ApiPublicDevSeedTestParentRoute,
-  ApiPublicIngestAppleHealthRoute: ApiPublicIngestAppleHealthRoute,
+  ApiPublicCronSymbolBatchRoute: ApiPublicCronSymbolBatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

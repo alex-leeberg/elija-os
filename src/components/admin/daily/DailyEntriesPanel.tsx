@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import { Activity, Moon, NotebookPen, Smile, Sparkles } from "lucide-react";
+import { Activity, Moon, NotebookPen, Smile } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -397,7 +397,7 @@ export function EnterDailyDataButton({
       onClick={onClick}
       className={cn("h-10 gap-1.5", className)}
     >
-      <Sparkles className="h-4 w-4" aria-hidden />
+      <NotebookPen className="h-4 w-4" aria-hidden />
       {t("timeline.dailyData.buttonLabel")}
     </Button>
   );
@@ -532,19 +532,19 @@ export function AllAtOnceDrawer({
           {chipRow("mood", t("timeline.dailyData.mood"), <Smile className="h-4 w-4" aria-hidden />)}
           {chipRow("bowel", t("timeline.dailyData.bowel"), <Activity className="h-4 w-4" aria-hidden />)}
 
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <section className="rounded-2xl border border-border glass-slate p-4 shadow-sm">
             <header className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <NotebookPen className="h-4 w-4" aria-hidden /> {t("timeline.dailyData.notes")}
               </h3>
               <span
-                className="text-[10px] uppercase tracking-wide text-muted-foreground"
+                className="text-sm uppercase tracking-wide text-muted-foreground"
                 aria-live="polite"
               >
                 {notesState === "saving"
                   ? t("timeline.dailyData.saving")
                   : notesState === "bear"
-                    ? "🐻"
+                    ? t("timeline.dailyData.saved")
                     : notesState === "done"
                       ? t("timeline.dailyData.saved")
                       : t("timeline.dailyData.autoSaves")}

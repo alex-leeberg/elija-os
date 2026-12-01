@@ -1,5 +1,7 @@
 import { useConceptImageMap } from "@/lib/symbols/useConceptImageMap";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ImageOff } from "lucide-react";
 
 type Size = "sm" | "md" | "lg";
 
@@ -21,11 +23,15 @@ export function ConceptIcon({
   size = "md",
   className,
   crop = false,
+  fallback,
 }: {
   conceptId: string;
   fallbackGlyph?: string;
   size?: Size;
   className?: string;
+  /** Surface-specific final fallback. The shared glyph/ImageOff behavior stays
+   *  unchanged unless a caller explicitly supplies one. */
+  fallback?: ReactNode;
   /** When true, the inner image renders `scale-125 object-cover` to force
    *  baked-in white borders outside the viewing area. Opt-in only — default
    *  `object-contain` keeps admin grids / chips intact. */
@@ -33,6 +39,11 @@ export function ConceptIcon({
 }) {
   const map = useConceptImageMap();
   const url = map.get(conceptId);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imageUrl = url && url !== failedUrl ? url : null;
+  useEffect(() => {
+    if (url !== failedUrl) setFailedUrl(null);
+  }, [failedUrl, url]);
   return (
     <div
       className={cn(
@@ -41,18 +52,23 @@ export function ConceptIcon({
         className,
       )}
     >
-      {url ? (
+      {imageUrl ? (
         <img
-          src={url}
+          src={imageUrl}
           alt=""
           draggable={false}
           className={cn(
             "pointer-events-none h-full w-full select-none",
             crop ? "scale-125 object-cover" : "object-contain",
           )}
+          onError={() => setFailedUrl(imageUrl)}
         />
       ) : (
-        <span aria-hidden className="pointer-events-none select-none">{fallbackGlyph ?? "□"}</span>
+        fallback ?? (fallbackGlyph ? (
+          <span aria-hidden className="pointer-events-none select-none">{fallbackGlyph}</span>
+        ) : (
+          <ImageOff aria-hidden="true" className="h-1/2 w-1/2 text-muted-foreground" />
+        ))
       )}
     </div>
   );

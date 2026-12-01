@@ -258,7 +258,7 @@ export function BulkEditDrawer({
 
           <div className="flex flex-col gap-4 px-4 pb-2">
             <div className="flex flex-col gap-2">
-              <Label className="text-xs font-semibold text-muted-foreground">
+              <Label className="text-sm font-semibold text-muted-foreground">
                 {t("history:bulk.metricLabel", { defaultValue: "Metric" })}
               </Label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -303,7 +303,7 @@ export function BulkEditDrawer({
                   type="button"
                   onClick={() => setCreateOpen(true)}
                   className={cn(
-                    "rounded-lg border border-dashed border-border bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground",
+                    "rounded-lg border border-dashed border-border glass-slate px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:glass-slate hover:text-foreground",
                   )}
                   aria-label={t("history:customMetric.addTooltip", {
                     defaultValue: "Add a custom tracker",
@@ -321,7 +321,7 @@ export function BulkEditDrawer({
 
             {metric?.kind === "numeric" && (
               <div className="flex flex-col gap-2">
-                <Label className="text-xs font-semibold text-muted-foreground">
+                <Label className="text-sm font-semibold text-muted-foreground">
                   {t("history:bulk.valueLabel", { defaultValue: "Value" })}
                 </Label>
                 <NumberDrawerField
@@ -340,7 +340,7 @@ export function BulkEditDrawer({
 
             {metric?.kind === "bowel" && (
               <div className="flex flex-col gap-2">
-                <Label className="text-xs font-semibold text-muted-foreground">
+                <Label className="text-sm font-semibold text-muted-foreground">
                   {t("history:bulk.valueLabel", { defaultValue: "Value" })}
                 </Label>
                 <div className="flex gap-2">
@@ -364,8 +364,8 @@ export function BulkEditDrawer({
             )}
 
             {metric && (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2">
-                <Label className="text-xs font-semibold text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border glass-slate px-3 py-2">
+                <Label className="text-sm font-semibold text-muted-foreground">
                   {t("history:bulk.timeLabel", { defaultValue: "Time of day" })}
                 </Label>
                 <TimePickerDrawer

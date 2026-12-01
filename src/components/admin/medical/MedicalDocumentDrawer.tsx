@@ -120,7 +120,7 @@ export function MedicalDocumentDrawer({ documentId, activeDate = null, onClose, 
             <DrawerTitle className="truncate text-base">
               {bundle?.title ?? (loading ? "Lade…" : "Dokument")}
             </DrawerTitle>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-sm text-muted-foreground">
               {bundle?.documentType ?? "Dokument"}
               {bundle?.documentDate ? ` · ${bundle.documentDate}` : ""}
             </p>
@@ -140,7 +140,7 @@ export function MedicalDocumentDrawer({ documentId, activeDate = null, onClose, 
                 Im Chat erwähnen
               </Button>
             ) : (
-              <span className="hidden rounded-md bg-muted px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline">
+              <span className="hidden rounded-md bg-muted px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground sm:inline">
                 Read-only
               </span>
             )}
@@ -248,12 +248,12 @@ function RegenerateButton({ documentId, onClose }: { documentId: string; onClose
       <PopoverContent align="end" className="w-80 space-y-3">
         <div>
           <h4 className="text-sm font-semibold">OCR neu generieren</h4>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Liest das Dokument erneut mit Gemini ein (Sprache: Deutsch).
           </p>
         </div>
         <div className="space-y-2">
-          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border p-2 hover:bg-muted">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border p-2 hover:glass-slate">
             <input
               type="radio"
               name="regen-mode"
@@ -264,14 +264,14 @@ function RegenerateButton({ documentId, onClose }: { documentId: string; onClose
             />
             <div className="flex-1">
               <div className="text-sm font-medium">Basis (sicher)</div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Aktualisiert Texte, behält bestehende To-Dos und hochgeladene Belege.
               </p>
             </div>
           </label>
           <label
             className={cn(
-              "flex cursor-pointer items-start gap-2 rounded-md border p-2 hover:bg-muted",
+              "flex cursor-pointer items-start gap-2 rounded-md border p-2 hover:glass-slate",
               mode === "hard" ? "border-destructive bg-destructive/5" : "border-border",
             )}
           >
@@ -285,18 +285,18 @@ function RegenerateButton({ documentId, onClose }: { documentId: string; onClose
             />
             <div className="flex-1">
               <div className="text-sm font-medium">Erweitert (gefährlich)</div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Ersetzt alle abgeleiteten To-Dos durch neue. Hochgeladene Belege gehen verloren.
               </p>
             </div>
           </label>
         </div>
         {mode === "hard" && (
-          <p className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 text-xs text-destructive">
+          <p className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 text-sm text-destructive">
             Achtung: Bestehende To-Dos werden gelöscht.
           </p>
         )}
-        {err && <p className="text-xs text-destructive">Fehler: {err}</p>}
+        {err && <p className="text-sm text-destructive">Fehler: {err}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)} disabled={running}>
             Abbrechen
@@ -321,7 +321,7 @@ function DocumentPane({ bundle, compact = false }: { bundle: NonNullable<Bundle>
           src={bundle.signedPdfUrl}
           title={bundle.title}
           className={cn(
-            "w-full rounded-xl border border-border bg-muted/30",
+            "w-full rounded-xl border border-border glass-slate",
             compact ? "h-[60dvh]" : "min-h-[60vh] flex-1",
           )}
         />
@@ -331,7 +331,7 @@ function DocumentPane({ bundle, compact = false }: { bundle: NonNullable<Bundle>
           href={bundle.signedPdfUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground hover:bg-muted"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-border glass-slate px-4 py-3 text-sm font-semibold text-foreground hover:glass-slate"
         >
           <ExternalLink className="h-4 w-4" /> PDF in neuem Tab öffnen
         </a>
@@ -341,7 +341,7 @@ function DocumentPane({ bundle, compact = false }: { bundle: NonNullable<Bundle>
           href={bundle.driveWebLink}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary hover:underline"
         >
           <ExternalLink className="h-3.5 w-3.5" /> In Google Drive öffnen
         </a>
@@ -350,9 +350,9 @@ function DocumentPane({ bundle, compact = false }: { bundle: NonNullable<Bundle>
         <p className="rounded-xl bg-muted/40 px-3 py-2 text-sm text-foreground">{bundle.summary}</p>
       ) : null}
       {bundle.ocrText ? (
-        <details className="rounded-xl border border-border bg-card">
+        <details className="rounded-xl border border-border glass-slate">
           <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">OCR-Text</summary>
-          <pre className="max-h-80 overflow-auto whitespace-pre-wrap px-3 pb-3 text-xs leading-5 text-muted-foreground">
+          <pre className="max-h-80 overflow-auto whitespace-pre-wrap px-3 pb-3 text-sm leading-5 text-muted-foreground">
             {bundle.ocrText}
           </pre>
         </details>
@@ -388,7 +388,7 @@ function TodoListPane({ bundle, activeDate = null }: { bundle: NonNullable<Bundl
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+      <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <input
           type="checkbox"
           checked={showArchived}
@@ -397,7 +397,7 @@ function TodoListPane({ bundle, activeDate = null }: { bundle: NonNullable<Bundl
         Archivierte anzeigen
       </label>
       {bundle.futureItems.length === 0 && !showArchived ? (
-        <p className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border glass-slate p-4 text-sm text-muted-foreground">
           Aus diesem Dokument wurden keine To-Dos abgeleitet.
         </p>
       ) : null}

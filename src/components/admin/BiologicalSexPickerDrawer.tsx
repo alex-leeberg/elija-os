@@ -82,7 +82,7 @@ export function BiologicalSexPickerDrawer({
                 )}
               >
                 <span className="font-medium">{t(opt.labelKey)}</span>
-                {active ? <span className="text-xs opacity-80">✓</span> : null}
+                {active ? <span className="text-sm opacity-80">✓</span> : null}
               </button>
             );
           })}

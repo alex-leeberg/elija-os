@@ -1,0 +1,392 @@
+/**
+ * cms-pages.css — visitor-facing CMS page typography & layout.
+ *
+ * Ported from the "Try Again AI" CMS (`src/styles/cms-pages.css`), with the
+ * token layer swapped from TAA's dark palette to Elija's semantic light
+ * tokens. Every colour derives from `--background` / `--foreground` /
+ * `--primary` / `--border` so theming and dark mode keep working.
+ *
+ * Imported only by the CMS renderer components — it never touches admin
+ * surfaces or Kid View.
+ */
+
+.cms-scope {
+  /* Layout */
+  --cms-max: 860px;
+  --cms-content-max: 760px;
+  --cms-gutter: clamp(20px, 4vw, 40px);
+
+  /* Backgrounds */
+  --cms-bg: var(--background);
+
+  /* Body */
+  --cms-body-size: clamp(15px, 1vw, 16px);
+  --cms-body-leading: 1.68;
+  --cms-body-weight: 400;
+  --cms-body-color: color-mix(in oklab, var(--foreground) 78%, transparent);
+
+  /* Headings */
+  --cms-h1-size: clamp(30px, 3vw, 44px);
+  --cms-h1-lh: 1.18;
+  --cms-h1-tracking: -0.02em;
+  --cms-h1-weight: 600;
+
+  --cms-h2-size: clamp(20px, 1.9vw, 26px);
+  --cms-h2-lh: 1.22;
+  --cms-h2-tracking: -0.015em;
+  --cms-h2-weight: 600;
+
+  --cms-h3-size: 20px;
+  --cms-h3-lh: 1.32;
+  --cms-h3-weight: 550;
+
+  /* Spacing rhythm */
+  --cms-section-top: clamp(40px, 6vh, 84px);
+  --cms-after-hero-pad: 84px;
+  --cms-heading-top: 32px;
+  --cms-heading-bottom: 12px;
+  --cms-paragraph-gap: 18px;
+  --cms-list-gap: 10px;
+
+  /* Divider */
+  --cms-divider: var(--border);
+  --cms-divider-gap: 28px;
+
+  /* Colours */
+  --cms-text: color-mix(in oklab, var(--foreground) 88%, transparent);
+  --cms-text-strong: var(--foreground);
+  --cms-text-muted: var(--muted-foreground);
+  --cms-link: var(--primary);
+  --cms-link-hover: color-mix(in oklab, var(--primary) 80%, var(--foreground));
+
+  /* Hero */
+  --cms-hero-h1-size: clamp(36px, 5vw, 64px);
+  --cms-hero-h1-weight: 650;
+  --cms-hero-h1-tracking: -0.02em;
+  --cms-hero-sub-size: 17px;
+  --cms-hero-sub-weight: 450;
+  --cms-hero-headline-color: oklch(1 0 0);
+  --cms-hero-sub-color: oklch(1 0 0 / 82%);
+  --cms-hero-text-shadow: 0 1px 24px oklch(0 0 0 / 45%);
+}
+
+/* ══════════════════════════════════════════
+   PAGE SHELL
+   ══════════════════════════════════════════ */
+.cms-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: 96px;
+  background: var(--cms-bg);
+  color: var(--cms-text);
+}
+
+.cms-container {
+  max-width: var(--cms-max);
+  margin: 0 auto;
+  padding: 0 var(--cms-gutter);
+}
+
+/* ══════════════════════════════════════════
+   HERO VISUAL
+   ══════════════════════════════════════════ */
+.cms-hero {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  height: clamp(420px, 74vh, 760px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .cms-hero {
+    height: clamp(360px, 62vh, 560px);
+  }
+}
+
+.cms-hero__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Light scrim so overlaid copy stays readable on any image. */
+.cms-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: linear-gradient(
+    to bottom,
+    oklch(0 0 0 / 34%) 0%,
+    oklch(0 0 0 / 18%) 45%,
+    oklch(0 0 0 / 46%) 100%
+  );
+}
+
+.cms-hero__inner {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 0;
+}
+
+.cms-hero__copy {
+  max-width: 720px;
+  width: 92vw;
+  text-align: center;
+}
+
+.cms-hero--left .cms-hero__copy {
+  text-align: left;
+}
+
+.cms-hero--right .cms-hero__copy {
+  text-align: right;
+}
+
+.cms-hero__headline {
+  font-size: var(--cms-hero-h1-size);
+  font-weight: var(--cms-hero-h1-weight);
+  letter-spacing: var(--cms-hero-h1-tracking);
+  line-height: 1.04;
+  color: var(--cms-hero-headline-color);
+  text-shadow: var(--cms-hero-text-shadow);
+  text-wrap: balance;
+  max-width: clamp(320px, 60vw, 760px);
+  margin: 0 auto;
+}
+
+.cms-hero__subheadline {
+  font-size: var(--cms-hero-sub-size);
+  font-weight: var(--cms-hero-sub-weight);
+  line-height: 1.45;
+  color: var(--cms-hero-sub-color);
+  text-shadow: var(--cms-hero-text-shadow);
+  margin: 14px auto 0;
+  text-wrap: balance;
+  max-width: 60ch;
+}
+
+/* ══════════════════════════════════════════
+   CONTENT TYPOGRAPHY
+   ══════════════════════════════════════════ */
+.cms-content {
+  max-width: var(--cms-content-max);
+  margin: 0 auto;
+  color: var(--cms-text);
+  font-size: var(--cms-body-size);
+  font-weight: var(--cms-body-weight);
+  line-height: var(--cms-body-leading);
+  letter-spacing: -0.005em;
+  padding-top: var(--cms-section-top);
+}
+
+.cms-page.has-hero .cms-content {
+  padding-top: var(--cms-after-hero-pad);
+}
+
+.cms-page:not(.has-hero) .cms-content {
+  padding-top: 0;
+}
+
+.cms-page:not(.has-hero) .cms-container {
+  padding-top: clamp(56px, 8vh, 96px);
+}
+
+.cms-content p {
+  margin: 0 0 var(--cms-paragraph-gap) 0;
+  color: var(--cms-body-color);
+  font-size: var(--cms-body-size);
+  font-weight: var(--cms-body-weight);
+  line-height: var(--cms-body-leading);
+}
+
+.cms-content strong {
+  color: var(--cms-text-strong);
+  font-weight: 600;
+}
+
+.cms-content em {
+  font-style: italic;
+}
+
+.cms-content a {
+  color: var(--cms-link);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--cms-link) 45%, transparent);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.cms-content a:hover {
+  color: var(--cms-link-hover);
+  border-bottom-color: var(--cms-link);
+}
+
+.cms-content h1,
+.cms-content h2,
+.cms-content h3,
+.cms-content h4,
+.cms-content .cms-heading {
+  color: var(--cms-text-strong);
+  overflow: visible;
+  padding-bottom: 0.12em;
+  display: block;
+  width: 100%;
+}
+
+.cms-content h1,
+.cms-content .cms-heading-h1 {
+  font-size: var(--cms-h1-size);
+  line-height: var(--cms-h1-lh);
+  letter-spacing: var(--cms-h1-tracking);
+  font-weight: var(--cms-h1-weight);
+  margin: 0 0 18px;
+}
+
+.cms-content h2,
+.cms-content .cms-heading-h2 {
+  font-size: var(--cms-h2-size);
+  line-height: var(--cms-h2-lh);
+  letter-spacing: var(--cms-h2-tracking);
+  font-weight: var(--cms-h2-weight);
+  margin: var(--cms-heading-top) 0 var(--cms-heading-bottom);
+}
+
+.cms-content h2:first-child,
+.cms-content h3:first-child {
+  margin-top: 0;
+}
+
+.cms-content h3,
+.cms-content .cms-heading-h3 {
+  font-size: var(--cms-h3-size);
+  line-height: var(--cms-h3-lh);
+  letter-spacing: -0.01em;
+  font-weight: var(--cms-h3-weight);
+  margin: 28px 0 10px;
+}
+
+.cms-content h4,
+.cms-content .cms-heading-h4 {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+  margin: 24px 0 8px;
+}
+
+/* When a hero exists, demote the first markdown H1 to the H2 visual scale. */
+.cms-page.has-hero .cms-content h1,
+.cms-page.has-hero .cms-content .cms-heading-h1 {
+  font-size: var(--cms-h2-size);
+  font-weight: var(--cms-h2-weight);
+  line-height: var(--cms-h2-lh);
+  letter-spacing: var(--cms-h2-tracking);
+  margin-top: 0;
+}
+
+.cms-content hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--cms-divider), transparent);
+  margin: var(--cms-divider-gap) 0;
+}
+
+.cms-content ul,
+.cms-content ol {
+  margin: 0 0 var(--cms-paragraph-gap) 1.15em;
+  padding: 0;
+  color: var(--cms-body-color);
+  list-style: revert;
+}
+
+.cms-content li {
+  margin: 0 0 var(--cms-list-gap) 0;
+}
+
+.cms-content li::marker {
+  color: var(--cms-text-muted);
+}
+
+.cms-content blockquote {
+  margin: var(--cms-heading-top) 0;
+  padding: 16px 20px;
+  border-left: 2px solid var(--cms-divider);
+  background: color-mix(in oklab, var(--cms-text) 4%, transparent);
+  border-radius: 10px;
+  color: var(--cms-text-muted);
+}
+
+.cms-content img {
+  max-width: 100%;
+  border-radius: 14px;
+  margin: 8px 0 var(--cms-paragraph-gap);
+}
+
+/* ══════════════════════════════════════════
+   ALIGNMENT DIRECTIVES (remarkAlignDirective)
+   ══════════════════════════════════════════ */
+.cms-align-center {
+  text-align: center;
+}
+.cms-align-left {
+  text-align: left;
+}
+.cms-align-right {
+  text-align: right;
+}
+
+.cms-text-balanced {
+  text-wrap: balance;
+}
+
+/* ══════════════════════════════════════════
+   VIDEO BLOCK
+   ══════════════════════════════════════════ */
+.cms-video-block {
+  max-width: var(--cms-content-max);
+  margin: 0 auto var(--cms-paragraph-gap);
+}
+
+.cms-video-block__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--cms-text) 8%, transparent);
+}
+
+.cms-video-block__frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Drawer / embedded mode — no full-height page shell. */
+.cms-embedded .cms-page {
+  min-height: 0;
+  padding-bottom: 0;
+  background: transparent;
+}
+
+/* `.cms-page.has-hero .cms-content` (3 classes) out-specified the old
+   2-class embedded reset and injected 84px above the drawer hero. */
+.cms-embedded .cms-content,
+.cms-embedded .cms-page.has-hero .cms-content,
+.cms-embedded .cms-page:not(.has-hero) .cms-container {
+  padding-top: 0;
+}
+
+.cms-embedded .cms-container {
+  padding-inline: 0;
+}

@@ -19,6 +19,7 @@
  *      row, so we never scroll to the bottom of an "all past" queue.
  */
 import { hhmmToMinutes } from "@/lib/time/berlinNow";
+import { getEstimatedDurationMinutes } from "@/lib/planner/waterfall";
 import type {
   GapRow,
   WaterfallNode,
@@ -32,11 +33,35 @@ export function rowIsVisuallyPast(
   if (nowMin == null) return false;
   if (node.item.status === "completed") return true;
   if (node.isFixed) {
-    const endMin = hhmmToMinutes(node.computedEnd) ?? 0;
+    // Live rows carry no derived end when none is stored: fall back to
+    // start + estimated duration; unknown end is never "past" (an empty end
+    // once read as 00:00 and flipped every future fixed row to "Zuvor").
+    let endMin = node.computedEnd ? hhmmToMinutes(node.computedEnd) : null;
+    if (endMin == null) {
+      const startMin = node.computedStart ? hhmmToMinutes(node.computedStart) : null;
+      if (startMin == null) return false;
+      endMin = startMin + getEstimatedDurationMinutes(node.item);
+    }
     return endMin < nowMin;
   }
   // Flexible, uncompleted row → never visually past.
   return false;
+}
+
+export type TimelineVisualState = "now" | "done" | "past" | "future";
+
+/** One render-state contract for both activity and routine rows. */
+export function resolveTimelineVisualState(input: {
+  isNow: boolean;
+  isCompleted: boolean;
+  isVetoed: boolean;
+  isPast: boolean;
+  isFrozen: boolean;
+}): TimelineVisualState {
+  if (input.isNow) return "now";
+  if (input.isCompleted || input.isVetoed) return "done";
+  if (input.isPast || input.isFrozen) return "past";
+  return "future";
 }
 
 export type NowAnchorResolution = {

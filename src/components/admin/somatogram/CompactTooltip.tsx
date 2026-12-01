@@ -121,7 +121,7 @@ export function CompactTooltip({
 
   return (
     <div
-      className="pointer-events-auto rounded-md border border-border bg-white/95 px-2.5 py-2 text-xs shadow-md"
+      className="pointer-events-auto rounded-md border border-border bg-white/95 px-2.5 py-2 text-sm shadow-md"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
@@ -155,14 +155,14 @@ export function CompactTooltip({
           {childValue.toFixed(1)} {unit}
         </div>
       ) : (
-        <div className="mt-1 text-xs text-muted-foreground">
+        <div className="mt-1 text-sm text-muted-foreground">
           {t("history:somatogram.chart.noChildValue", {
             defaultValue: "No measurement at this age",
           })}
         </div>
       )}
       {provenance ? (
-        <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+        <div className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
           <span aria-hidden>•</span>
           {provenance.isDocument ? (
             <FileText className="h-3 w-3" aria-hidden />
@@ -173,7 +173,7 @@ export function CompactTooltip({
         </div>
       ) : null}
       {belowP3 ? (
-        <div className="mt-1 inline-block rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
+        <div className="mt-1 inline-block rounded bg-red-100 px-1.5 py-0.5 text-sm font-bold uppercase tracking-wide text-red-700">
           {t("history:somatogram.chart.belowP3", { defaultValue: "Below P3" })}
         </div>
       ) : null}

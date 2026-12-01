@@ -4,14 +4,21 @@
  * within `proactive_prep_lead_days` for families with `proactive_prep_enabled`.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { createFileRoute } from "@tanstack/react-router";
+
+import { assertCronCaller } from "@/server/cronAuth.server";
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { composeSystemPrompt } from "@/server/aiCore.server";
 import { withGoalRun } from "@/server/agentWatchdog.server";
 import { isAiPaused, withAiBudget } from "@/server/aiBudget.server";
+import {
+  DEMO_MASTER_FAMILY_ID,
+  DEMO_SANDBOX_FAMILY_ID,
+} from "@/lib/demo/sandboxPolicy";
 
-const AI_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const AI_GATEWAY_URL = AI_CHAT_URL;
 const MODEL = "google/gemini-2.5-flash";
 
 async function generateDraft(familyId: string, item: any): Promise<string | null> {
@@ -31,7 +38,7 @@ note to a clinician).
 
 Write only the draft text. No preamble, no meta-commentary.`;
   const { prompt } = await composeSystemPrompt(familyId, taskPrompt);
-  const res = await fetch(AI_GATEWAY_URL, {
+  const res = await aiGatewayFetch(AI_GATEWAY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
@@ -41,7 +48,7 @@ Write only the draft text. No preamble, no meta-commentary.`;
         { role: "user", content: "Generate the draft now." },
       ],
     }),
-  });
+  }, { familyId, trigger: "cron" });
   if (!res.ok) return null;
   const json = (await res.json()) as any;
   return json?.choices?.[0]?.message?.content?.toString().trim() ?? null;
@@ -50,14 +57,23 @@ Write only the draft text. No preamble, no meta-commentary.`;
 export const Route = createFileRoute("/api/public/cron/proactive-prep")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await assertCronCaller(request);
+        if (denied) return denied;
         const wrapped = await withGoalRun("proactive_planning_prep", async () => {
           const client = supabaseAdmin as any;
           const { data: settings } = await client
             .from("family_settings")
             .select("family_id, proactive_prep_enabled, proactive_prep_lead_days")
             .eq("proactive_prep_enabled", true)
-            .eq("is_deleted", false);
+            .eq("is_deleted", false)
+            // The demo tenants are curated + rebuilt by the demo reset only.
+            // Auto-planning here created empty days that hid the curated day.
+            .not(
+              "family_id",
+              "in",
+              `(${DEMO_MASTER_FAMILY_ID},${DEMO_SANDBOX_FAMILY_ID})`,
+            );
 
           let drafted = 0;
           for (const s of (settings ?? []) as any[]) {

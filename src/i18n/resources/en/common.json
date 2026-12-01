@@ -29,7 +29,9 @@
     "pickValue": "Pick value",
     "pickMeasurement": "Pick measurement",
     "minTimeError": "Cannot start before {{time}}.",
-    "editText": "Edit text"
+    "editText": "Edit text",
+    "typeInstead": "Type the value",
+    "useWheel": "Use the wheel"
   },
   "units": {
     "kg": "kg",
@@ -44,5 +46,36 @@
     "title": "{{name}} is in hibernation right now.",
     "body": "Feed {{name}} a fish (1 credit) to wake them back up.",
     "cta": "Insert a fish"
-  }
+  },
+  "wallet": {
+    "badgeAria": "Fish balance: {{fish}}. Open the Reward Center",
+    "badgeAriaEmpty": "Fish balance empty — the bear is hibernating. Open the Reward Center"
+  },
+  "chat": {
+    "open": "Open Bear chat",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "year": "Year",
+    "loading": "Loading conversation…",
+    "loadFailed": "The conversation could not be loaded.",
+    "empty": "No messages in {{year}} yet. Say hello below.",
+    "placeholder": "Message the Bear…",
+    "send": "Send message",
+    "sending": "Sending…",
+    "scrollLatest": "Scroll to latest message",
+    "showWatchdog": "Show system messages",
+    "hideWatchdog": "Hide system messages",
+    "bearName": "Bear",
+    "caregiver": "Caregiver",
+    "sendFailed": "The message could not be sent. Please try again."
+  },
+  "languageHint": "Elija OS is running in German. You can switch language at any time.",
+  "languageHintAria": "Change language",
+  "languageSwitchTo": "Switch to {{language}}",
+  "dismiss": "Dismiss",
+  "copied": "Copied",
+  "languageActiveAria": "Language: {{language}} — change",
+  "languageActive": "You are reading in {{language}}. Tap to switch language.",
+  "languageDrawerHint": "Choose the language you read Elija OS in. Your choice applies to this device.",
+  "languageMoreSoon": "More languages coming soon."
 }

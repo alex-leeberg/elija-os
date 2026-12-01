@@ -14,27 +14,20 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
-import {
-  Activity,
-  Brain,
-  ChevronRight,
-  Fish,
-  Pause,
-  Play,
-  User,
-} from "lucide-react";
+import { Activity, HandHeart, ChevronRight, Fish, Moon, ShieldCheck, Sunrise, User } from "lucide-react";
+import { useHeaderChildProfile } from "@/components/shell/KidViewAvatarButton";
+import { lightHueClass, type LightHue } from "@/components/ui/light-drawer";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminFamilyId } from "@/lib/sync/useAdminFamilyId";
 import { getFreshAccessToken } from "@/lib/sync/adminAuthToken";
 import { useBrandLogo } from "@/lib/branding/useBrandLogo";
-import {
-  getBrainBoardStateFn,
-  type BrainBoardState,
-} from "@/server/brainBoard.functions";
+import { getBrainBoardStateFn, type BrainBoardState } from "@/server/brainBoard.functions";
 import { MasterPauseDrawer } from "@/components/admin/settings/MasterPauseDrawer";
 import { WalletTopUpDrawer } from "@/components/admin/settings/WalletTopUpDrawer";
 import { cn } from "@/lib/utils";
+import { monthlyBurnFish } from "@elija-os/core/pricing/burnRate";
+import { formatBerlinDateTime } from "@/lib/brain/brainBoardPresentation";
 
 const INDEFINITE_ISO = "2999-12-31T00:00:00.000Z";
 
@@ -55,43 +48,25 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-accent/40 active:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/50 active:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="shrink-0">{iconNode}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-foreground">
-          {title}
-        </span>
+        <span className="block truncate text-base font-semibold text-slate-900">{title}</span>
         {subtitle ? (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-            {subtitle}
-          </span>
+          <span className="mt-0.5 block truncate text-sm text-muted-foreground">{subtitle}</span>
         ) : null}
       </span>
       {trailing ?? (
-        <ChevronRight
-          className="h-5 w-5 shrink-0 text-muted-foreground/60"
-          aria-hidden
-        />
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground/60" aria-hidden />
       )}
     </button>
   );
 }
 
-function TintedIcon({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+function TintedIcon({ tone = "slate", children }: { tone?: LightHue; children: React.ReactNode }) {
   return (
-    <span
-      className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-xl",
-        className,
-      )}
-    >
+    <span aria-hidden className={cn("settings-hue-chip inline-flex h-11 w-11 items-center justify-center rounded-2xl", lightHueClass(tone))}>
       {children}
     </span>
   );
@@ -102,12 +77,15 @@ export function BrainBoardLauncherCard({
   onOpenAiCore,
   onOpenChildProfile,
   onOpenLivePulse,
+  onOpenPrivacyShield,
 }: {
   onOpenBoard: () => void;
   onOpenAiCore: () => void;
   onOpenChildProfile: () => void;
   onOpenLivePulse: () => void;
+  onOpenPrivacyShield: () => void;
 }) {
+  const child = useHeaderChildProfile();
   const { t, i18n } = useTranslation(["settings", "brainboard"]);
   const { familyId } = useAdminFamilyId();
   const getState = useServerFn(getBrainBoardStateFn);
@@ -139,79 +117,91 @@ export function BrainBoardLauncherCard({
 
   if (loading && !state) {
     return (
-      <section className="rounded-3xl border border-border bg-card p-5">
+      <section className="rounded-3xl border border-border glass-slate p-5">
         <Skeleton className="h-32 w-full" />
       </section>
     );
   }
   if (!state) return null;
 
-  const isPaused =
-    !!state.aiPausedUntil &&
-    new Date(state.aiPausedUntil).getTime() > Date.now();
-  const isIndefinite =
-    !!state.aiPausedUntil && state.aiPausedUntil >= INDEFINITE_ISO.slice(0, 4);
+  const isPaused = !!state.aiPausedUntil && new Date(state.aiPausedUntil).getTime() > Date.now();
+  const isIndefinite = !!state.aiPausedUntil && state.aiPausedUntil >= INDEFINITE_ISO.slice(0, 4);
   const fishBalance = state.fishBalance ?? 0;
   const fishFormatted = fishBalance.toLocaleString(i18n.language || "de-DE");
-  const moduleCount = state.modules.filter(
-    (m) => m.category !== "roadmap",
-  ).length;
+  const moduleCount = state.modules.filter((m) => m.category !== "roadmap").length;
+  // Burn rate ≠ balance: this is what the active premium modules cost per
+  // month. The balance lives one row below, in "Fisch einwerfen".
+  const burnFish = monthlyBurnFish(state.modules);
+  const burnFormatted = burnFish.toLocaleString(i18n.language || "de-DE");
 
   const pauseSubtitle = isPaused
     ? isIndefinite
       ? t("settings:apple.banner.pauseIndefiniteSub")
       : t("settings:apple.banner.pauseTimedSub", {
-          until: new Date(state.aiPausedUntil!).toLocaleString(),
+          until: formatBerlinDateTime(state.aiPausedUntil, i18n.language) ?? "—",
         })
     : t("settings:apple.banner.pauseActiveSub");
 
   return (
     <>
-      <section className="overflow-hidden rounded-3xl border border-border bg-card divide-y divide-border/60">
+      <section className="settings-card-surface overflow-hidden rounded-3xl divide-y divide-slate-300/50">
         {/* 1. Brain Board launcher — bear-with-heart logo */}
+        <div className="agent-launcher-row">
+          <span className="agent-launcher-dots" aria-hidden><i /><i /><i /><i /></span>
         <Row
           iconNode={
-            <span className="flex h-10 w-10 overflow-hidden rounded-xl border border-border/50 bg-card shadow-sm">
-              <img
-                src={brandLogo}
-                alt=""
-                className="h-full w-full object-cover"
-                aria-hidden
-              />
+            <span className="flex h-10 w-10 overflow-hidden rounded-xl border border-brain-wallet-border bg-brain-wallet-chip-strong shadow-sm">
+              <img src={brandLogo} alt="" className="h-full w-full object-cover" aria-hidden />
             </span>
           }
           title={t("settings:apple.banner.openBrainBoard")}
           subtitle={
             <span className="inline-flex items-center gap-2">
-              <span>
+              <span className="hidden md:inline">
                 {t("settings:apple.banner.openBrainBoardSub", {
                   count: moduleCount,
                 })}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
-                <span aria-hidden>🐟</span>
-                {t("brainboard:card.fishSuffix", { value: fishFormatted })}
+              <span className="md:hidden">
+                {t("settings:apple.banner.openBrainBoardSubShort", {
+                  count: moduleCount,
+                })}
+              </span>
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-sm font-semibold",
+                  isPaused
+                    ? "bg-slate-500/10 text-slate-600"
+                    : burnFish > 0
+                      ? "bg-sky-500/10 text-sky-700"
+                      : "bg-slate-500/10 text-slate-600",
+                )}
+              >
+                {isPaused ? (
+                  t("brainboard:pause.pill")
+                ) : (
+                  <>
+                    <span aria-hidden className="hidden md:inline">🐟</span>
+                    <span className="hidden md:inline">{t("brainboard:card.burnRate", { value: burnFormatted })}</span>
+                    <span className="md:hidden">{t("brainboard:card.burnRateShort", { value: burnFormatted })}</span>
+                  </>
+                )}
               </span>
             </span>
           }
           onClick={onOpenBoard}
         />
+        </div>
 
         {/* 2. KI pausieren — super-admin only */}
         {state.isSuperAdmin ? (
           <Row
             iconNode={
-              <TintedIcon
-                className={cn(
-                  isPaused
-                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-300"
-                    : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
-                )}
-              >
+              <TintedIcon tone={isPaused ? "violet" : "slate"}>
                 {isPaused ? (
-                  <Pause className="h-5 w-5" aria-hidden />
+                  <Sunrise className="h-5 w-5" aria-hidden />
                 ) : (
-                  <Play className="h-5 w-5" aria-hidden />
+                  <Moon className="h-5 w-5" aria-hidden />
                 )}
               </TintedIcon>
             }
@@ -228,7 +218,7 @@ export function BrainBoardLauncherCard({
         {/* 2b. Fisch einwerfen — wallet top-up */}
         <Row
           iconNode={
-            <TintedIcon className="bg-sky-500/15 text-sky-600 dark:text-sky-300">
+            <TintedIcon tone="blue">
               <Fish className="h-5 w-5" aria-hidden />
             </TintedIcon>
           }
@@ -242,34 +232,50 @@ export function BrainBoardLauncherCard({
         {/* 3. KI-Kern */}
         <Row
           iconNode={
-            <TintedIcon className="bg-primary/10 text-primary">
-              <Brain className="h-5 w-5" aria-hidden />
+            <TintedIcon tone="amber">
+              <HandHeart className="h-5 w-5" aria-hidden />
             </TintedIcon>
           }
           title={t("settings:apple.rows.aiCore")}
           onClick={onOpenAiCore}
         />
 
-        {/* 4. Kinderprofil */}
+        {/* Kinderprofil — the child's round photo; it travels with every AI call. */}
         <Row
           iconNode={
-            <TintedIcon className="bg-primary/10 text-primary">
-              <User className="h-5 w-5" aria-hidden />
-            </TintedIcon>
+            child.photoUrl ? (
+              <img src={child.photoUrl} alt="" aria-hidden className="h-11 w-11 rounded-full object-cover ring-2 ring-white shadow-sm" />
+            ) : (
+              <TintedIcon tone="violet">
+                <User className="h-5 w-5" aria-hidden />
+              </TintedIcon>
+            )
           }
           title={t("settings:apple.rows.childProfile")}
+          subtitle={child.name ?? undefined}
           onClick={onOpenChildProfile}
         />
 
         {/* 5. Live-Puls */}
         <Row
           iconNode={
-            <TintedIcon className="bg-primary/10 text-primary">
+            <TintedIcon tone="rose">
               <Activity className="h-5 w-5" aria-hidden />
             </TintedIcon>
           }
           title={t("settings:apple.rows.livePulse")}
           onClick={onOpenLivePulse}
+        />
+
+        {/* KI-Datenschutzschild */}
+        <Row
+          iconNode={
+            <TintedIcon tone="green">
+              <ShieldCheck className="h-5 w-5" aria-hidden />
+            </TintedIcon>
+          }
+          title={t("settings:apple.rows.privacyShield")}
+          onClick={onOpenPrivacyShield}
         />
       </section>
 
@@ -284,7 +290,7 @@ export function BrainBoardLauncherCard({
         open={walletOpen}
         onOpenChange={setWalletOpen}
         fishBalance={fishBalance}
-        isSuperAdmin={state.isSuperAdmin}
+        isFounder={state.isFounder}
         onGranted={() => void load()}
       />
     </>

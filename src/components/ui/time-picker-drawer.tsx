@@ -94,7 +94,7 @@ export function TimePickerDrawer({
         <button
           type="button"
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-mono tabular-nums text-foreground transition-colors hover:bg-muted/60",
+            "inline-flex h-9 items-center gap-1.5 rounded-md border border-border glass-chip px-3 text-sm font-mono tabular-nums text-foreground transition-colors hover:bg-white/60",
             triggerClassName,
           )}
           aria-label={label ?? t("history:timePicker.label", { defaultValue: "Time" })}

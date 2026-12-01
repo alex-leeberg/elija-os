@@ -1,0 +1,57 @@
+{
+  "contact": {
+    "title": "Write to us directly",
+    "description": "Write to us directly — our family reads every message, and we usually answer the same day.",
+    "name": "Your name",
+    "email": "Email for our reply",
+    "subject": "Topic (optional)",
+    "message": "What can we help with?",
+    "messagePlaceholder": "Tell us what you are trying to do, and what got in the way.",
+    "submit": "Send message",
+    "sentTitle": "Message received",
+    "sentBody": "Thank you. Our answer lands in your inbox — no ticket number, no queue, just a reply from us.",
+    "privacyNote": "We only use your email to answer you. Nothing is shared, nothing is sold.",
+    "errors": {
+      "invalid": "Please check your email address and message.",
+      "rate-limited": "That is a lot of messages at once — please try again in a little while.",
+      "storage": "Sending failed. Please try again in a moment."
+    },
+    "orMail": "Or write directly:"
+  },
+  "inbox": {
+    "title": "Service inbox",
+    "description": "Every customer message, and your replies, in one place.",
+    "tabs": {
+      "inbox": "Open",
+      "closed": "Done",
+      "spam": "Spam"
+    },
+    "empty": "Nothing waiting. Enjoy the quiet.",
+    "loading": "Loading messages…",
+    "loadFailed": "Could not load the inbox.",
+    "new": "New",
+    "back": "All messages",
+    "you": "You",
+    "replyTitle": "Your reply",
+    "replyPlaceholder": "Answer in your own words…",
+    "sendReply": "Send reply",
+    "replySent": "Reply sent.",
+    "replyStored": "Reply saved — sending is being retried.",
+    "close": "Mark done",
+    "markSpam": "Mark as spam",
+    "notSpam": "Not spam",
+    "settingsRow": "Service inbox",
+    "settingsHint": "Read and answer customer messages",
+    "unreadLabel_one": "{{count}} unread conversation",
+    "unreadLabel_other": "{{count}} unread conversations",
+    "toAddress": "to {{address}}",
+    "attachment": "Attachment included",
+    "replyLanguage": "Language",
+    "stackBadge": "Stack · {{count}} messages",
+    "stackCloseAll": "Mark stack done",
+    "stackClosed": "Stack marked as done.",
+    "stackExpand": "Show {{count}} messages",
+    "stackCollapse": "Collapse stack"
+  },
+  "disclaimer": "Elija OS is not a medical device. Your notes and readings help you observe and explain patterns — they replace neither a diagnosis nor medical treatment."
+}

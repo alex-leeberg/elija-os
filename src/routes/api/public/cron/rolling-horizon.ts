@@ -7,9 +7,11 @@
  *        resolve the auto day_type from the cached `calendar_days` row
  *        (Bavarian holiday calendar by default) and stamp it on the row,
  *        creating the planned_day if missing.
- *     2. TEMPLATE PASS — resolve `(weekday, dayType) → templateId`.
- *        If a template exists AND the day is empty (or only has sacred
- *        items), call `applyTemplateHardOverwriteAsService` to lay it down.
+ *     0. LEARNING — once per Elija day, lived days become templates for
+ *        uncovered weekday/day-type archetypes (`runTemplateLearningIfDue`).
+ *     2. TEMPLATE PASS — the ranked best template fills an empty day; a day
+ *        the bear prepared itself and nobody touched may switch to a better
+ *        template (never today). Every bear pick leaves a day note.
  *     3. AI FALLBACK — ONLY when no template fits, the day is still empty,
  *        AND `family_settings.ai_autofill_enabled = true`, call
  *        `aiFillGapsAsService`. The AI is quarantined — it cannot run when
@@ -20,20 +22,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 
+import { assertCronCaller } from "@/server/cronAuth.server";
+
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { withGoalRun } from "@/server/agentWatchdog.server";
-import { berlinDateISO } from "@/lib/time/berlinNow";
+import { syncDuePromisesForDate } from "@/server/wishPromisePlan.server";
+import { elijaDayKey } from "@/lib/time/berlinNow";
 import { addDaysIso } from "@/lib/planner/today";
-import {
-  applyTemplateHardOverwriteAsService,
-  aiFillGapsAsService,
-} from "@/server/dayPlanCore.server";
+import { aiFillGapsAsService } from "@/server/dayPlanCore.server";
 import {
   getFirstFamilyAdminUserId,
   loadFamilyAutomationSettings,
   resolveDayTypeForDate,
-  resolveTemplateIdForDate,
 } from "@/server/planner/dayResolver.server";
+import { prepareDayWithBestTemplate, runTemplateLearningIfDue } from "@/server/templateLearning.server";
+import {
+  DEMO_MASTER_FAMILY_ID,
+  DEMO_SANDBOX_FAMILY_ID,
+} from "@/lib/demo/sandboxPolicy";
 
 type DayPassOutcome =
   | "skipped_locked"
@@ -47,20 +53,31 @@ type DayPassOutcome =
 export const Route = createFileRoute("/api/public/cron/rolling-horizon")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await assertCronCaller(request);
+        if (denied) return denied;
         const client = supabaseAdmin as any;
+        // Guide companion emails ride on this two-hourly tick (no extra schedule); failures never block planning.
+        const guideDrip = await import("@/server/guideDrip.server").then((m) => m.runGuideDrip()).catch((e) => ({ error: String(e).slice(0, 200) }));
 
         const wrapped = await withGoalRun("proactive_planning_horizon", async () => {
           const { data: settings, error: settingsError } = await client
             .from("family_settings")
             .select("family_id, proactive_prep_enabled")
             .eq("proactive_prep_enabled", true)
-            .eq("is_deleted", false);
+            .eq("is_deleted", false)
+            // The demo tenants are curated + rebuilt by the demo reset only.
+            // Auto-planning here created empty days that hid the curated day.
+            .not(
+              "family_id",
+              "in",
+              `(${DEMO_MASTER_FAMILY_ID},${DEMO_SANDBOX_FAMILY_ID})`,
+            );
           if (settingsError) {
             throw new Error(`settings-query-failed: ${settingsError.message}`);
           }
 
-          const todayIso = berlinDateISO();
+          const todayIso = elijaDayKey();
           const dates = [
             addDaysIso(todayIso, 0),
             addDaysIso(todayIso, 1),
@@ -86,6 +103,10 @@ export const Route = createFileRoute("/api/public/cron/rolling-horizon")({
               continue;
             }
             const automation = await loadFamilyAutomationSettings(familyId);
+            // Learn first, so the look-ahead days already use what was learned.
+            await runTemplateLearningIfDue(familyId).catch((e) =>
+              warnings.push(`${familyId}: template-learning ${e instanceof Error ? e.message : String(e)}`),
+            );
 
             for (const planDate of dates) {
               try {
@@ -96,6 +117,18 @@ export const Route = createFileRoute("/api/public/cron/rolling-horizon")({
                   automation.aiAutofillEnabled,
                 );
                 summary[outcome] += 1;
+                // Timed wish promises ride in after the template is laid down.
+                if (outcome !== "skipped_locked" && outcome !== "skipped_cleared") {
+                  await syncDuePromisesForDate(familyId, planDate).catch((e) =>
+                    warnings.push(`${familyId}/${planDate}: promise-plan ${e instanceof Error ? e.message : String(e)}`),
+                  );
+                }
+                // The parent is promised "today + the next two days are always
+                // planned". A silently empty look-ahead day breaks that
+                // promise, so surface it as a warning instead of a counter.
+                if (outcome === "left_empty" && planDate !== todayIso) {
+                  warnings.push(`${familyId}/${planDate}: no template matched, day left empty`);
+                }
               } catch (err) {
                 const msg = `${familyId}/${planDate}: ${err instanceof Error ? err.message : String(err)}`;
                 console.error("[rolling-horizon] day-pass failed", msg);
@@ -110,7 +143,7 @@ export const Route = createFileRoute("/api/public/cron/rolling-horizon")({
         if (!wrapped.ok) {
           return Response.json({ ok: false, error: wrapped.error?.slice(0, 1000) }, { status: 500 });
         }
-        return Response.json({ ok: true, ...wrapped.result });
+        return Response.json({ ok: true, ...wrapped.result, guideDrip });
       },
     },
   },
@@ -185,13 +218,14 @@ async function runDayPass(
     itemCount = count ?? 0;
   }
 
-  // Step 4 — Template pass. Only when day is empty.
-  if (itemCount === 0) {
-    const templateId = await resolveTemplateIdForDate(familyId, planDate, effectiveDayType);
-    if (templateId) {
-      await applyTemplateHardOverwriteAsService(familyId, userId, planDate, templateId);
-      return "template_applied";
-    }
+  // Step 4 — Template pass: an empty day gets the best template; a day the
+  // bear prepared itself and nobody touched may move to a better one. Today
+  // is never rebuilt once it has rows.
+  const outcome = await prepareDayWithBestTemplate(familyId, userId, planDate, effectiveDayType, {
+    allowRepick: planDate !== elijaDayKey(),
+  });
+  if (outcome === "applied" || outcome === "repicked") return "template_applied";
+  if (itemCount === 0 && outcome === "no_template") {
     // Step 5 — AI fallback (quarantined: requires explicit family opt-in).
     if (aiAutofillEnabled) {
       await aiFillGapsAsService(familyId, userId, planDate, {

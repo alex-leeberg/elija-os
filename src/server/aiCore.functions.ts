@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { listCoreHistory, publishCore } from "./aiCore.server";
+import { listCoreHistory, protectTerms, publishCore } from "./aiCore.server";
 
 const AccessTokenSchema = z.object({ accessToken: z.string().min(1) });
 
@@ -22,3 +22,9 @@ export const listAiCoreHistoryFn = createServerFn({ method: "POST" })
 export const publishAiCoreFn = createServerFn({ method: "POST" })
   .inputValidator((data) => PublishSchema.parse(data))
   .handler(async ({ data }) => publishCore(data));
+
+export const protectAiTermsFn = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    AccessTokenSchema.extend({ terms: z.array(z.string().trim().min(2).max(80)).min(1).max(20) }).parse(data),
+  )
+  .handler(async ({ data }) => protectTerms(data));

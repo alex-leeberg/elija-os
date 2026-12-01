@@ -14,6 +14,7 @@
  * via TwiML — never broadcast.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { aiGatewayFetch, AI_CHAT_URL } from "@/server/aiGateway.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { recordFamilyEvent } from "./familyEvents.server";
@@ -29,7 +30,7 @@ export type ParsedDailyLog = {
   notes: string | null;
 };
 
-const LOVABLE_AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const LOVABLE_AI_URL = AI_CHAT_URL;
 const PARSER_MODEL = "google/gemini-2.5-flash";
 
 const PARSE_TOOL = {
@@ -57,7 +58,7 @@ const PARSE_TOOL = {
 };
 
 const SYSTEM_PROMPT = [
-  "You are the Bear-Brother SMS parser for a family-care app.",
+  "You are the Bear SMS parser for a family-care app.",
   "Convert one SMS message into a structured daily log entry.",
   "Use a 1-5 scale where 1 is very poor and 5 is excellent.",
   "If the parent writes things like 'sleep 4', map sleep=4.",
@@ -83,7 +84,7 @@ export async function parseDailyLogSms(body: string): Promise<ParsedDailyLog> {
   if (!body.trim()) return empty;
 
   try {
-    const res = await fetch(LOVABLE_AI_URL, {
+    const res = await aiGatewayFetch(LOVABLE_AI_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -98,7 +99,7 @@ export async function parseDailyLogSms(body: string): Promise<ParsedDailyLog> {
         tools: [PARSE_TOOL],
         tool_choice: { type: "function", function: { name: "record_daily_log" } },
       }),
-    });
+    }, { familyId: null, purpose: "system" });
     if (!res.ok) {
       console.error("[daily-reminders] AI parser HTTP error", res.status);
       return empty;
@@ -270,7 +271,7 @@ export function buildMissingFieldsReply(
 ): string {
   const have = new Set<string>([...written, ...alreadyToday]);
   const missing = REQUIRED_DAILY_FIELDS.filter((f) => !have.has(f));
-  const greet = adminName ? `Danke ${adminName} 🐻` : "Danke 🐻";
+  const greet = adminName ? `Danke ${adminName}` : "Danke";
   if (missing.length === 0) return `${greet} — alles eingetragen.`;
   const labels: Record<RequiredDailyField, string> = {
     sleep: "Schlaf (1-5)",

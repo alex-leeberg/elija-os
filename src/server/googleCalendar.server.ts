@@ -1,11 +1,14 @@
 /**
  * Phase 9.4 — Google Calendar (server-only) via Lovable connector gateway.
  *
- * In-memory TTL cache (5 min) keyed by familyId. The gateway authenticates
- * as the workspace owner who connected the calendar, so all families
- * currently see the same primary calendar — that's by design until per-user
- * OAuth is wired (Phase 9.5).
+ * In-memory TTL cache (5 min) keyed by familyId.
+ *
+ * PRIVACY: the gateway authenticates as the WORKSPACE OWNER (the founder), so
+ * `calendars/primary` is the founder's own calendar. Until per-app-user OAuth
+ * is wired (Phase 9.5), only founder-owned tenants may read it — every other
+ * family gets an inert, empty calendar instead of the founder's appointments.
  */
+import { familyMayUseSharedGoogle } from "./tenantOwner.server";
 
 const GATEWAY_URL =
   "https://connector-gateway.lovable.dev/google_calendar/calendar/v3";
@@ -31,6 +34,12 @@ export async function fetchUpcomingCalendarEvents(
 ): Promise<CalendarEvent[]> {
   const cached = cache.get(familyId);
   if (cached && cached.expiresAt > Date.now()) return cached.events;
+
+  // Hard tenant gate — must run before any gateway call.
+  if (!(await familyMayUseSharedGoogle(familyId))) {
+    cache.set(familyId, { events: [], expiresAt: Date.now() + TTL_MS });
+    return [];
+  }
 
   const lovableKey = process.env.LOVABLE_API_KEY;
   const calKey = process.env.GOOGLE_CALENDAR_API_KEY;

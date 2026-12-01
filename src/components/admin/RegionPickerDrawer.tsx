@@ -81,7 +81,7 @@ export function RegionPickerDrawer({
           )}
         >
           <span className="truncate">{activeLabel}</span>
-          <span className="text-xs text-muted-foreground">{value}</span>
+          <span className="text-sm text-muted-foreground">{value}</span>
         </Button>
       </DrawerTrigger>
       <DrawerContent className="max-h-[85vh]">
@@ -113,7 +113,7 @@ export function RegionPickerDrawer({
                 >
                   <span className="flex flex-col">
                     <span className="font-medium">{opt.label}</span>
-                    <span className="text-xs text-muted-foreground">{opt.code}</span>
+                    <span className="text-sm text-muted-foreground">{opt.code}</span>
                   </span>
                   {active ? (
                     <Check className="h-5 w-5 text-primary" aria-hidden />

@@ -7,13 +7,20 @@
  *
  * Clinical guardrail: we DO NOT infer sex from pronouns. The caregiver
  * must explicitly set it in the profile editor.
+ *
+ * Contrast: the Live tab paints a deep navy background, where the old amber
+ * tint was effectively unreadable. The banner therefore uses the blue glass
+ * surface with light text, and its CTA opens the profile drawer in place
+ * instead of routing away to Settings.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, X } from "lucide-react";
 
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { IconChip } from "@/components/ui/icon-chip";
+import { useChildProfileDrawer } from "@/components/admin/ChildProfileDrawerHost";
 import { supabase } from "@/integrations/supabase/client";
 import { getChildProfileFn } from "@/server/childProfile.functions";
 
@@ -22,6 +29,7 @@ const DISMISS_KEY = "elija.biologicalSexNudge.dismissed";
 export function BiologicalSexNudgeBanner() {
   const { t } = useTranslation(["settings"]);
   const loadFn = useServerFn(getChildProfileFn);
+  const { openChildProfile, closedAt } = useChildProfileDrawer();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -35,7 +43,7 @@ export function BiologicalSexNudgeBanner() {
         const profile = await loadFn({ data: { accessToken: token } });
         if (!alive) return;
         // Show only when a profile exists but biological_sex is unset.
-        if (profile && !profile.biologicalSex) setShow(true);
+        setShow(Boolean(profile && !profile.biologicalSex));
       } catch {
         /* noop */
       }
@@ -43,23 +51,28 @@ export function BiologicalSexNudgeBanner() {
     return () => {
       alive = false;
     };
-  }, [loadFn]);
+    // `closedAt` re-checks right after the drawer closes, so saving the field
+    // makes the banner disappear without a reload.
+  }, [loadFn, closedAt]);
 
   if (!show) return null;
 
   return (
-    <div className="mb-3 flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-900 dark:text-amber-100">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-[13px] font-medium leading-5">
+    <GlassPanel tone="blue" className="mb-3 flex items-start gap-3 p-3">
+      <IconChip tone="blue" size="sm">
+        <AlertTriangle aria-hidden="true" />
+      </IconChip>
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="text-base font-medium leading-relaxed text-white">
           {t("settings:child.biologicalSexNudge.body")}
         </p>
-        <Link
-          to="/admin/settings"
-          className="inline-block text-[12px] font-semibold underline underline-offset-2"
+        <button
+          type="button"
+          onClick={openChildProfile}
+          className="inline-flex min-h-11 items-center rounded-full border border-white/30 bg-white/15 px-4 text-base font-semibold text-white hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           {t("settings:child.biologicalSexNudge.cta")}
-        </Link>
+        </button>
       </div>
       <button
         type="button"
@@ -72,10 +85,10 @@ export function BiologicalSexNudgeBanner() {
           setShow(false);
         }}
         aria-label={t("settings:child.biologicalSexNudge.dismiss")}
-        className="rounded-full p-1 text-amber-900/70 hover:bg-amber-500/20 dark:text-amber-100/70"
+        className="-m-1 flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
-    </div>
+    </GlassPanel>
   );
 }

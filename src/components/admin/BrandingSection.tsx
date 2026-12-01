@@ -27,10 +27,10 @@ export function BrandingSection(_props: Props) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-base font-semibold">{t("settings:branding.appName")}</span>
-          <span className="text-xs font-medium text-emerald-600">
+          <span className="text-sm font-medium text-emerald-600">
             {t("settings:branding.active")}
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {t("settings:branding.tip")}
           </span>
         </div>

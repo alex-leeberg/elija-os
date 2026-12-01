@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Clock, Hash, RotateCcw, Timer } from "lucide-react";
+import { ChevronsUpDown, Clock, Hash, Keyboard, RotateCcw, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,12 +10,21 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { NumberInlineField } from "@/components/ui/number-inline-field";
+import { Input } from "@/components/ui/input";
+import type { NumberFieldProps } from "@/components/ui/number-field-types";
 import { Wheel, wheelRange } from "@/components/ui/wheel";
+import { useFocusModeInputs } from "@/hooks/useFocusModeInputs";
+import { useNumericEntryMode } from "@/hooks/useNumericEntryMode";
 import { cn } from "@/lib/utils";
+import { parseNumericInput, parseTimeInput } from "@elija-os/core/ui/numericInput";
 
 /**
- * Mobile-first numeric/time/duration field. NEVER opens the native keyboard
- * — value is edited via an iOS-style wheel picker inside a Vaul drawer.
+ * Adaptive numeric/time/duration field.
+ *
+ *  - Mobile (narrow / coarse pointer): iOS-style wheel picker inside a Vaul
+ *    drawer — never opens the native keyboard.
+ *  - Desktop: plain inline typed input, because keyboard users expect to type.
  *
  * Variants:
  *  - `duration` — single wheel of minutes (5-min step by default)
@@ -25,32 +34,22 @@ import { cn } from "@/lib/utils";
  * Use this in place of every `<Input type="number">` / `<Input type="time">`
  * on the admin surface. See `mem://design/number-and-text-drawer-fields`.
  */
-export type NumberDrawerFieldProps = {
-  variant: "duration" | "time" | "integer";
-  /** For `duration` / `integer` → numeric value. For `time` → "HH:MM" string. */
-  value: number | string | null | undefined;
-  onChange: (next: number | string | null) => void;
-  /** Trigger label prefix (e.g. "Dauer", "Start"). */
-  label?: string;
-  /** Optional placeholder when value is empty. */
-  placeholder?: string;
-  /** Inclusive bounds for `duration` / `integer`. Ignored for `time`. */
-  min?: number;
-  max?: number;
-  /** Wheel step. Defaults: duration=5, integer=1, time minute=5. */
-  step?: number;
-  /** Unit suffix shown in the trigger and drawer (e.g. "Min", "g"). */
-  unit?: string;
-  /** Allow Reset/Clear → onChange(null). */
-  clearable?: boolean;
-  /** Drawer title; defaults from variant. */
-  title?: string;
-  className?: string;
-  triggerClassName?: string;
-  /** Additional clamp for `time`: minimum allowed "HH:MM". */
-  minTime?: string;
-  disabled?: boolean;
-};
+export type NumberDrawerFieldProps = NumberFieldProps;
+
+export function NumberDrawerField(props: NumberDrawerFieldProps) {
+  const wheelMode = useFocusModeInputs();
+  const [entryMode, setEntryMode] = useNumericEntryMode(props.variant);
+
+  if (!wheelMode) return <NumberInlineField {...props} />;
+  return (
+    <NumberWheelField
+      {...props}
+      entryMode={entryMode}
+      onEntryModeChange={setEntryMode}
+    />
+  );
+}
+
 
 const VARIANT_ICON = {
   duration: Timer,
@@ -83,10 +82,16 @@ function formatTrigger(props: NumberDrawerFieldProps): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Component                                                           */
+/* Mobile wheel component                                              */
 /* ------------------------------------------------------------------ */
 
-export function NumberDrawerField(props: NumberDrawerFieldProps) {
+export function NumberWheelField(
+  props: NumberDrawerFieldProps & {
+    entryMode?: "wheel" | "typed";
+    onEntryModeChange?: (mode: "wheel" | "typed") => void;
+  },
+) {
+
   const {
     variant,
     value,
@@ -102,6 +107,13 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
     triggerClassName,
     minTime,
     disabled,
+    compactMobile,
+    compact,
+    iconOnlyWhenEmpty,
+    drawerClassName,
+    drawerOverlayClassName,
+    entryMode = "wheel",
+    onEntryModeChange,
   } = props;
 
   const [open, setOpen] = useState(false);
@@ -111,6 +123,8 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
   const [draftNumber, setDraftNumber] = useState<number>(0);
   const [draftHour, setDraftHour] = useState<number>(0);
   const [draftMin, setDraftMin] = useState<number>(0);
+  const [draftText, setDraftText] = useState("");
+  const typedInputRef = useRef<HTMLInputElement>(null);
 
   // Hydrate draft when opening.
   useEffect(() => {
@@ -119,6 +133,7 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
       const parsed = parseHHMM(value as string) ?? { h: 9, m: 0 };
       setDraftHour(parsed.h);
       setDraftMin(parsed.m);
+      setDraftText(`${pad2(parsed.h)}:${pad2(parsed.m)}`);
     } else {
       const n =
         typeof value === "number"
@@ -127,8 +142,14 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
           ? Number(value)
           : (min ?? 0);
       setDraftNumber(Number.isFinite(n) ? n : (min ?? 0));
+      setDraftText(String(Number.isFinite(n) ? n : (min ?? 0)));
     }
   }, [open, variant, value, min]);
+
+  useEffect(() => {
+    if (!open || entryMode !== "typed") return;
+    window.setTimeout(() => typedInputRef.current?.focus(), 80);
+  }, [entryMode, open]);
 
   const Icon = VARIANT_ICON[variant];
   const triggerText = formatTrigger(props);
@@ -147,7 +168,49 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
     minTimeParsed != null &&
     (draftHour < minTimeParsed.h || (draftHour === minTimeParsed.h && draftMin < minTimeParsed.m));
 
+  function switchEntryMode(next: "wheel" | "typed") {
+    if (next === "typed") {
+      setDraftText(
+        variant === "time"
+          ? `${pad2(draftHour)}:${pad2(draftMin)}`
+          : String(draftNumber),
+      );
+    } else if (variant === "time") {
+      const parsed = parseTimeInput(draftText);
+      const parts = parsed ? parseHHMM(parsed) : null;
+      if (parts) {
+        setDraftHour(parts.h);
+        setDraftMin(parts.m);
+      }
+    } else {
+      const parsed = parseNumericInput(draftText, {
+        min,
+        max,
+        step,
+        decimals: variant !== "integer",
+      });
+      if (typeof parsed === "number") setDraftNumber(parsed);
+    }
+    onEntryModeChange?.(next);
+  }
+
   function handleDone() {
+    if (entryMode === "typed") {
+      if (variant === "time") {
+        const parsed = parseTimeInput(draftText);
+        if (parsed !== undefined) onChange(parsed);
+      } else {
+        const parsed = parseNumericInput(draftText, {
+          min,
+          max,
+          step,
+          decimals: variant !== "integer",
+        });
+        if (parsed !== undefined) onChange(parsed);
+      }
+      setOpen(false);
+      return;
+    }
     if (variant === "time") {
       if (violatesMinTime && minTimeParsed) {
         onChange(`${pad2(minTimeParsed.h)}:${pad2(minTimeParsed.m)}`);
@@ -171,27 +234,70 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
         type="button"
         variant="outline"
         size="sm"
+        data-number-field-trigger=""
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
           "h-9 justify-start gap-2 font-normal",
-          (value == null || value === "") && "text-muted-foreground",
+          !compact && (value == null || value === "") && "text-muted-foreground",
           triggerClassName,
           className,
         )}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden />
-        {label ? <span className="text-muted-foreground">{label}:</span> : null}
-        <span>{triggerText}</span>
+        {label && !compact ? <span className={cn("text-muted-foreground", compactMobile && "hidden sm:inline")}>{label}:</span> : null}
+        {compact ? null : <span className={cn(compactMobile && "hidden sm:inline")}>{triggerText}</span>}
+        {(compactMobile || compact) && !(iconOnlyWhenEmpty && (value == null || value === "")) ? (
+          <span className={cn("font-semibold tabular-nums", !compact && "sm:hidden")}>
+            {value == null || value === "" ? "—" : variant === "duration" ? `${value}′` : triggerText}
+          </span>
+        ) : null}
       </Button>
 
-      <DrawerContent className="max-h-[80vh]">
-        <DrawerHeader>
+      <DrawerContent
+        className={cn("max-h-[80vh]", drawerClassName)}
+        {...(drawerOverlayClassName ? { overlayClassName: drawerOverlayClassName } : {})}
+      >
+        <DrawerHeader className="flex-row items-center justify-between gap-2">
           <DrawerTitle>{title ?? label ?? defaultTitle(variant, t)}</DrawerTitle>
+          {onEntryModeChange ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => switchEntryMode(entryMode === "wheel" ? "typed" : "wheel")}
+              aria-label={t(entryMode === "wheel" ? "inputs.typeInstead" : "inputs.useWheel")}
+              title={t(entryMode === "wheel" ? "inputs.typeInstead" : "inputs.useWheel")}
+              className="size-11 shrink-0 rounded-full text-foreground hover:bg-accent"
+            >
+              {entryMode === "wheel" ? <Keyboard className="size-5" aria-hidden /> : <ChevronsUpDown className="size-5" aria-hidden />}
+            </Button>
+          ) : null}
         </DrawerHeader>
 
-        <div className="flex items-center justify-center gap-3 py-4">
-          {variant === "time" ? (
+        <div className="flex min-h-[300px] items-center justify-center gap-3 px-6 py-4">
+          {entryMode === "typed" ? (
+            <div className="flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl bg-secondary p-4 shadow-sm ring-1 ring-border">
+              <Icon className="size-5 shrink-0 text-foreground" aria-hidden />
+              <Input
+                ref={typedInputRef}
+                type="text"
+                inputMode={variant === "time" ? "numeric" : "decimal"}
+                value={draftText}
+                onChange={(event) => setDraftText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handleDone();
+                  }
+                }}
+                aria-label={title ?? label ?? defaultTitle(variant, t)}
+                placeholder={variant === "time" ? "HH:MM" : "0"}
+                className="h-14 min-w-0 flex-1 rounded-xl border border-border bg-background text-center text-2xl font-bold text-foreground shadow-none focus-visible:bg-background"
+              />
+              {unit ? <span className="shrink-0 text-base font-semibold text-foreground">{unit}</span> : null}
+            </div>
+          ) : variant === "time" ? (
             <>
               <Wheel
                 ariaLabel="Hour"
@@ -225,7 +331,7 @@ export function NumberDrawerField(props: NumberDrawerFieldProps) {
         </div>
 
         {violatesMinTime ? (
-          <p className="px-6 pb-2 text-center text-xs text-destructive">
+          <p className="px-6 pb-2 text-center text-sm text-destructive">
             {t("inputs.minTimeError", { time: minTime })}
           </p>
         ) : null}

@@ -57,20 +57,17 @@ export function HibernationNotice({
     <div
       role="status"
       aria-live="polite"
-      className={cn(
-        "rounded-xl border border-sky-200/70 bg-sky-50/80 p-4 text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100",
-        className,
-      )}
+      className={cn("rounded-xl border border-sky-200/70 bg-sky-50/80 p-4 text-sky-950", className)}
     >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80 dark:bg-sky-900/60">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80">
           <Moon className="h-5 w-5 text-sky-500" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium leading-snug">
             {t("common:hibernation.title", { name })}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-sky-900/80 dark:text-sky-100/80">
+          <p className="mt-1 text-sm leading-relaxed text-sky-900/80">
             {t("common:hibernation.body", { name })}
           </p>
           <div className="mt-3">{action ?? defaultAction}</div>
@@ -79,4 +76,3 @@ export function HibernationNotice({
     </div>
   );
 }
-

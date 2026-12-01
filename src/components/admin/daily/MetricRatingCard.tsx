@@ -61,7 +61,7 @@ export function MetricRatingCard({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        "rounded-2xl border border-border glass-slate p-4 text-card-foreground shadow-sm",
         className,
       )}
     >
@@ -81,8 +81,8 @@ export function MetricRatingCard({
           aria-label={`Edit your ${title} entry`}
         >
           <span className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Your entry</span>
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground">
+            <span className="text-sm text-muted-foreground">Your entry</span>
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground">
               {ownValue}
             </span>
           </span>
@@ -142,7 +142,7 @@ export function MetricRatingCard({
             variant="ghost"
             size="sm"
             onClick={() => setForceExpanded(false)}
-            className="h-7 text-xs"
+            className="h-7 text-sm"
           >
             Done
           </Button>
@@ -151,7 +151,7 @@ export function MetricRatingCard({
 
       {otherEntries.length > 0 ? (
         <div className="mt-3 border-t border-border/60 pt-3">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Other admins
           </p>
           <EntryStackList entries={otherEntries} />

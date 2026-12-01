@@ -1,3 +1,5 @@
+import { childNamePossessive } from "@elija-os/core/tenant/childName";
+
 /**
  * Pure helpers for Pillar 3 — Agentic Rules & Blind Triggers.
  *
@@ -11,7 +13,7 @@ export type DailyPulseLogbook = {
 
 /**
  * Daily-pulse idempotency rule: if BOTH sleep & mood are already recorded
- * for today, the cron must NOT post "Wie war Elija heute?" again.
+ * for today, the cron must NOT post the daily-pulse question again.
  */
 export function shouldSuppressDailyPulse(entry: DailyPulseLogbook): boolean {
   if (!entry) return false;
@@ -36,7 +38,7 @@ export function isMetricStale(input: {
 }
 
 /**
- * "🐻 Erinnerung: Elijas Gewicht zuletzt am 21.05.2026 = 19.75 kg
+ * "Erinnerung: <Kindname>s Gewicht zuletzt am 21.05.2026 = 19.75 kg
  *  (4 Tage her). Magst du jetzt eintragen?"
  *
  * Falls back gracefully when no prior measurement exists.
@@ -47,16 +49,19 @@ export function buildStaleNudgeBody(input: {
   lastValue: number | null;
   unit: string | null;
   daysSince: number;
+  /** Tenant's child name; the German genitive is derived from it. */
+  childName?: string | null;
 }): string {
   const label = input.metricLabelDe;
+  const childPossessive = childNamePossessive(input.childName, "de");
   if (input.lastDateIso === null || input.lastValue === null) {
-    return `🐻 Erinnerung: Noch kein ${label} eingetragen. Magst du jetzt einen Wert eintragen?`;
+    return `Erinnerung: Noch kein ${label} eingetragen. Magst du jetzt einen Wert eintragen?`;
   }
   const dateDe = formatBerlinDateDe(input.lastDateIso);
   const value = formatNumberDe(input.lastValue);
   const unit = input.unit ? ` ${input.unit}` : "";
   const days = Number.isFinite(input.daysSince) ? input.daysSince : 0;
-  return `🐻 Erinnerung: Elijas ${label} zuletzt am ${dateDe} = ${value}${unit} (${days} Tage her). Magst du jetzt eintragen?`;
+  return `Erinnerung: ${childPossessive} ${label} zuletzt am ${dateDe} = ${value}${unit} (${days} Tage her). Magst du jetzt eintragen?`;
 }
 
 export function buildNudgeTitle(metricLabelDe: string): string {

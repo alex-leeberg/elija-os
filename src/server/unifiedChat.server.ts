@@ -1,5 +1,5 @@
 /**
- * Phase 7 — Unified Bear-Brother chat server helpers.
+ * Phase 7 — Unified Bear chat server helpers.
  * Server-only writes to `unified_messages` (RLS allows only SELECT to clients).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -9,6 +9,8 @@ import { runBearAgent, type BearAgentMessage, type BearToolTrace, type JsonValue
 import { recordFamilyEvent } from "./familyEvents.server";
 import { getVerifiedAdminFamily } from "./plannerSync.server";
 import { DOC_MENTION_RE } from "@/lib/medical/docMentions";
+import { DEMO_CHAT_INTERCEPT, DEMO_CHAT_INTERCEPT_MARKER } from "@/lib/demo/demoChat";
+import { isDemoSandboxFamily } from "@/lib/demo/sandboxPolicy";
 
 async function buildMentionContextBlock(familyId: string, body: string): Promise<string | null> {
   const ids = new Set<string>();
@@ -220,6 +222,31 @@ export async function postWebMessage(
     .single();
   if (parentErr || !parentRow) throw new Error("post-failed");
   const parentMessage = rowToMessage(parentRow);
+
+  // 1b. PUBLIC DEMO INTERCEPT — the sandbox never reaches the AI gateway.
+  // The visitor still gets a real round trip (their message is persisted and
+  // rendered); the reply is canned, so a public demo costs exactly zero AI
+  // spend no matter how much traffic it sees.
+  if (isDemoSandboxFamily(admin.familyId)) {
+    const { data: cannedRow } = await client
+      .from("unified_messages")
+      .insert({
+        family_id: admin.familyId,
+        user_id: null,
+        sender_type: "ai",
+        source: "web",
+        body: DEMO_CHAT_INTERCEPT,
+        in_reply_to_id: parentMessage.id,
+        message_class: "conversation",
+        metadata: { channel: "web", kind: DEMO_CHAT_INTERCEPT_MARKER },
+      })
+      .select(
+        "id, family_id, user_id, sender_type, source, body, occurred_at, sms_message_id, ai_proposal_id, core_identity_id, in_reply_to_id, tool_calls, message_class, metadata",
+      )
+      .single();
+    return { parentMessage, aiMessage: cannedRow ? rowToMessage(cannedRow) : null };
+  }
+
 
   // 2. Pull token-optimised history: last 15 conversation + last 3 command.
   const [{ data: convRows }, { data: cmdRows }] = await Promise.all([

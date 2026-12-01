@@ -58,7 +58,178 @@ const KNOWN_SAFE = new Set<string>([
   "Friday",
   "Saturday",
   "Sunday",
+  // Everyday-activity vocabulary. These are common nouns/verbs that the
+  // capitalized-word heuristic would otherwise flag, turning a real demo day
+  // into a wall of "{{NAME}}". None of them can identify a person.
+  "Aufstehen",
+  "Aufwachen",
+  "Anziehen",
+  "Ausziehen",
+  "Abendessen",
+  "Abendbrot",
+  "Frühstück",
+  "Mittagessen",
+  "Essen",
+  "Trinken",
+  "Snack",
+  "Schule",
+  "Kindergarten",
+  "Therapie",
+  "Logo",
+  "Logopädie",
+  "Ergo",
+  "Ergotherapie",
+  "Physio",
+  "Arzt",
+  "Hausaufgaben",
+  "Lernen",
+  "Lesen",
+  "Buch",
+  "Spielen",
+  "Freispiel",
+  "Spielplatz",
+  "Garten",
+  "Draußen",
+  "Spaziergang",
+  "Einkaufen",
+  "Auto",
+  "Fahren",
+  "Bus",
+  "Zug",
+  "Rad",
+  "Fahrrad",
+  "Waschen",
+  "Duschen",
+  "Baden",
+  "Hände",
+  "Gesicht",
+  "Haare",
+  "Zähne",
+  "Putzen",
+  "Klo",
+  "Toilette",
+  "Windel",
+  "Pyjama",
+  "Schlafen",
+  "Bett",
+  "Ruhe",
+  "Pause",
+  "Routine",
+  "Wage",
+  "Waage",
+  "Wiegen",
+  "Musik",
+  "Video",
+  "Tablet",
+  "Fernsehen",
+  "Aktivität",
+  "Termin",
+  "Wake",
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+  "Snacks",
+  "School",
+  "Therapy",
+  "Homework",
+  "Play",
+  "Playground",
+  "Garden",
+  "Outside",
+  "Walk",
+  "Shopping",
+  "Car",
+  "Bike",
+  "Wash",
+  "Shower",
+  "Bath",
+  "Hands",
+  "Face",
+  "Teeth",
+  "Brush",
+  "Toilet",
+  "Pyjamas",
+  "Sleep",
+  "Bed",
+  "Rest",
+  "Break",
+  "Routine",
+  "Scale",
+  "Music",
+  "Screen",
+  "Activity",
+  // Additional everyday vocabulary + non-identifying brand / symbol-set names
+  // observed in real plan labels. None of these can identify a person.
+  "Pizza",
+  "Pool",
+  "iPad",
+  "Medizin",
+  "Nahrung",
+  "Sondieren",
+  "Fangen",
+  "Kuscheln",
+  "Kitzeln",
+  "Ausflug",
+  "Wochenend",
+  "Hüpfburg",
+  "Geschäft",
+  "Kinderzimmer",
+  "Kinderwagen",
+  "Spielzeit",
+  "Familien",
+  "Familie",
+  "Kleiner",
+  "Kleine",
+  "Kleines",
+  "Minuten",
+  "Stunden",
+  "Soft",
+  "Start",
+  "Short",
+  "Night",
+  "Backen",
+  "Besuch",
+  "Besuchen",
+  "Zeit",
+  "Vor",
+  "Nach",
+  "Metacom",
+  "Peppa",
+  "Fotos",
+  "Foto",
+  "Pig",
+  "Krankenhaus",
+  "Praxis",
 ]);
+
+/**
+ * Public-demo humanization.
+ *
+ * The scrubber's placeholders (`{{NAME}}`) are correct but read like a
+ * software bug on a public marketing surface. Before rows are written into
+ * the public demo tenant we swap them for natural, non-identifying strings.
+ */
+export const DEMO_PLACEHOLDER_REPLACEMENTS: Readonly<Record<string, string>> = Object.freeze({
+  "{{NAME}}": "Elija",
+  "{{EMAIL}}": "hallo@elija.life",
+  "{{PHONE}}": "0170 0000000",
+});
+
+export function humanizePlaceholders(input: string | null | undefined): string {
+  if (!input) return input ?? "";
+  let out = input;
+  for (const [placeholder, replacement] of Object.entries(DEMO_PLACEHOLDER_REPLACEMENTS)) {
+    out = out.split(placeholder).join(replacement);
+  }
+  // "Baba & Dido besuchen" → "Elija & Elija besuchen" reads broken; collapse
+  // repeated name replacements joined by a connector into one.
+  const name = DEMO_PLACEHOLDER_REPLACEMENTS["{{NAME}}"];
+  const connector = new RegExp(`${name}(?:\\s*(?:&|\\+|,|/|-|und|and)\\s*${name})+`, "g");
+  out = out.replace(connector, name);
+  return out.replace(new RegExp(`${name}(\\s+${name})+`, "g"), name);
+}
+
+
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 // Phone: 7+ digits with optional +, spaces, dashes, parentheses, slashes.
@@ -103,7 +274,11 @@ export function scrubText(input: string | null | undefined): string {
   });
   out = out.replace(NAME_RE, (_full, a: string, b?: string) => {
     if (!isLikelyName(a, b)) return b ? `${a} ${b}` : a;
+    // A safe second word ("Besuch", "Routine", …) is vocabulary, not part of
+    // the name — keep it so the demo label still reads naturally.
+    if (b && KNOWN_SAFE.has(b)) return `{{NAME}} ${b}`;
     return "{{NAME}}";
   });
+
   return out;
 }

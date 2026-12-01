@@ -1,3 +1,4 @@
+import { LocalizedLabel } from "@/components/i18n/LocalizedLabel";
 import type { PlannerQueueItem } from "@/types/elija";
 
 /**
@@ -42,13 +43,14 @@ export function RoutineCard({
   if (size === "active") {
     return (
       <div
-        className="relative flex aspect-square h-[46vh] max-h-[460px] min-h-[320px] flex-col items-center justify-between rounded-[32px] px-8 py-10"
+        data-kid-active-card
+        className="relative flex aspect-square h-auto max-h-[460px] min-h-0 w-full max-w-[460px] flex-col items-center justify-between rounded-[32px] px-8 py-10 md:h-auto md:w-full md:max-w-[min(460px,44vh)]"
         style={{ backgroundColor: bg }}
         aria-label={`Routine: ${item.label}`}
       >
         <div className="flex flex-1 items-center justify-center">
-          <span className="text-center text-3xl font-semibold text-elija-void/60">
-            {item.label}
+          <span className="text-center text-3xl font-semibold text-elija-void/80">
+            <LocalizedLabel entity="saved_routine" id={item.savedRoutineId ?? null} text={item.label} />
           </span>
         </div>
         {children.length > 0 && (
@@ -58,7 +60,7 @@ export function RoutineCard({
               return (
                 <div
                   key={`${child.conceptId}-${idx}`}
-                  className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white/60 text-lg leading-none"
+                  className="glass-chip flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl text-lg leading-none"
                   aria-label={child.label}
                 >
                   {url ? (
@@ -91,10 +93,10 @@ export function RoutineCard({
     >
       <div className="flex flex-1 items-center justify-center">
         <span
-          className="text-center font-semibold leading-tight text-elija-void/60"
+          className="text-center font-semibold leading-tight text-elija-void/80"
           style={{ fontSize: Math.max(10, dim * 0.13) }}
         >
-          {item.label}
+          <LocalizedLabel entity="saved_routine" id={item.savedRoutineId ?? null} text={item.label} />
         </span>
       </div>
       {children.length > 0 && (
@@ -105,7 +107,7 @@ export function RoutineCard({
             return (
               <div
                 key={`${child.conceptId}-${idx}`}
-                className="flex items-center justify-center overflow-hidden rounded bg-white/70 leading-none"
+                className="glass-chip flex items-center justify-center overflow-hidden rounded leading-none"
                 style={{ width: thumb, height: thumb, fontSize: thumb * 0.7 }}
               >
                 {url ? (

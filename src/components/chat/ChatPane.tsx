@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, FileWarning, Loader2, Send } from "lucide-react";
 import TextareaAutosize from "react-textarea-autosize";
+import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,7 @@ import { listFamilyMembersFn } from "@/server/familyMembers.functions";
 import { listUnifiedMessagesFn, postWebMessageFn } from "@/server/unifiedChat.functions";
 import type { UnifiedMessageRow } from "@/server/unifiedChat.server";
 import { useRouteContext } from "@/hooks/useRouteContext";
+import { BearPersonaAvatar } from "@/components/branding/BearPersonaAvatar";
 
 function isoDayKey(d: Date) {
   const y = d.getFullYear();
@@ -30,7 +32,7 @@ function isoDayKey(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-function groupByDay(messages: UnifiedMessageRow[]) {
+function groupByDay(messages: UnifiedMessageRow[], labels: { today: string; yesterday: string }, locale: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayKey = isoDayKey(today);
@@ -44,10 +46,10 @@ function groupByDay(messages: UnifiedMessageRow[]) {
   }
   return Array.from(buckets.entries()).map(([key, items]) => {
     let label: string;
-    if (key === todayKey) label = "Today";
-    else if (key === yesterdayKey) label = "Yesterday";
+    if (key === todayKey) label = labels.today;
+    else if (key === yesterdayKey) label = labels.yesterday;
     else
-      label = new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
+      label = new Date(`${key}T12:00:00`).toLocaleDateString(locale, {
         weekday: "long",
         month: "long",
         day: "numeric",
@@ -63,10 +65,11 @@ export type ChatPaneProps = {
 };
 
 /**
- * Bear-Brother chat pane — extracted from /admin/bear so it can be hosted
+ * Bear chat pane — extracted from /admin/bear so it can be hosted
  * inside the global ChatDrawer or as a full-page route.
  */
 export function ChatPane({ fillParent = false }: ChatPaneProps) {
+  const { t, i18n } = useTranslation(["common"]);
   const listMessages = useServerFn(listUnifiedMessagesFn);
   const postMessage = useServerFn(postWebMessageFn);
   const listMembers = useServerFn(listFamilyMembersFn);
@@ -140,7 +143,7 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
   }, [listMembers]);
 
   const avatarFor = useCallback(
-    (uid: string | null) => (uid ? avatarMap.get(uid) ?? null : null),
+    (uid: string | null) => (uid ? (avatarMap.get(uid) ?? null) : null),
     [avatarMap],
   );
 
@@ -160,10 +163,11 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
         setStatus("idle");
       } catch (err) {
         setStatus("error");
-        setError(err instanceof Error ? err.message : "load-failed");
+        if (import.meta.env.DEV) console.error("chat load failed", err);
+        setError(t("common:chat.loadFailed"));
       }
     },
-    [listMessages, currentYear],
+    [listMessages, currentYear, t],
   );
 
   useEffect(() => {
@@ -262,9 +266,8 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
                 ? (row.tool_calls as UnifiedMessageRow["toolCalls"])
                 : [],
               messageClass:
-                ((row.message_class as UnifiedMessageRow["messageClass"]) ?? "conversation"),
-              metadata:
-                (row.metadata as UnifiedMessageRow["metadata"] | undefined) ?? {},
+                (row.message_class as UnifiedMessageRow["messageClass"]) ?? "conversation",
+              metadata: (row.metadata as UnifiedMessageRow["metadata"] | undefined) ?? {},
             };
             if (isSreMessage(mapped) && !showSre) setHasNewSre(true);
             return [...prev, mapped];
@@ -282,7 +285,10 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
     () => (showSre ? messages : messages.filter((m) => !isSreMessage(m))),
     [messages, showSre],
   );
-  const days = useMemo(() => groupByDay(visibleMessages), [visibleMessages]);
+  const days = useMemo(
+    () => groupByDay(visibleMessages, { today: t("common:chat.today"), yesterday: t("common:chat.yesterday") }, i18n.language),
+    [visibleMessages, t, i18n.language],
+  );
 
   async function handleSend() {
     const body = draft.trim();
@@ -327,7 +333,8 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== optimisticId));
       setDraft(body);
-      setError(err instanceof Error ? err.message : "send-failed");
+      if (import.meta.env.DEV) console.error("chat send failed", err);
+      setError(t("common:chat.sendFailed"));
     } finally {
       setSending(false);
     }
@@ -335,10 +342,7 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
 
   return (
     <section
-      className={cn(
-        "relative flex min-h-0 flex-col",
-        fillParent ? "h-full flex-1" : "flex-1",
-      )}
+      className={cn("relative flex min-h-0 flex-col", fillParent ? "h-full flex-1" : "flex-1")}
     >
       <div
         ref={scrollRef}
@@ -350,12 +354,12 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
             type="button"
             onClick={() => setShowSre((v) => !v)}
             aria-pressed={showSre}
-            aria-label={showSre ? "Hide watchdog messages" : "Show watchdog messages"}
-            title={showSre ? "Hide watchdog messages" : "Show watchdog messages"}
+            aria-label={showSre ? t("common:chat.hideWatchdog") : t("common:chat.showWatchdog")}
+            title={showSre ? t("common:chat.hideWatchdog") : t("common:chat.showWatchdog")}
             className={cn(
               "pointer-events-auto relative inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur transition",
               showSre
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                ? "border-amber-500/50 bg-amber-500/15 text-amber-700"
                 : "border-border bg-muted/70 text-muted-foreground hover:bg-muted",
             )}
           >
@@ -368,9 +372,9 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
             ) : null}
           </button>
           <div className="pointer-events-auto flex h-9 items-center gap-1.5 rounded-full bg-muted/70 px-2 shadow-sm backdrop-blur">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Year</span>
+            <span className="text-sm uppercase tracking-wider text-muted-foreground">{t("common:chat.year")}</span>
             <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-              <SelectTrigger className="h-8 w-[72px] border-0 bg-transparent px-2 text-xs">
+              <SelectTrigger className="h-8 w-[72px] border-0 bg-transparent px-2 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -387,20 +391,18 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
         {status === "loading" && messages.length === 0 && (
           <div className="m-auto flex items-center text-sm text-muted-foreground">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Loading conversation…
+            {t("common:chat.loading")}
           </div>
         )}
         {status === "error" && (
           <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-            {error ?? "Failed to load."}
+            {t("common:chat.loadFailed")}
           </div>
         )}
         {status === "idle" && messages.length === 0 && (
           <div className="m-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
-            <span className="text-3xl" aria-hidden>
-              🐻
-            </span>
-            <p>No messages in {year} yet. Say hello below.</p>
+            <BearPersonaAvatar size={44} shape="circle" outlined />
+            <p>{t("common:chat.empty", { year })}</p>
           </div>
         )}
         {messages.length > 0 && (
@@ -408,7 +410,7 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
             {days.map((day) => (
               <div key={day.key} className="flex flex-col gap-3">
                 <div className="flex justify-center">
-                  <span className="rounded-full bg-muted/60 px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <span className="rounded-full bg-muted/60 px-3 py-1 text-sm uppercase tracking-wider text-muted-foreground">
                     {day.label}
                   </span>
                 </div>
@@ -416,9 +418,7 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
                   {day.items.map((m) => {
                     const kind = (m.metadata as { kind?: string } | null)?.kind;
                     if (kind === "watchdog_alert" || kind === "sre_alert") {
-                      return (
-                        <SreAlertPill key={m.id} message={m} />
-                      );
+                      return <SreAlertPill key={m.id} message={m} />;
                     }
                     return (
                       <MessageBubble
@@ -439,9 +439,9 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
       <button
         type="button"
         onClick={scrollToBottom}
-        aria-label="Scroll to latest message"
+        aria-label={t("common:chat.scrollLatest")}
         className={cn(
-          "absolute right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/95 text-foreground shadow-md backdrop-blur transition-all duration-200 hover:bg-card",
+          "absolute right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border glass-slate text-foreground shadow-md backdrop-blur transition-all duration-200 hover:glass-slate",
           showScrollFab
             ? "pointer-events-auto opacity-100 translate-y-0"
             : "pointer-events-none opacity-0 translate-y-2",
@@ -467,25 +467,23 @@ export function ChatPane({ fillParent = false }: ChatPaneProps) {
               void handleSend();
             }
           }}
-          placeholder="Message Bear-Brother…"
+          placeholder={t("common:chat.placeholder")}
           minRows={1}
           maxRows={6}
           disabled={sending}
           maxLength={4000}
-          className="flex w-full resize-none rounded-md border border-transparent bg-input px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:bg-card disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+          className="flex w-full resize-none rounded-md border border-transparent bg-input px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:glass-slate disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
         />
         <Button
           type="submit"
           size="icon"
           disabled={sending || !draft.trim()}
-          aria-label="Send message"
+          aria-label={t("common:chat.send")}
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </form>
-      {error && status !== "error" && (
-        <p className="px-3 pb-2 text-xs text-destructive">{error}</p>
-      )}
+      {error && status !== "error" && <p className="px-3 pb-2 text-sm text-destructive">{error}</p>}
     </section>
   );
 }

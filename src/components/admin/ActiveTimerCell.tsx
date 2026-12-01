@@ -87,7 +87,7 @@ export function ActiveTimerCell({
       </div>
       <span
         className={cn(
-          "min-w-[42px] font-mono text-xs font-semibold tabular-nums",
+          "min-w-[42px] font-mono text-sm font-semibold tabular-nums",
           ready ? "text-emerald-500" : "text-foreground",
         )}
         aria-live="polite"

@@ -120,7 +120,7 @@ function AdminDocuments() {
 
   return (
     <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <div className="rounded-[28px] border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="rounded-[28px] border border-border glass-slate p-6 text-card-foreground shadow-sm">
         <div className="border-b border-border/70 pb-5">
           <h2 className="text-2xl font-semibold tracking-normal">Documents</h2>
           <p className="mt-1 text-sm text-muted-foreground">Private medical PDF registry.</p>
@@ -208,7 +208,7 @@ function AdminDocuments() {
         </div>
       </div>
 
-      <div className="rounded-[28px] border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="rounded-[28px] border border-border glass-slate p-6 text-card-foreground shadow-sm">
         <h2 className="text-2xl font-semibold tracking-normal">Stored PDFs</h2>
         <div className="mt-5 space-y-3">
           {documents.length ? (
@@ -225,7 +225,7 @@ function AdminDocuments() {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {document.documentType ?? "Document"} · {document.documentDate ?? "No date"}
                     </p>
-                    <p className="mt-1 text-xs font-medium text-muted-foreground">
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">
                       {formatBytes(document.fileSizeBytes)} · Uploaded{" "}
                       {formatDate(document.createdAt)}
                     </p>
@@ -235,7 +235,7 @@ function AdminDocuments() {
                       href={document.signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground"
+                      className="shrink-0 rounded-full border border-border glass-slate px-4 py-2 text-sm font-semibold text-foreground"
                     >
                       Open
                     </a>

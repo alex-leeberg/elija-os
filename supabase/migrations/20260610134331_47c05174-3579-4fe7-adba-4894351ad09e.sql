@@ -1,1 +1,0 @@
-ALTER TABLE public.family_settings ADD COLUMN IF NOT EXISTS heartbeat_ran_at TIMESTAMPTZ;

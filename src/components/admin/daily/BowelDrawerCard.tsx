@@ -99,12 +99,12 @@ export function BowelDrawerCard({ dayDate }: { dayDate: string | null }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-left text-card-foreground shadow-sm transition-colors hover:bg-accent/40"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border glass-slate p-4 text-left text-card-foreground shadow-sm transition-colors hover:bg-accent/40"
       >
         <span className="flex items-center gap-2 text-sm font-semibold">
           <Activity className="h-4 w-4" aria-hidden /> {t("bowel.title")}
         </span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {latest
             ? t("bowel.summary", { label: labelOf(latest), count })
             : t("bowel.empty")}
@@ -132,7 +132,7 @@ export function BowelDrawerCard({ dayDate }: { dayDate: string | null }) {
               aria-label={t("bowel.consistencyAria")}
             />
 
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-sm text-muted-foreground">
               {STOPS.map((s, i) => (
                 <span
                   key={s}

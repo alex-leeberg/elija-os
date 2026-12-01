@@ -1,10 +1,11 @@
 /**
  * Phase 9.5 — Child profile (server-only).
  *
- * The Bear-Brother's "ground truth" about Elija. Single active row per family.
+ * The Bear's "ground truth" about the child. Single active row per family.
  * Injected verbatim into composeSystemPrompt as the <CHILD_PROFILE> block.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { DEFAULT_CHILD_NAME } from "@elija-os/core/tenant/childName";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { getVerifiedAdminFamily } from "./plannerSync.server";
@@ -15,6 +16,8 @@ export type ChildProfile = {
   id: string;
   familyId: string;
   displayName: string;
+  /** Bucket path of the child's photo (private avatars bucket). */
+  photoPath: string | null;
   pronouns: string | null;
   biologicalSex: BiologicalSex | null;
   dateOfBirth: string | null;
@@ -30,7 +33,7 @@ export type ChildProfile = {
 };
 
 const COLUMNS =
-  "id, family_id, display_name, pronouns, biological_sex, date_of_birth, diagnosis, sensory_profile, " +
+  "id, family_id, display_name, photo_path, pronouns, biological_sex, date_of_birth, diagnosis, sensory_profile, " +
   "communication_style, interests, triggers, calming_strategies, rules_of_engagement, " +
   "freeform_notes, updated_at";
 
@@ -38,7 +41,8 @@ function rowToProfile(row: any): ChildProfile {
   return {
     id: row.id,
     familyId: row.family_id,
-    displayName: row.display_name ?? "Elija",
+    displayName: row.display_name ?? DEFAULT_CHILD_NAME,
+    photoPath: row.photo_path ?? null,
     pronouns: row.pronouns ?? null,
     biologicalSex: (row.biological_sex === "male" || row.biological_sex === "female")
       ? row.biological_sex
@@ -71,6 +75,7 @@ export async function getActiveChildProfile(familyId: string): Promise<ChildProf
 
 export type ChildProfileUpsert = {
   displayName?: string;
+  photoPath?: string | null;
   pronouns?: string | null;
   biologicalSex?: BiologicalSex | null;
   dateOfBirth?: string | null;
@@ -84,6 +89,55 @@ export type ChildProfileUpsert = {
   freeformNotes?: string | null;
 };
 
+/**
+ * Text fields that follow PATCH semantics: a key missing from the input
+ * (`undefined`) keeps the stored value; an explicitly sent empty/null value
+ * clears it. Anything else silently wipes the profile whenever a caller
+ * sends a partial payload (e.g. the photo upload) — that once cost us the
+ * whole profile in production.
+ */
+const PATCH_FIELDS = [
+  ["pronouns", "pronouns"],
+  ["diagnosis", "diagnosis"],
+  ["sensoryProfile", "sensory_profile"],
+  ["communicationStyle", "communication_style"],
+  ["interests", "interests"],
+  ["triggers", "triggers"],
+  ["calmingStrategies", "calming_strategies"],
+  ["rulesOfEngagement", "rules_of_engagement"],
+  ["freeformNotes", "freeform_notes"],
+] as const;
+
+/** Pure, unit-testable payload builder — merge input over the existing row. */
+export function buildChildProfilePatch(
+  existing: ChildProfile | null,
+  input: ChildProfileUpsert,
+): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
+    display_name: input.displayName?.trim() || existing?.displayName || DEFAULT_CHILD_NAME,
+    photo_path:
+      input.photoPath === undefined ? (existing?.photoPath ?? null) : input.photoPath || null,
+    biological_sex:
+      input.biologicalSex === undefined
+        ? (existing?.biologicalSex ?? null)
+        : input.biologicalSex === "male" || input.biologicalSex === "female"
+          ? input.biologicalSex
+          : null,
+    date_of_birth:
+      input.dateOfBirth === undefined ? (existing?.dateOfBirth ?? null) : input.dateOfBirth || null,
+  };
+
+  for (const [key, column] of PATCH_FIELDS) {
+    const next = input[key];
+    payload[column] =
+      next === undefined
+        ? ((existing?.[key] as string | null | undefined) ?? null)
+        : (next?.toString().trim() || null);
+  }
+
+  return payload;
+}
+
 export async function upsertChildProfile(
   accessToken: string,
   input: ChildProfileUpsert,
@@ -92,24 +146,9 @@ export async function upsertChildProfile(
   const client = supabaseAdmin as any;
 
   const existing = await getActiveChildProfile(admin.familyId);
-  const normalizedSex: BiologicalSex | null =
-    input.biologicalSex === "male" || input.biologicalSex === "female"
-      ? input.biologicalSex
-      : null;
   const payload = {
+    ...buildChildProfilePatch(existing, input),
     family_id: admin.familyId,
-    display_name: input.displayName?.trim() || existing?.displayName || "Elija",
-    pronouns: input.pronouns?.toString().trim() || null,
-    biological_sex: normalizedSex,
-    date_of_birth: input.dateOfBirth || null,
-    diagnosis: input.diagnosis?.toString().trim() || null,
-    sensory_profile: input.sensoryProfile?.toString().trim() || null,
-    communication_style: input.communicationStyle?.toString().trim() || null,
-    interests: input.interests?.toString().trim() || null,
-    triggers: input.triggers?.toString().trim() || null,
-    calming_strategies: input.calmingStrategies?.toString().trim() || null,
-    rules_of_engagement: input.rulesOfEngagement?.toString().trim() || null,
-    freeform_notes: input.freeformNotes?.toString().trim() || null,
     is_active: true,
     is_deleted: false,
     updated_by: admin.userId,
@@ -131,8 +170,28 @@ export async function upsertChildProfile(
 
   const refreshed = await getActiveChildProfile(admin.familyId);
   if (!refreshed) throw new Error("child-profile-load-failed");
+
+  // Audit trail: without this a field loss is unrecoverable without a backup.
+  try {
+    const { buildProfileAuditRow } = await import("./profileAudit");
+    await client.from("audit_events").insert(
+      buildProfileAuditRow({
+        familyId: admin.familyId,
+        actorUserId: admin.userId,
+        table: "child_profiles",
+        entityId: refreshed.id,
+        before: existing as unknown as Record<string, unknown> | null,
+        after: refreshed as unknown as Record<string, unknown>,
+      }),
+    );
+  } catch (err) {
+    console.error("[childProfile] audit insert failed", err);
+  }
+
+
   return refreshed;
 }
+
 
 /** Build the <CHILD_PROFILE> block for system-prompt injection. */
 export function buildChildProfileBlock(profile: ChildProfile | null): string {

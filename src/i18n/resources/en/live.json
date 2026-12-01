@@ -1,4 +1,38 @@
 {
+  "streak": {
+    "title": "Rapid-tick protection",
+    "banner": "Whoa, {{count}} cards ticked in {{seconds}} sec – did we skip something?",
+    "rewind": "Rewind",
+    "review": "Review",
+    "detected": "Rapid ticking detected in Kid View.",
+    "description": "Silent protection against accidentally skipped activities.",
+    "remaining": "Minimum time · {{seconds}} sec left",
+    "expired": "Minimum time finished · Notice remains for review",
+    "restoreHint": "Cards reopen in their original places, before the current activity. Nothing is copied or deleted.",
+    "restore": "Restore {{count}} cards",
+    "keep": "Intentional · Release protection",
+    "enabled": "Rapid-tick protection enabled",
+    "on": "On",
+    "off": "Off",
+    "rule": "On by default. Three consecutive cards in under 40 seconds give the next card a 60-second minimum time. Both ticking and pulling down are blocked, without an announcement. Pro mode is exempt. Turning this off releases protection, not your manually configured minimum time.",
+    "failed": "Not saved. Please try again."
+  },
+  "commandBar": {
+    "live": "Live",
+    "phase": {
+      "earlier": "Earlier",
+      "now": "Now",
+      "forecast": "Forecast"
+    },
+    "energyCurrent": "Current energy: {{value}} percent",
+    "energyPreview": "Energy at {{label}}: {{value}} percent",
+    "energyDetails": "{{childName}}'s energy",
+    "addActivity": "Add activity",
+    "kidView": "To Kid View",
+    "energy": "Energy",
+    "kidViewShort": "Kid",
+    "kidViewNamed": "To {{namePossessive}} view"
+  },
   "calendar": {
     "trigger": "Shared Calendar",
     "tapToView": "tap to view today",
@@ -10,7 +44,7 @@
   },
   "routing": {
     "title": "Live Plan",
-    "subtitle": "Every change here mirrors to Elija's iPad instantly.",
+    "subtitle": "Every change here mirrors to {{childNamePossessive}} iPad instantly.",
     "actions": "Routing actions",
     "loadTemplate": "Load template",
     "generateAi": "Generate AI draft",
@@ -27,11 +61,11 @@
   "engine": {
     "menuTitle": "Day Engine",
     "noTemplates": "No day templates yet",
-    "aiFillGaps": "🐻 Fill gaps with AI",
+    "aiFillGaps": "Fill gaps with AI",
     "applyingTemplate": "Applying template \"{{name}}\"…",
     "templateApplied": "Template applied · kept {{preserved}}, added {{inserted}}",
     "templateFailed": "Could not apply template",
-    "aiFilling": "🐻 Filling gaps…",
+    "aiFilling": "Filling gaps…",
     "aiFilled": "AI filled {{inserted}} gap(s) · {{rejected}} rejected outside windows",
     "aiUnknownConcepts": "AI proposed {{count}} unknown concept(s) and they were skipped: {{keys}}",
     "aiFailed": "AI gap fill failed",
@@ -52,7 +86,7 @@
     "cancel": "Cancel"
   },
   "gapFill": {
-    "button": "🐻 Fill gap",
+    "button": "Fill gap",
     "loading": "Filling…"
   },
   "device": {
@@ -120,7 +154,7 @@
     "description": "Today's completed steps. Tap Undo to move one back to the queue.",
     "empty": "Nothing completed yet."
   },
-  "upNext": "Up next on Elija's iPad",
+  "upNext": "Up next on {{childNamePossessive}} iPad",
   "replan": {
     "locked": "Today is locked. Unlock before re-planning.",
     "success": "Day re-planned around completed steps",
@@ -129,7 +163,7 @@
   "staging": {
     "aiTitle": "AI draft staging",
     "templateTitle": "Template staging",
-    "descriptionPrefix": "Review the proposal. Nothing reaches Elija's iPad until you press ",
+    "descriptionPrefix": "Review the proposal. Nothing reaches {{childNamePossessive}} iPad until you press ",
     "descriptionAction": "Merge into Live Day",
     "descriptionSuffix": ".",
     "pickTemplate": "Pick a template",
@@ -155,7 +189,11 @@
   "offline": {
     "kidIndicator": "Offline — using cached plan",
     "adultBadgeStale": "Snapshot stale ({{ago}})",
-    "adultBadgeFresh": "Snapshot fresh ({{ago}})"
+    "adultBadgeFresh": "Snapshot fresh ({{ago}})",
+    "readyAria": "Offline ready: everything is on the device",
+    "loadingAria": "Offline store: {{percent}}% loaded",
+    "dividerAria": "Show offline status",
+    "proOffline": "Offline · plan protected"
   },
   "completedStrip": {
     "label": "done today",
@@ -170,6 +208,870 @@
     "copyFailed": "Could not copy"
   },
   "kiosk": {
-    "exitToAdmin": "Hold or tap 8 times to switch to Admin"
+    "exitToAdmin": "Hold or tap 8 times to switch to Admin",
+    "reloadDay": "Reload today",
+    "reloadOffline": "Offline – try again later",
+    "completeActivity": "Mark {{label}} as done",
+    "completionFailed": "That didn't work. Try again."
+  },
+  "kidChoice": {
+    "veto": "Do something else",
+    "flowTitle": "What feels good right now?"
+  },
+  "kidPause": {
+    "title": "What do you need now?",
+    "talk": "Say something",
+    "parents": "Mum or dad"
+  },
+  "kidControls": {
+    "pause": "Pause and talk",
+    "play": "Continue",
+    "skip": "Done",
+    "continue": "Keep going",
+    "later": "Do it later",
+    "laterFailed": "That did not work. Tell mum or dad.",
+    "timer": "Still waiting",
+    "locked": "Ask mum or dad",
+    "flow": "Flow time",
+    "startNight": "Start night mode"
+  },
+  "kidTheme": {
+    "open": "Other pictures",
+    "title": "Other pictures",
+    "switching": "Changing pictures …"
+  },
+  "voice": {
+    "toggleOn": "Bear voice on",
+    "toggleOff": "Bear voice off"
+  },
+  "kidMessages": {
+    "queueNext": "Queue up next",
+    "queuedNext": "Up next: {{label}}",
+    "queueFailed": "Could not be added",
+    "pillTitle": "{{name}} said something",
+    "drawerTitle": "Messages from {{name}}",
+    "drawerDescription": "What your child said in the last hour.",
+    "kindRefuse": "Refusal",
+    "kindWant": "Wish",
+    "urgent": "Please check now",
+    "important": "Important note",
+    "dismissOne": "Dismiss message",
+    "dismissAll": "Mark all read",
+    "groupExpand": "Show more",
+    "groupCollapse": "Show less",
+    "kindPause": "Pause",
+    "kindContinue": "Carries on",
+    "kindHelp": "Needs help",
+    "kindDelay": "Later",
+    "kindFlow": "Flow time",
+    "moreActions": "More options",
+    "logFailed": "Could not save",
+    "logAte": "{{name}} ate this",
+    "logDrank": "{{name}} drank this",
+    "loggedFood": "Meal saved",
+    "loggedDrink": "Drink saved",
+    "logUndo": "Undo entry",
+    "energyUndo": "Undo energy",
+    "energyBooked": "{{value}} energy booked",
+    "stackCount": "{{count}}×",
+    "stackExpand": "expand",
+    "stackCollapse": "collapse"
+  },
+  "microSteps": {
+    "title": "Step by step",
+    "showMe": "Show me how",
+    "close": "Close",
+    "back": "Back",
+    "energyHint": {
+      "good": "Things are going well right now — that carries a little.",
+      "calm": "Hint: A slower pace may help right now.",
+      "reduce": "Hint: Reducing demands or sensory input may help.",
+      "support": "Hint: More support may help right now.",
+      "body": "Hint: Please attend to the body need first.",
+      "rest": "Hint: A break may be helpful now."
+    },
+    "next": "Next",
+    "finish": "Done",
+    "hasSteps": "This activity has steps",
+    "autoPlay": "Auto advance",
+    "autoPause": "Pause auto advance"
+  },
+  "rollover": {
+    "title": "Day change",
+    "showingToday": "Today is {{date}}",
+    "showingTomorrow": "You are already on {{date}}",
+    "countdown": "Changes in {{hours}}h {{minutes}}m (3 AM Berlin time)",
+    "tomorrowBadge": "tomorrow",
+    "tomorrowWithTemplate": "Tomorrow: {{template}} · {{count}} activities",
+    "tomorrowCount": "Tomorrow: {{count}} activities planned",
+    "tomorrowEmpty": "Tomorrow is still empty",
+    "tomorrowHint": "You can adjust tomorrow in the plan tab.",
+    "viewTomorrow": "View tomorrow's plan",
+    "loadTomorrowTitle": "End the day early",
+    "loadTomorrow": "Load tomorrow's plan",
+    "loadTomorrowHint": "Shows tomorrow's plan here right away. Today stays in the log in full.",
+    "loadTomorrowBlockedEarly": "Available from 6 PM until 2:50 AM Berlin time",
+    "loadTomorrowBlockedEmpty": "Nothing planned for tomorrow yet",
+    "loadTomorrowDone": "Showing tomorrow's plan",
+    "backToTodayTitle": "Back to today",
+    "backToTodayHint": "The change happens at 3 AM Berlin time anyway.",
+    "backToToday": "Back to today",
+    "backToTodayDone": "Back on today",
+    "notSignedIn": "Not signed in",
+    "demoHint": "The demo always shows the same curated day.",
+    "tomorrowClearedTitle": "You cleared tomorrow",
+    "tomorrowClearedHint": "The automation won't add anything there. Plan tomorrow yourself or pick a template.",
+    "confirmTitle": "Switch to {{date}} now?",
+    "confirmBody": "Today gets closed out and stays in your history. Nothing is deleted. Child view and live plan will show tomorrow's plan.",
+    "confirmCta": "Yes, load tomorrow's plan"
+  },
+  "talk": {
+    "speaking": "Speaking",
+    "title": "What do you want to say?",
+    "open": "Speak",
+    "close": "Close",
+    "back": "Back",
+    "area": {
+      "feeling": "I feel …",
+      "body": "My body",
+      "food": "I want to eat",
+      "wish": "I'd like …",
+      "people": "People",
+      "topic": "My thing",
+      "wrong": "Something is wrong",
+      "repair": "Again / different",
+      "autolog": "The day asks",
+      "medicine": "Medicine",
+      "pause": "Pause & help",
+      "focus": "Focus Mode"
+    },
+    "emptyArea": "Nothing here yet. Your parents fill this place.",
+    "areaUnavailable": "This is not loading right now. Try again later.",
+    "parentButton": "Mum and dad",
+    "energyHint": {
+      "good": "Things are going well right now — that carries a little.",
+      "calm": "A slower pace may help right now.",
+      "reduce": "Reducing demands or sensory input may help.",
+      "support": "More support may help right now.",
+      "body": "Please attend to the body need first.",
+      "rest": "A break may be helpful now."
+    },
+    "energy": {
+      "undo": "Undo",
+      "undone": "Undone",
+      "notBooked": "booked nothing",
+      "said": "{{name}} said",
+      "openAccount": "Open the energy account"
+    },
+    "speakActive": "Read activity out loud",
+    "openBoard": "Speak",
+    "wishTitle": "What would you like?",
+    "pro": {
+      "show": "Show",
+      "hide": "Hide",
+      "add": "New sentence",
+      "addPlaceholder": "What should it say?",
+      "addConfirm": "Add",
+      "saving": "Saving",
+      "badge": "Pro",
+      "exit": "Exit Pro mode",
+      "exitShort": "Exit Pro",
+      "drag": "Move",
+      "silentHint": "Sentences don't play in Pro mode.",
+      "wishAction": "Prepare an answer for {{label}}"
+    }
+  },
+  "interpreter": {
+    "title": "What I noticed",
+    "subtitle": "Counted from the last {{days}} days. Not a diagnosis.",
+    "toggle": "Hints",
+    "evidence": "{{count}}× in {{days}} days",
+    "peak": "mostly around {{hour}}",
+    "hint": {
+      "sensoryLoad": "It was often too loud or too bright.",
+      "needsBreak": "A break was often needed.",
+      "askedForHelp": "Help was asked for explicitly.",
+      "notUnderstood": "Sentences often had to be repeated.",
+      "hungryEarlier": "Hunger came at the same time of day."
+    }
+  },
+  "dayLog": {
+    "railLabel": "What the day recorded",
+    "expand": "Show more",
+    "collapse": "Show less",
+    "nutritionToday": "Nutrition today",
+    "healthToday": "Health today",
+    "emptyNutrition": "Nothing eaten recorded today yet.",
+    "emptyHealth": "No health entries today yet.",
+    "detail": {
+      "fromChild": "Said by the child",
+      "fromParent": "Added by a parent",
+      "amount": "Amount",
+      "unit": "Unit",
+      "units": {
+        "piece": "Pieces",
+        "pack": "Pack",
+        "g": "Grams",
+        "glass": "Glass",
+        "ml": "ml",
+        "kg": "Kilograms"
+      },
+      "rememberUnit": "This unit will be remembered as the family default for this food.",
+      "keepUnit": "The existing unit stays unchanged until you deliberately choose another one.",
+      "weightKg": "Kilos",
+      "weightG": "Grams",
+      "sleep": "Sleep (1 = very bad, 6 = great)",
+      "text": "Entry",
+      "readOnly": "This entry is kept at its source.",
+      "saved": "Entry corrected",
+      "delete": "Delete entry",
+      "deleteConfirm": "Yes, delete",
+      "deleted": "Entry deleted",
+      "deleteWarning": "The entry disappears from the day and from the day boxes. This cannot be undone here.",
+      "glassMl": "≈ {{ml}} ml (1 glass = {{per}} ml)",
+      "packGrams": "≈ {{g}} g",
+      "packSize": "1 pack contains",
+      "glassSize": "1 glass holds"
+    },
+    "buttonTitle": "Logged today",
+    "countFood": "{{count}} × food",
+    "countHealth": "{{count}} × health",
+    "buttonEmpty": "Nothing logged yet",
+    "addEntry": "Log something"
+  },
+  "autolog": {
+    "question": {
+      "food": "What did you eat?",
+      "weight": "How much do you weigh?",
+      "medication": "Which medicine?",
+      "sleep": "How did you sleep?",
+      "bowel": "Toilet?",
+      "note": "How was it?"
+    },
+    "chip": {
+      "food": "Food",
+      "weight": "Weight",
+      "medication": "Medicine",
+      "sleep": "Sleep",
+      "bowel": "Toilet",
+      "note": "Note"
+    },
+    "scale": {
+      "sleep": {
+        "1": {
+          "emoji": "😖",
+          "label": "really bad"
+        },
+        "2": {
+          "emoji": "😟",
+          "label": "bad"
+        },
+        "3": {
+          "emoji": "😐",
+          "label": "okay"
+        },
+        "4": {
+          "emoji": "🙂",
+          "label": "good"
+        },
+        "5": {
+          "emoji": "😄",
+          "label": "very good"
+        },
+        "6": {
+          "emoji": "🤩",
+          "label": "great"
+        }
+      },
+      "bowel": {
+        "1": {
+          "emoji": "💧",
+          "label": "pee"
+        },
+        "2": {
+          "emoji": "💩",
+          "label": "poo"
+        },
+        "3": {
+          "emoji": "🚽",
+          "label": "both"
+        }
+      }
+    },
+    "afterActivity": "After “{{label}}”",
+    "freeEntry": "No activity — belongs to the day",
+    "showAll": "Show all",
+    "voiceOn": "Voice on",
+    "voiceOff": "Voice off",
+    "save": "Save",
+    "done": "Done",
+    "noOptions": "Nothing to choose from yet. You can add something else now.",
+    "other": "Something else",
+    "otherLabel": "Custom entry",
+    "otherPlaceholder": {
+      "food": "e.g. potato soup",
+      "medication": "e.g. melatonin"
+    },
+    "loadFailed": "Could not load the choices.",
+    "saveFailed": "Not saved – please try again.",
+    "noteLabel": "Note",
+    "notePlaceholder": "A sentence or two …",
+    "brainPlus": "Brain + entry",
+    "brainPlusTitle": "What would you like to record?",
+    "wheel": {
+      "kg": "kilograms",
+      "g": "grams"
+    },
+    "doneWithCount": "Done · {{count}} selected",
+    "savedAt": "Saved · {{time}}",
+    "signInAgain": "Please sign in again – the sign-in on this device has expired.",
+    "signInAgainAction": "Sign in again",
+    "retry": "Try again",
+    "hiddenTile": "Hidden – visible to parents only"
+  },
+  "parentTalk": {
+    "open": "Talk to {{childName}}",
+    "short": "Talk",
+    "title": "Talk",
+    "announce": "Announce",
+    "error": "Sending failed. Please try again.",
+    "status": {
+      "queued": "Playing …",
+      "needs_tap": "Waiting for a tap on the device",
+      "played": "Heard",
+      "missed": "No child device reached",
+      "not_found": "Bear sentence not found"
+    },
+    "confirm": {
+      "headline": "Ready to play for {{childName}}",
+      "subline": "On every device showing {{childNamePossessive}} view – if the sound is on.",
+      "voicePreview": "Voice message",
+      "title": "Play now?",
+      "body": "The message plays right away on every device where {{childName}}'s view is open – if the sound is on.",
+      "skip": "Don't ask again",
+      "cancel": "Cancel",
+      "play": "Send"
+    },
+    "bear": {
+      "title": "Announce activities",
+      "empty": "No activity is running right now."
+    },
+    "parent": {
+      "title": "Send voice message",
+      "hint": "Up to 10 seconds – in your real voice.",
+      "recording": "Recording … {{seconds}} / {{max}} s",
+      "ready": "Ready: {{seconds}} s",
+      "record": "Record",
+      "stop": "Stop",
+      "listen": "Listen",
+      "stopListen": "Stop listening",
+      "loadingAudio": "Loading…",
+      "discard": "Discard",
+      "send": "Play",
+      "caption": "Voice message",
+      "micDenied": "No microphone access. Please allow it in the browser.",
+      "favorites": "Favorites",
+      "play": "Send"
+    },
+    "bubble": {
+      "bear": "Bear announcement",
+      "voice": "Voice message",
+      "expired": "Voice message expired"
+    },
+    "kid": {
+      "fromBear": "The bear wants to say something",
+      "fromParent": "Message from {{name}}",
+      "tapToHear": "Tap to listen",
+      "dismiss": "Close",
+      "bearSpeaking": "The bear is speaking",
+      "parentSpeaking": "{{name}} is speaking",
+      "demoTitle": "Voice message from {{name}}",
+      "demoBody": "To protect privacy, the demo never plays real recordings."
+    },
+    "history": {
+      "open": "History",
+      "title": "Your voice messages",
+      "retention": "Unpinned messages are deleted automatically after {{count}} days.",
+      "recent": "History",
+      "empty": "No voice messages yet.",
+      "pinned": "Favorite, kept",
+      "deletesToday": "deleted today",
+      "deletesIn_one": "deleted in {{count}} day",
+      "deletesIn_other": "deleted in {{count}} days",
+      "pin": "Save as favorite",
+      "unpin": "Remove favorite",
+      "titleLabel": "Favorite title",
+      "delete": "Delete voice message",
+      "titlePlaceholder": "e.g. I'm coming soon",
+      "save": "Save"
+    },
+    "close": "Close",
+    "notice": {
+      "bear": "The bear announces",
+      "audio": "Your voice message",
+      "audioBody": "Playing on the child's device."
+    },
+    "subtitle": "Announcements and voice messages"
+  },
+  "adultMode": {
+    "badge": "Pro",
+    "exit": "Exit Pro mode",
+    "add": "Insert",
+    "addTitle": "What comes next?",
+    "remove": "Remove",
+    "move": "Move",
+    "failed": "That didn't work. Please try again.",
+    "routineLocked": "This routine is already finished.",
+    "search": "Search",
+    "searchPlaceholder": "Search activities …",
+    "noResults": "Nothing found",
+    "createNew": "Create new",
+    "newActivity": "New activity",
+    "mutedInPro": "Muted in Pro mode",
+    "dragActive": "Drop here: becomes now"
+  },
+  "parentTalker": {
+    "many": "{{count}} new sentences from {{name}}",
+    "heldHint": "Talker muted. Not played aloud.",
+    "acknowledge": "Seen",
+    "listen": "Hear sentence",
+    "mute": "Mute talker",
+    "unmute": "Unmute talker",
+    "playing": "Playing",
+    "play": "Play",
+    "soundRow": "Talker sound",
+    "soundOn": "On",
+    "soundOff": "Off",
+    "unmuteHere": "Sound back on"
+  },
+  "voiceLog": {
+    "open": "Announcement log",
+    "title": "Announcement log",
+    "refresh": "Reload",
+    "retention": "Every announcement and talker sentence from the last {{count}} hours, on all devices.",
+    "allDevices": "All devices",
+    "thisDevice": "this one",
+    "onlyPlayed": "Played only",
+    "empty": "No entries yet.",
+    "viewKid": "Kid View",
+    "viewParent": "Parent view",
+    "reason": "Reason",
+    "kind": {
+      "all": "All",
+      "bear": "Bear",
+      "talker": "Talker",
+      "preview": "Preview"
+    },
+    "outcome": {
+      "queued": "queued",
+      "played": "played",
+      "muted": "muted",
+      "skipped": "skipped",
+      "failed": "failed",
+      "interrupted": "interrupted"
+    },
+    "origin": {
+      "plan": "Plan",
+      "child": "Child",
+      "parent": "Parent",
+      "preview": "Preview"
+    },
+    "toThisDevice": "this device",
+    "toDevices": "{{count}} devices",
+    "filterDevice": "Device",
+    "filterKind": "Type",
+    "emptyHint": "When the bear or the talker speaks, it shows up here.",
+    "device": "Device",
+    "message": "Voice message",
+    "messageFrom": "{{name}}'s voice message",
+    "detail": {
+      "time": "Time",
+      "kind": "Type",
+      "device": "Device",
+      "from": "Triggered by",
+      "to": "Played on",
+      "rule": "Rule"
+    }
+  },
+  "voiceRules": {
+    "open": "Rules",
+    "title": "How the bear speaks",
+    "intro": "These rules cover the talker, bear announcements, voice messages and playback on the parent phone.",
+    "onlyFlagged": "Only issues ({{count}})",
+    "flag": {
+      "applied": "Rule {{code}}",
+      "violation": "Breach {{code}}"
+    },
+    "order": {
+      "title": "Order",
+      "body": "Parent voice messages first, then the bear, then the talker. Only one voice speaks at a time."
+    },
+    "R1": {
+      "title": "R1 · One sentence once",
+      "body": "If the same sentence is already waiting, another tap doesn't count. Once spoken, it may come again right away."
+    },
+    "R2": {
+      "title": "R2 · Short queue",
+      "body": "At most 3 child taps wait. With more, the oldest is dropped. Parent messages and done/now lines are never dropped."
+    },
+    "R3": {
+      "title": "R3 · Spot distress",
+      "body": "More than 4 taps in 5 seconds: only the last one is spoken, the rest is dropped."
+    },
+    "R4": {
+      "title": "R4 · Done before now",
+      "body": "When something is ticked off, the bear says “X is done”, then “Now Y”. A missing “done” is marked red in the history."
+    },
+    "devices": {
+      "title": "Which device speaks",
+      "body": "The child's device speaks talker sentences. The parent phone only shows them unless you tap play."
+    },
+    "skipped": {
+      "title": "Why something is skipped",
+      "body": "Sound off, view muted, quiet hours or a rule above. The reason is always shown on the entry."
+    },
+    "flags": {
+      "title": "Markers",
+      "body": "Blue: a rule stepped in. Red: something broke the rules – please report it."
+    }
+  },
+  "kidNight": {
+    "cardFallback": "Sleep in bed",
+    "talk": "Say something",
+    "talkTitle": "What do you need?",
+    "bannerTitle": "{{childName}} is asleep",
+    "bannerMorning": "iPad still shows the night · release the day when you're up",
+    "bannerEvening": "Bear & sounds muted · iPad dark",
+    "startDay": "Start",
+    "endNight": "End",
+    "released": "The day is released in Kid View.",
+    "releaseFailed": "Could not release. Please try again.",
+    "wishTile": {
+      "book": "Read a book",
+      "tv": "Watch TV",
+      "ipad": "iPad time",
+      "cuddle": "Cuddle",
+      "diaper": "Diaper"
+    },
+    "wish": {
+      "book": "to read a book",
+      "tv": "to watch TV",
+      "ipad": "iPad time",
+      "cuddle": "to cuddle",
+      "diaper": "a diaper change"
+    },
+    "note": "Note",
+    "confirmDayStart": "It is morning or daytime. Really start night mode on the child’s iPad?",
+    "started": "Night mode on the child’s iPad is on",
+    "pauseButton": "Pause",
+    "pausedTitle": "Night paused",
+    "pausedBody": "{{childName}} is awake · plan & talker on",
+    "resume": "Resume",
+    "resumed": "Kid View is resting again.",
+    "pause": {
+      "title": "Pause night mode",
+      "lead": "For waking up at night – nothing ends or gets ticked off.",
+      "point1": "The child’s iPad shows the normal plan and full talker again.",
+      "point2": "“Sleep in bed” stays open – nothing is ticked off or deleted, the bear asks nothing.",
+      "point3": "When {{childName}} sleeps again, tap “Resume night” in the banner.",
+      "cta": "Pause night now",
+      "done": "Night paused. Kid View is awake.",
+      "failed": "That didn’t work. Please try again.",
+      "quickTitle": "Pause and plan",
+      "quickDone": "{{label}} is planned before sleep.",
+      "quickHint": "What you plan at night shows up here first next time.",
+      "quiet": {
+        "bear": "Bear silent",
+        "sounds": "Sounds off",
+        "talker": "Talker on, quiet (50 %)",
+        "dim": "Screen dimmed"
+      },
+      "more": "More details",
+      "point4": "At night the bear announces nothing, tap sounds are off and the screen stays dimmed. Only the talker speaks – at half volume."
+    }
+  },
+  "focus": {
+    "edit": "Edit sentence",
+    "open": "Open Focus Mode",
+    "exit": "Back to the plan",
+    "add": "Add sentence",
+    "addGroup": "Add all",
+    "remove": "Remove",
+    "pickerTitle": "Sentences for this activity",
+    "search": "Search sentence …",
+    "empty": "No more sentences found.",
+    "failed": "That didn't work. Please try again.",
+    "next": "Next:",
+    "groups": {
+      "all": "All",
+      "wish": "Wishes",
+      "focus": "Situation",
+      "feeling": "Feelings",
+      "body": "Body",
+      "wrong": "Something's wrong",
+      "repair": "Again",
+      "food": "Food & drink",
+      "custom": "Own sentences",
+      "people": "People",
+      "topic": "Topics"
+    },
+    "talk": "Sentences for {{activity}}",
+    "close": "Close"
+  },
+  "promise": {
+    "stripLabel": "Promised",
+    "close": "Close",
+    "today": "Today",
+    "todayShort": "Today!",
+    "sleeps_one": "1 sleep",
+    "sleeps_other": "{{count}} sleeps",
+    "sleepN_one": "1 sleep",
+    "sleepN_other": "{{count}} sleeps",
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "bear": {
+      "minutes_one": "{{label}} comes later. The sand is running. About one minute.",
+      "minutes_other": "{{label}} comes later. The sand is running. About {{count}} minutes.",
+      "hours_one": "{{label}} comes later. The sand is running. About one hour.",
+      "hours_other": "{{label}} comes later. The sand is running. About {{count}} hours.",
+      "soon": "The sand is almost through. {{label}} soon!",
+      "due": "The sand is through! Let's get ready for {{label}}.",
+      "paused": "The hourglass is resting. {{label}} comes later.",
+      "today": "Today is {{label}}!",
+      "day_one": "{{label}} is on {{weekday}}. One more sleep.",
+      "day_other": "{{label}} is on {{weekday}}. {{count}} more sleeps.",
+      "chainToday": "Today is {{weekday}}.",
+      "chainDay_one": "Tomorrow is {{weekday}}.",
+      "chainDay_other": "Then it is {{weekday}}. {{count}} sleeps.",
+      "timeless": "The hourglass is running for {{label}} – it comes after."
+    },
+    "parent": {
+      "later": "Later – start hourglass",
+      "future": "Promise another day",
+      "manage": "Adjust promise",
+      "timerTitle": "Hourglass for {{label}}",
+      "dayTitle": "Promise {{label}}",
+      "manageTitle": "{{label}} – promise",
+      "hint": "Shown with its picture; the bear says when. The plan stays unchanged.",
+      "minutes_one": "1 minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "1 hour",
+      "hours_other": "{{count}} hours",
+      "soon": "Almost through",
+      "due": "Sand is through – add as next?",
+      "paused": "Paused",
+      "tomorrow": "Tomorrow",
+      "dayStatus_one": "On {{weekday}} · 1 sleep",
+      "dayStatus_other": "On {{weekday}} · {{count}} sleeps",
+      "extend": "More sand",
+      "pause": "Pause hourglass",
+      "resume": "Resume hourglass",
+      "moveTo": "Move to {{weekday}}",
+      "end": "Cancel – no replacement",
+      "cancelExplain": "Not possible – tell {{childName}}",
+      "changeHint": "Moving or adding sand is calmly explained to {{childName}} by the bear.",
+      "timeTitle": "When on {{weekday}}?",
+      "timePreset": {
+        "1000": "Morning · {{time}}",
+        "1500": "Afternoon · {{time}}",
+        "1730": "Before dinner · {{time}}"
+      },
+      "timeDefault": "Suggested",
+      "timeCustom": "Own time",
+      "timeCustomSave": "At {{time}}",
+      "timeNone": "No time",
+      "timeHint": "With a time it is added to that day's plan automatically and {{childName}} sees the hourglass in the morning.",
+      "atTime": "at {{time}}",
+      "moveTime": "Move to {{time}}",
+      "replaceOffer": "Not possible – offer instead",
+      "replaceNone": "No replacement – just explain",
+      "replaceTitle": "What will {{childName}} do instead?",
+      "replaceHint": "The replacement goes into the plan right next. The bear calmly explains the change.",
+      "timerCustom": "Custom minutes",
+      "timerCustomSave": "Pick {{count}} min",
+      "dueQueue": "Sand is through – put it next",
+      "replace": "Not possible – offer an alternative",
+      "gentleEnd": "End gentle no",
+      "gentleEndHint": "{{childName}} can ask for it normally again. Nothing is announced.",
+      "gentleTitle": "Gentle no: {{label}}",
+      "gentlePick": "What works instead?",
+      "gentleWhen": "When is {{replacement}}?",
+      "gentleNext": "Right next",
+      "gentleLater": "Later – hourglass",
+      "gentleDay": "Another day – calendar",
+      "gentleHint": "{{childName}} sees the change with a picture, the bear explains it calmly.",
+      "gentleAll": "All activities",
+      "gentleSearch": "Search …",
+      "gentleRecent": "Worked well before",
+      "gentleFavourites": "Proven alternatives",
+      "gentleSearchOpen": "Search all activities",
+      "gentleChosen": "Alternative: {{replacement}}",
+      "gentleNone": "Nothing found",
+      "dueBannerTitle": "Hourglass for {{label}} has run out",
+      "dueBannerHint": "{{childName}} can add it next – or you decide:",
+      "dueExtend": "+{{count}} min",
+      "dueAlternative": "Offer alternative",
+      "dueQueueShort": "Plan as next",
+      "dueEnd": "Done – promise kept",
+      "stripHours": "{{n}} h left",
+      "stripMinutes": "{{n}} min left",
+      "stripDue": "Sand has run out",
+      "pauseAction": "Taking a break",
+      "pauseTitle": "{{label}} is taking a break",
+      "pauseIntro": "No substitute, no date: {{childName}} sees calm grey and hears the reason from the bear.",
+      "pauseWhy": "Why is it not possible?",
+      "pauseHowLong": "How long?",
+      "pauseHint": "{{childName}} never sees a big number. On every tap the bear explains the reason.",
+      "pauseSave": "Save break",
+      "pauseLift": "End break",
+      "pauseReason": {
+        "general": "Taking a break",
+        "season": "Wrong season",
+        "closed": "Closed",
+        "distance": "Too far away",
+        "weather": "Weather not right",
+        "maintenance": "Being repaired",
+        "not_today": "Not possible today"
+      },
+      "pauseDuration": {
+        "today": "Today",
+        "week": "7 days",
+        "month": "1 month",
+        "threeMonths": "3 months",
+        "summer": "Until summer",
+        "open": "Until I end it",
+        "spring": "Until spring",
+        "autumn": "Until autumn",
+        "winter": "Until winter"
+      },
+      "pauseStatus": "Taking a break: {{reason}} · {{until}}",
+      "pauseUntilDate": "until {{date}}",
+      "pauseUntilOpen": "until further notice",
+      "timerPick": "How long to wait?",
+      "dayPick": "Which day?",
+      "dayBack": "Pick another day",
+      "manageChange": "Change",
+      "manageEnd": "End",
+      "update": "Update",
+      "extendTitle": "More sand",
+      "extendMin": "+{{count}} min",
+      "announce": "Bear announces the change",
+      "announceHint": "Off: time grows quietly, sand just runs slower. On: the bear explains it without numbers.",
+      "previewTitle": "What {{childName}} sees",
+      "previewSilent": "Quiet – no announcement",
+      "doneTitle": "Done – promise kept",
+      "doneHint": "It happened, the card leaves calmly.",
+      "cancelTitle": "Cancel – no replacement",
+      "cancelHint": "Not possible. The bear gently says it won't happen today.",
+      "timeless": "No times – hourglass only",
+      "timelessHint": "{{childName}} sees and hears no minutes, only the sand.",
+      "timerPickFirst": "Pick a duration first.",
+      "previewNoChange": "No change – pick minutes or a switch.",
+      "gentlePickWhen": "Pick when the alternative happens.",
+      "previewMinutesBack": "Times are shown again.",
+      "backToPromise": "Back to the promise",
+      "removeTime": "No fixed time",
+      "noExtend": "No extension"
+    },
+    "saveFailed": "Could not be saved.",
+    "joy": {
+      "later": "I'm looking forward to {{label}} later!",
+      "due": "Now it's {{label}}!",
+      "today": "Today is {{label}}! I'm so happy!",
+      "day": "I'm looking forward to {{label}} on {{weekday}}!"
+    },
+    "change": {
+      "moved": "Change of plan: {{label}} is coming a bit differently.",
+      "cancelled": "{{label}} can't happen today. That's a pity. Mum or Dad will find something else with you.",
+      "replaced": "{{label}} doesn't work today. But look: we'll do {{replacement}} next!",
+      "replacedTimer": "{{label}} doesn't work today. But look: we'll do {{replacement}} later! The hourglass is running.",
+      "replacedDay": "{{label}} doesn't work today. But look: we'll do {{replacement}} on {{weekday}}!",
+      "movedTimer": "Change of plan: {{label}} takes a little longer. The hourglass is running – it comes after."
+    },
+    "dayKind": {
+      "school": "School",
+      "school_holiday": "Holidays",
+      "public_holiday": "Public holiday",
+      "weekend": "Weekend"
+    },
+    "timerShort": {
+      "due": "Done!",
+      "paused": "Pause",
+      "soon": "Soon",
+      "minutes_one": "~1 min",
+      "minutes_other": "~{{count}} min",
+      "hours_one": "~1 h",
+      "hours_other": "~{{count}} h",
+      "running": "Running"
+    },
+    "timerLong": {
+      "due": "The sand is through!",
+      "paused": "The hourglass is pausing",
+      "soon": "The sand is almost through",
+      "minutes_one": "About 1 minute left",
+      "minutes_other": "About {{count}} minutes left",
+      "hours_one": "About 1 hour left",
+      "hours_other": "About {{count}} hours left",
+      "running": "The hourglass is running"
+    },
+    "wantAgain": "I want {{label}}.",
+    "kidQueueNext": "Add {{label}} to the plan next",
+    "kidQueueNextShort": "Next",
+    "pauseJoy": {
+      "joy": "I am looking forward to {{label}}.",
+      "rest": "{{label}} is taking a break."
+    },
+    "pauseBear": {
+      "season": "{{label}} comes back in another season.",
+      "closed": "{{label}} is closed right now. It is taking a break.",
+      "distance": "{{label}} is very far away. We go there again on holiday.",
+      "weather": "The weather is not right for {{label}} today. We stay cosy.",
+      "maintenance": "{{label}} is being repaired. It is taking a break.",
+      "not_today": "We cannot do {{label}} today. Another day.",
+      "general": "{{label}} is taking a break. We'll do it another time.",
+      "season_spring": "{{label}} is back in spring. Now it is another season.",
+      "season_summer": "{{label}} is back in summer. Now it is another season.",
+      "season_autumn": "{{label}} is back in autumn. Now it is another season.",
+      "season_winter": "{{label}} is back in winter. Now it is another season."
+    },
+    "badge": {
+      "timer": "Hourglass running",
+      "day": "Promised",
+      "replace": "Something else today",
+      "pause": "Taking a break"
+    }
+  },
+  "bearPresence": {
+    "pill": "Show bear",
+    "title": "Bear announcements",
+    "subtitle": "How the bear appears in Kid View while he speaks.",
+    "modes": {
+      "off": {
+        "label": "Voice only",
+        "hint": "As before, no picture."
+      },
+      "picture": {
+        "label": "With picture",
+        "hint": "Everything dims calmly, the bear appears with his sentence."
+      },
+      "animated": {
+        "label": "Animated",
+        "hint": "Like “With picture”, the bear moves in a video."
+      }
+    },
+    "previewLine": "Now brush teeth.",
+    "failed": "Could not be saved.",
+    "previewCaption": {
+      "off": "Preview · voice only",
+      "picture": "Preview · with picture",
+      "animated": "Preview · animated"
+    }
   }
 }

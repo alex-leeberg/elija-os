@@ -53,7 +53,7 @@ export function NightlyHrWatchdogToggle({
         <p className="text-sm font-semibold text-foreground">
           {t("settings:nightlyHrWatchdog.title")}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           {t("settings:nightlyHrWatchdog.description")}
         </p>
       </div>

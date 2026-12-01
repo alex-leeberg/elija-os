@@ -38,6 +38,8 @@ import {
   listCalendarEventsFn,
 } from "@/server/plannerSync.functions";
 import { listFamilyConceptsForPickerFn } from "@/server/dayTemplates.functions";
+import { SmartInput } from "@/components/ui/smart-input";
+import { NumberDrawerField } from "@/components/ui/number-drawer-field";
 
 type CalendarEvent = {
   id: string;
@@ -116,13 +118,15 @@ export function CalendarDrawer({ planDate }: { planDate: string }) {
         <DrawerTrigger asChild>
           <button
             type="button"
-            className="flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-900 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-slate-800"
+            className="glass-slate focus-ring flex min-h-[4.5rem] w-full items-center gap-3 rounded-3xl px-4 py-3 text-left transition-shadow hover:shadow-md"
           >
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" />
-              {t("calendar.trigger")}
+            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center text-sky-600">
+              <Calendar className="h-6 w-6" />
             </span>
-            <span className="text-[10px] opacity-80">{t("calendar.tapToView")}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-base font-semibold text-slate-900">{t("calendar.trigger")}</span>
+              <span className="mt-0.5 block break-words text-sm leading-snug text-slate-700">{t("calendar.tapToView")}</span>
+            </span>
           </button>
         </DrawerTrigger>
         <DrawerContent className="max-h-[70vh]">
@@ -141,11 +145,11 @@ export function CalendarDrawer({ planDate }: { planDate: string }) {
               events.map((e) => (
                 <div
                   key={e.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border glass-slate p-3"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{e.title}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {e.allDay ? t("calendar.allDay") : `${toHHMM(e.start)} – ${toHHMM(e.end)}`}
                       {e.location ? ` · ${e.location}` : ""}
                     </p>
@@ -241,7 +245,7 @@ function InjectionModal({
         {step === 1 ? (
           <div className="space-y-3">
             <div>
-              <Label className="text-xs">Map to existing activity</Label>
+              <Label className="text-sm">Map to existing activity</Label>
               <Select value={conceptId} onValueChange={setConceptId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Pick an activity (optional)" />
@@ -257,22 +261,32 @@ function InjectionModal({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Title</Label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+              <Label className="text-sm">Title</Label>
+              <SmartInput value={title} onChange={setTitle} title="Title" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-xs">Start</Label>
-                <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                <Label className="text-sm">Start</Label>
+                <NumberDrawerField
+                  variant="time"
+                  value={startTime}
+                  onChange={(next) => setStartTime(typeof next === "string" ? next : "")}
+                  clearable={false}
+                />
               </div>
               <div>
-                <Label className="text-xs">End</Label>
-                <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                <Label className="text-sm">End</Label>
+                <NumberDrawerField
+                  variant="time"
+                  value={endTime}
+                  onChange={(next) => setEndTime(typeof next === "string" ? next : "")}
+                  clearable={false}
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-xs">Cognitive load (1–3)</Label>
+                <Label className="text-sm">Cognitive load (1–3)</Label>
                 <Select
                   value={String(cognitiveLoad)}
                   onValueChange={(v) => setCognitiveLoad(Number(v) as 1 | 2 | 3)}
@@ -288,7 +302,7 @@ function InjectionModal({
                 </Select>
               </div>
               <div>
-                <Label className="text-xs">Energy impact</Label>
+                <Label className="text-sm">Energy impact</Label>
                 <Select value={energyImpact} onValueChange={(v) => setEnergyImpact(v as never)}>
                   <SelectTrigger>
                     <SelectValue />
@@ -313,7 +327,7 @@ function InjectionModal({
               Hyperfocus risk
             </label>
             <div>
-              <Label className="text-xs">Notes</Label>
+              <Label className="text-sm">Notes</Label>
               <TextDrawerField
                 value={notes}
                 onChange={setNotes}
@@ -325,7 +339,7 @@ function InjectionModal({
           </div>
         ) : (
           <div className="space-y-3 text-sm">
-            <p className="rounded-lg bg-muted/40 p-3 text-xs">
+            <p className="rounded-lg bg-muted/40 p-3 text-sm">
               <strong>{title}</strong> — {startTime}–{endTime}
               <br />
               Load {cognitiveLoad} · {energyImpact}
@@ -339,7 +353,7 @@ function InjectionModal({
               />
               Save as standard activity (reuse next time)
             </label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               The day will be re-planned around this locked anchor.
             </p>
           </div>

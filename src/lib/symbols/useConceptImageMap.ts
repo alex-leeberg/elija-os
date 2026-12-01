@@ -9,20 +9,21 @@ import { createContext, useContext, useMemo } from "react";
  * surface — admin AND kid — resolves images from the same fresh URLs.
  * Routes that briefly need a different active set (e.g. /admin/symbols
  * preview) can still wrap their subtree with a local provider override.
+ *
+ * When the theme has no picture, `fallbackSignedUrl` (another theme, same
+ * ranking as Kid View: own private → Klar)
+ * is shown instead — display only, the theme matrix still reports the gap.
  */
 export type AdminMatrixAssetForIcon = {
   conceptId?: string;
   conceptKey?: string;
-  asset?: { signedUrl?: string | null } | null;
+  asset?: { signedUrl?: string | null; storagePath?: string | null } | null;
+  fallbackSignedUrl?: string | null;
+  fallbackStoragePath?: string | null;
 };
 
 export const AdminSymbolMatrixContext = createContext<AdminMatrixAssetForIcon[] | null>(null);
 
-/**
- * Resolve `conceptId → image URL` for the whole admin surface. Reads
- * from `AdminSymbolMatrixContext` only — there is no IDB fallback any
- * more (the offline snapshot was retired in Wave 2 / Sync Sunset).
- */
 export function useConceptImageMap(): Map<string, string> {
   const adminMatrix = useContext(AdminSymbolMatrixContext);
 
@@ -30,10 +31,32 @@ export function useConceptImageMap(): Map<string, string> {
     const result = new Map<string, string>();
     if (!adminMatrix) return result;
     for (const m of adminMatrix) {
-      const signed = m.asset?.signedUrl;
+      const signed = m.asset?.signedUrl ?? m.fallbackSignedUrl;
       if (!signed) continue;
       if (m.conceptId) result.set(m.conceptId, signed);
       if (m.conceptKey) result.set(m.conceptKey, signed);
+    }
+    return result;
+  }, [adminMatrix]);
+}
+
+/**
+ * `conceptId → storage path`. Same source, but the raw object key instead of
+ * the 256 px thumbnail URL — surfaces that paint an image large (the kid view's
+ * active card, the lightbox) use it to mint a sharp copy on demand via
+ * `useSymbolImageVariant`.
+ */
+export function useConceptStoragePathMap(): Map<string, string> {
+  const adminMatrix = useContext(AdminSymbolMatrixContext);
+
+  return useMemo(() => {
+    const result = new Map<string, string>();
+    if (!adminMatrix) return result;
+    for (const m of adminMatrix) {
+      const path = m.asset?.storagePath ?? m.fallbackStoragePath;
+      if (!path) continue;
+      if (m.conceptId) result.set(m.conceptId, path);
+      if (m.conceptKey) result.set(m.conceptKey, path);
     }
     return result;
   }, [adminMatrix]);

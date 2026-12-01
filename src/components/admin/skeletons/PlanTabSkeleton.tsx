@@ -2,7 +2,7 @@
  * PlanTabSkeleton — placeholder for /admin/queue.
  *
  * DOM-matched to the loaded hero (admin.queue.tsx:318-322):
- *   <div class="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+ *   <div class="rounded-2xl border border-border glass-slate p-4 text-card-foreground shadow-sm">
  *     <h2 class="text-2xl font-semibold tracking-tight">Plan</h2>
  *     <p class="mt-1 text-sm text-muted-foreground">Drafts for upcoming days…</p>
  */
@@ -20,7 +20,7 @@ export function PlanTabSkeleton() {
       className="space-y-4"
     >
       {/* Hero card — pixel-identical to the loaded shell */}
-      <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+      <div className="rounded-2xl border border-border glass-slate p-4 text-card-foreground shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-2xl font-semibold tracking-tight">

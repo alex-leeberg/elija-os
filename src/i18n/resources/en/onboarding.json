@@ -1,0 +1,131 @@
+{
+  "shell": {
+    "brand": "Elija OS",
+    "stepLabel": "Step {{current}} of {{total}}",
+    "saved": "Saved automatically",
+    "saving": "Saving …",
+    "resume": "You can pause any time — on any device you continue right here.",
+    "logout": "Sign out",
+    "contact": "Contact",
+    "legal": {
+      "impressum": "Imprint",
+      "datenschutz": "Privacy",
+      "agb": "Terms"
+    },
+    "loading": "One moment …",
+    "loadFailed": "Setup could not be loaded. Please reload the page.",
+    "error": "That did not work. Please check your input."
+  },
+  "nav": {
+    "continue": "Continue",
+    "back": "Back",
+    "later": "Do this later",
+    "finish": "Open Elija OS"
+  },
+  "welcome": {
+    "bear": "Welcome. I am your bear, and we will set up Elija OS together.",
+    "title": "Your purchase went through.",
+    "lead": "Thank you for letting Elija OS into your family. I built this system for my own son, because no finished product could keep up with his day. What you just bought is exactly what runs in our home every day.",
+    "lead2": "Before you start, we will set up what Elija OS needs to be useful from day one: invoice details, your child's profile, your bear's name and character, and the rhythm of your day. It takes a few minutes and is saved after every step.",
+    "signature": "— Alex, founder of Elija OS",
+    "start": "Start setup"
+  },
+  "parked": {
+    "bear": "Your account is ready — nothing has been paid yet.",
+    "title": "The purchase was not completed",
+    "lead": "Your account exists and stays. Nothing was lost and nothing was charged. You can resume the purchase any time, or keep exploring the demo first.",
+    "resume": "Resume purchase",
+    "demo": "Back to the demo"
+  },
+  "billing": {
+    "bear": "I need an address for your invoice — otherwise I cannot issue one.",
+    "title": "Invoice address",
+    "lead": "This address appears on every invoice and is used for accounting only. It is never public and never shown in the family area.",
+    "name": "Name",
+    "company": "Company (optional)",
+    "line1": "Street and number",
+    "line2": "Address line 2 (optional)",
+    "postalCode": "Postal code",
+    "city": "City",
+    "country": "Country (ISO code, e.g. DE)",
+    "vatId": "VAT ID (optional)",
+    "invalid": "Please fill in name, street, postal code, city and country. The country is a two-letter code such as DE or AT."
+  },
+  "child": {
+    "bear": "Tell me about your child. The more I know, the better my suggestions.",
+    "title": "Your child's profile",
+    "lead": "The name appears everywhere in the app and in Kid View. Everything else is optional but makes every suggestion far more accurate.",
+    "displayName": "Your child's name",
+    "dateOfBirth": "Date of birth (optional)",
+    "pronouns": "Pronouns (optional)",
+    "diagnosis": "Diagnoses (optional)",
+    "sensoryProfile": "Sensory profile: what overwhelms, what calms (optional)",
+    "triggers": "Typical triggers (optional)",
+    "calmingStrategies": "What reliably helps (optional)",
+    "interests": "Special interests (optional)",
+    "invalid": "Please enter your child's name."
+  },
+  "bear": {
+    "bear": "I need a name — and a stance I will hold on to.",
+    "title": "Your bear",
+    "lead": "A bear stays a bear, but the name is yours. Core directive and soul decide how he thinks and speaks. You can change both any time in settings.",
+    "name": "Your bear's name",
+    "suggestions": "Suggestions",
+    "coreDirective": "Core directive",
+    "soul": "Soul: tone and temperament",
+    "adopt": "Use this suggestion",
+    "invalid": "Please give your bear a name and a core directive."
+  },
+  "rhythm": {
+    "bear": "Without your daily rhythm I cannot build a plan that fits.",
+    "title": "Your rhythm",
+    "lead": "Wake-up time and time zone decide how the day plan is calculated. The language applies to everything the bear writes.",
+    "wakeUpTime": "Usual wake-up time",
+    "timezone": "Time zone",
+    "language": "Bear's language",
+    "region": "Region (ISO code, e.g. DE)",
+    "invalid": "Please enter a wake-up time in the format 07:00."
+  },
+  "family": {
+    "bear": "Whoever carries the day should be allowed to join in.",
+    "title": "Family and access",
+    "lead": "Invite the people who carry the day: second parent, carers, therapists. Admins can change everything; carers see and document the day. You can also do this later.",
+    "email": "Email address",
+    "role": "Role",
+    "roleAdmin": "Admin",
+    "roleCaregiver": "Carer",
+    "add": "Add invitation",
+    "pending": "Invited",
+    "empty": "Nobody invited yet."
+  },
+  "kidview": {
+    "bear": "Kid View is the part your child actually uses.",
+    "title": "Kid View",
+    "lead": "Kid View shows the day large, calm and without distraction. Choose how routines appear there.",
+    "expanded": "Every step separately",
+    "expandedHint": "More structure, more small wins — good for younger children.",
+    "compact": "Routine as one block",
+    "compactHint": "Fewer rows, more overview — good for older children."
+  },
+  "done": {
+    "bear": "All set up. From here on I am with you.",
+    "title": "You are ready",
+    "lead": "Here is the best way in: open the day plan and walk through it once from start to finish. Then look at Kid View so your child can see what happens today. Everything else — templates, symbols, the science hub — is already prepared and waiting.",
+    "next1": "1. Open the day plan and walk through today.",
+    "next2": "2. Look at Kid View together with your child once.",
+    "next3": "3. Fill the logbook in the evening — that is how your bear learns."
+  },
+  "preview": {
+    "banner": "Founder preview — nothing is saved.",
+    "exit": "Exit preview",
+    "language": "Language",
+    "unlock": "Unlock fields",
+    "hint": "Only you see this: preview writes nothing to the database."
+  },
+  "confirming": {
+    "bear": "Your payment is going through. Give me a moment.",
+    "title": "Confirming your purchase",
+    "lead": "Stripe has your payment; we are waiting for the confirmation. This usually takes a few seconds — stay on this page.",
+    "timeout": "We still have no confirmation. Nothing is lost: resume the purchase or write to us and we will sort it out."
+  }
+}

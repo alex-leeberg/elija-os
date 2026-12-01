@@ -14,10 +14,19 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     environment: "node",
-    include: ["src/**/*.{test,spec}.{ts,tsx}", "packages/**/src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "packages/**/src/**/*.{test,spec}.{ts,tsx}",
+      "scripts/**/*.{test,spec}.ts",
+    ],
     exclude: ["node_modules", "dist", ".lovable", "supabase"],
     globals: false,
     reporters: ["default"],
+    // A handful of server tests dynamically import large module graphs; under
+    // full-suite load the transform can exceed the 20s default and time out
+    // even though the same file passes in isolation.
+    testTimeout: 45_000,
+
     // Centralized Berlin-time helpers assume the host runs in Europe/Berlin.
     env: { TZ: "Europe/Berlin" },
   },

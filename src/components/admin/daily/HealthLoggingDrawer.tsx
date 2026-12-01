@@ -293,7 +293,7 @@ export function HealthLoggingDrawer({
             return (
               <section
                 key={field.key}
-                className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+                className="rounded-2xl border border-border glass-slate p-4 shadow-sm"
               >
                 <header className="mb-2 flex items-center gap-2 text-sm font-semibold">
                   <span className="text-muted-foreground">{field.icon}</span>
@@ -334,7 +334,7 @@ export function HealthLoggingDrawer({
                             setValues((m) => ({ ...m, [field.key]: null }));
                           }}
                           className={cn(
-                            "px-2.5 py-1 text-xs font-medium transition-colors",
+                            "px-2.5 py-1 text-sm font-medium transition-colors",
                             active
                               ? "bg-primary text-primary-foreground"
                               : "bg-background text-muted-foreground hover:bg-accent",

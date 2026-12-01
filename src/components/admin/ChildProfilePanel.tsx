@@ -1,9 +1,14 @@
 import { useServerFn } from "@tanstack/react-start";
+
+import { DEFAULT_CHILD_NAME } from "@elija-os/core/tenant/childName";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { BiologicalSexPickerDrawer } from "@/components/admin/BiologicalSexPickerDrawer";
+import { IMAGE_ACCEPT_ATTRIBUTE } from "@elija-os/core/images/compressImage";
+import { useImageUpload } from "@/lib/images/useImageUpload";
+import { createAvatarUploadTicketFn } from "@/server/familyMembers.functions";
 import { TextDrawerField } from "@/components/ui/text-drawer-field";
 import {
   getChildProfileFn,
@@ -27,7 +32,7 @@ type Form = {
 };
 
 const EMPTY: Form = {
-  displayName: "Elija",
+  displayName: DEFAULT_CHILD_NAME,
   pronouns: "",
   biologicalSex: "",
   dateOfBirth: "",
@@ -55,6 +60,12 @@ export function ChildProfilePanel({
   const formRef = useRef<Form>(EMPTY);
   formRef.current = form;
   const [status, setStatus] = useState<"loading" | "idle" | "saving" | "error">("loading");
+  // The child's photo is the avatar of every message the child sends.
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoUpload = useImageUpload();
+  const requestPhotoTicket = useServerFn(createAvatarUploadTicketFn);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -65,6 +76,7 @@ export function ChildProfilePanel({
         const data = await loadFn({ data: { accessToken: token } });
         if (!alive) return;
         if (data) {
+          setPhotoUrl(data.photoUrl ?? null);
           setForm({
             displayName: data.displayName,
             pronouns: data.pronouns ?? "",
@@ -128,6 +140,38 @@ export function ChildProfilePanel({
     });
   }, [registerCopy, t]);
 
+  async function handlePhoto(file: File) {
+    if (photoBusy) return;
+    setPhotoBusy(true);
+    try {
+      const uploaded = await photoUpload.upload({
+        file,
+        preset: "avatar",
+        bucket: "avatars",
+        visibility: "private",
+        requestTicket: async ({ mimeType }) => {
+          const token = await getAccessToken();
+          return requestPhotoTicket({
+            data: {
+              accessToken: token,
+              mimeType: mimeType as "image/webp" | "image/png" | "image/jpeg",
+            },
+          });
+        },
+      });
+      if (!uploaded) return;
+      const token = await getAccessToken();
+      await saveFn({ data: { accessToken: token, photoPath: uploaded.path } });
+      const fresh = await loadFn({ data: { accessToken: token } });
+      setPhotoUrl(fresh?.photoUrl ?? null);
+      toast.success(t("settings:child.photoSaved"));
+    } catch {
+      toast.error(t("settings:child.photoFailed"));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   async function save() {
     setStatus("saving");
     setMessage("");
@@ -136,7 +180,7 @@ export function ChildProfilePanel({
       await saveFn({
         data: {
           accessToken: token,
-          displayName: form.displayName.trim() || "Elija",
+          displayName: form.displayName.trim() || DEFAULT_CHILD_NAME,
           pronouns: form.pronouns.trim() || null,
           biologicalSex: form.biologicalSex === "" ? null : form.biologicalSex,
           dateOfBirth: form.dateOfBirth || null,
@@ -160,7 +204,7 @@ export function ChildProfilePanel({
 
   function field<K extends keyof Form>(key: K, label: string, _rows: number, placeholder = "") {
     return (
-      <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+      <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
         {label}
         <TextDrawerField
           value={form[key]}
@@ -178,8 +222,43 @@ export function ChildProfilePanel({
     <div className="space-y-5">
       <p className="max-w-2xl text-sm text-muted-foreground">{t("settings:child.intro")}</p>
 
+      <div className="flex items-center gap-4 rounded-2xl border border-border bg-background p-4">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xl font-bold text-muted-foreground">
+          {photoUrl ? (
+            <img src={photoUrl} alt={form.displayName} className="h-full w-full object-cover" />
+          ) : (
+            form.displayName.slice(0, 1).toUpperCase()
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold text-foreground">
+            {t("settings:child.photoTitle")}
+          </p>
+          <p className="text-sm text-muted-foreground">{t("settings:child.photoHint")}</p>
+        </div>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept={IMAGE_ACCEPT_ATTRIBUTE}
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void handlePhoto(file);
+          }}
+        />
+        <button
+          type="button"
+          disabled={photoBusy}
+          onClick={() => photoInputRef.current?.click()}
+          className="focus-ring min-h-11 shrink-0 rounded-full border border-border px-4 text-sm font-semibold text-foreground disabled:opacity-60"
+        >
+          {t(photoBusy ? "settings:child.photoBusy" : "settings:child.photoChange")}
+        </button>
+      </div>
+
       <div className="grid gap-4 rounded-2xl border border-border bg-background p-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
           {t("settings:child.displayName")}
           <input
             value={form.displayName}
@@ -187,7 +266,7 @@ export function ChildProfilePanel({
             className="h-11 rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:border-primary"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
           {t("settings:child.pronouns")}
           <input
             value={form.pronouns}
@@ -195,7 +274,7 @@ export function ChildProfilePanel({
             className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
           {t("settings:child.dateOfBirth")}
           <input
             type="date"
@@ -204,14 +283,14 @@ export function ChildProfilePanel({
             className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex flex-col gap-1 text-sm font-semibold text-muted-foreground">
           {t("settings:child.biologicalSex")}
           <BiologicalSexPickerDrawer
             value={form.biologicalSex}
             onChange={(next) => setForm((f) => ({ ...f, biologicalSex: next }))}
             title={t("settings:child.biologicalSex")}
           />
-          <span className="text-[10px] font-normal text-muted-foreground">
+          <span className="text-sm font-normal text-muted-foreground">
             {t("settings:child.biologicalSexHelp")}
           </span>
         </label>
@@ -237,7 +316,7 @@ export function ChildProfilePanel({
         >
           {t("settings:child.save")}
         </button>
-        <p className={`text-xs ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+        <p className={`text-sm ${status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
           {message}
         </p>
       </div>

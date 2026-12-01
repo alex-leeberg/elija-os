@@ -1,3 +1,4 @@
+import { LocalizedLabel } from "@/components/i18n/LocalizedLabel";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Sparkles } from "lucide-react";
@@ -129,19 +130,19 @@ export function ApplyTemplateDrawer({ templates, onApply, open, onOpenChange }: 
                       onClick={() => void handleTap(tpl)}
                       className={cn(
                         "h-auto w-full justify-between gap-3 whitespace-normal py-4 text-left",
-                        isThisPending && "border-primary bg-primary/5",
+                        isThisPending && "border-transparent bg-bright/5 ring-1 ring-bright/30",
                       )}
                     >
                       <span className="min-w-0 flex-1 truncate text-base font-medium">
-                        {tpl.name}
+                        <LocalizedLabel entity="day_template" id={tpl.id} text={tpl.name} />
                       </span>
                       {isThisPending ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                           <Loader2 className="h-4 w-4 animate-spin" />
                           {t("live:applyDialog.applying")}
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-sm font-semibold text-muted-foreground">
                           {t("live:applyDialog.breakdownShort", {
                             routines,
                             tasks,

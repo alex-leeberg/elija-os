@@ -81,7 +81,7 @@ export function LifeEventDrawer({ open, onOpenChange, onCreated }: LifeEventDraw
 
         <div className="flex flex-col gap-3 px-4 pb-2">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label className="text-sm font-medium text-muted-foreground">
               {t("history:somatogram.patterns.eventTitleLabel", {
                 defaultValue: "Titel",
               })}
@@ -98,7 +98,7 @@ export function LifeEventDrawer({ open, onOpenChange, onCreated }: LifeEventDraw
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label className="text-sm font-medium text-muted-foreground">
               {t("history:somatogram.patterns.eventDateLabel", {
                 defaultValue: "Datum",
               })}
@@ -113,7 +113,7 @@ export function LifeEventDrawer({ open, onOpenChange, onCreated }: LifeEventDraw
               {date ? format(date, "dd.MM.yyyy") : "—"}
             </Button>
             {calOpen ? (
-              <div className="rounded-xl border border-border bg-card p-2">
+              <div className="rounded-xl border border-border glass-slate p-2">
                 <Calendar
                   mode="single"
                   selected={date}

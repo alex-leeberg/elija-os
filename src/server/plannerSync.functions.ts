@@ -13,6 +13,7 @@ import {
   getPlannedDay,
   getPlannedDayRange,
   getVerifiedAdminFamily,
+  movePlannedItem,
   injectCalendarEvent,
   patchPlannedItem,
   removePlannedItem,
@@ -330,6 +331,21 @@ export const reorderPlannedDayFn = createServerFn({ method: "POST" })
     return reorderPlannedDay(accessToken, rest);
   });
 
+const MovePlannedItemSchema = z.object({
+  accessToken: z.string().min(1),
+  planDate: PlanDateSchema,
+  itemId: z.string().uuid(),
+  beforeItemId: z.string().uuid().nullable(),
+  afterItemId: z.string().uuid().nullable().optional(),
+});
+
+export const movePlannedItemFn = createServerFn({ method: "POST" })
+  .inputValidator((data) => MovePlannedItemSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { accessToken, ...rest } = data;
+    return movePlannedItem(accessToken, rest);
+  });
+
 const AddPlannedItemSchema = z.object({
   accessToken: z.string().min(1),
   planDate: PlanDateSchema,
@@ -340,6 +356,7 @@ const AddPlannedItemSchema = z.object({
   minDurationSeconds: z.number().int().min(0).optional(),
   estimatedDurationMinutes: z.number().int().min(0).max(24 * 60).nullable().optional(),
   insertAt: z.number().int().min(0).optional(),
+  beforeItemId: z.string().uuid().nullable().optional(),
   parentItemId: z.string().uuid().nullable().optional(),
 });
 
@@ -388,11 +405,12 @@ export const togglePlannedItemLockFn = createServerFn({ method: "POST" })
 const PlannedItemIdSchema = z.object({
   accessToken: z.string().min(1),
   plannedDayItemId: z.string().uuid(),
+  idempotencyKey: z.string().min(8).max(120).optional(),
 });
 
 export const completePlannedItemFn = createServerFn({ method: "POST" })
   .inputValidator((data) => PlannedItemIdSchema.parse(data))
-  .handler(async ({ data }) => completePlannedItem(data.accessToken, data.plannedDayItemId));
+  .handler(async ({ data }) => completePlannedItem(data.accessToken, data.plannedDayItemId, data.idempotencyKey));
 
 export const undoCompletePlannedItemFn = createServerFn({ method: "POST" })
   .inputValidator((data) => PlannedItemIdSchema.parse(data))
@@ -550,6 +568,10 @@ import {
   listSavedRoutines,
   saveItemAsRoutine,
   updateSavedRoutine,
+  replaceSavedRoutineSteps,
+  previewSavedRoutineReach,
+  propagateSavedRoutine,
+  syncRoutineFromDayItem,
 } from "./plannerSync.server";
 
 export const listSavedRoutinesFn = createServerFn({ method: "POST" })
@@ -617,6 +639,7 @@ export const instantiateSavedRoutineFn = createServerFn({ method: "POST" })
             kind: z.literal("plan"),
             planDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
             insertAt: z.number().int().min(0).optional(),
+            beforeItemId: z.string().uuid().nullable().optional(),
           }),
           z.object({
             kind: z.literal("template"),
@@ -631,3 +654,53 @@ export const instantiateSavedRoutineFn = createServerFn({ method: "POST" })
     const { accessToken, ...rest } = data;
     return instantiateSavedRoutine(accessToken, rest);
   });
+
+const RoutineStepSchema = z.object({
+  conceptKey: z.string().min(1).max(120),
+  label: z.string().min(1).max(200),
+  symbol: z.string().max(64),
+  minDurationSeconds: z.number().int().min(0).max(86400),
+  estimatedDurationMinutes: z.number().int().min(0).max(1440).nullable(),
+});
+
+export const replaceSavedRoutineStepsFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        accessToken: z.string().min(1),
+        savedRoutineId: z.string().uuid(),
+        steps: z.array(RoutineStepSchema).max(40),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { accessToken, ...rest } = data;
+    return replaceSavedRoutineSteps(accessToken, rest);
+  });
+
+export const previewSavedRoutineReachFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ accessToken: z.string().min(1), savedRoutineId: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => previewSavedRoutineReach(data.accessToken, data.savedRoutineId));
+
+export const propagateSavedRoutineFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        accessToken: z.string().min(1),
+        savedRoutineId: z.string().uuid(),
+        targets: z.object({ templates: z.boolean(), futureDays: z.boolean(), today: z.boolean() }),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { accessToken, ...rest } = data;
+    return propagateSavedRoutine(accessToken, rest);
+  });
+
+export const syncRoutineFromDayItemFn = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ accessToken: z.string().min(1), plannedDayItemId: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => syncRoutineFromDayItem(data.accessToken, { plannedDayItemId: data.plannedDayItemId }));

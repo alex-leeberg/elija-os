@@ -1,2 +1,0 @@
-ALTER TABLE public.planned_days ADD COLUMN IF NOT EXISTS cleared_at TIMESTAMPTZ NULL;
-CREATE INDEX IF NOT EXISTS planned_days_family_cleared_idx ON public.planned_days(family_id, plan_date) WHERE cleared_at IS NOT NULL;

@@ -122,7 +122,7 @@ export function WebPushToggle({ familyId }: { familyId: string }) {
 
   if (!supported) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-background/60 p-3 text-xs text-muted-foreground">
+      <p className="rounded-xl border border-dashed border-border bg-background/60 p-3 text-sm text-muted-foreground">
         {t("settings:reminders.push.unsupported")}
       </p>
     );
@@ -131,8 +131,8 @@ export function WebPushToggle({ familyId }: { familyId: string }) {
     <div className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3">
       <div className="min-w-0">
         <p className="text-sm font-semibold">{t("settings:reminders.push.title")}</p>
-        <p className="text-xs text-muted-foreground">{t("settings:reminders.push.help")}</p>
-        {err ? <p className="mt-1 text-[11px] text-destructive">{err}</p> : null}
+        <p className="text-sm text-muted-foreground">{t("settings:reminders.push.help")}</p>
+        {err ? <p className="mt-1 text-sm text-destructive">{err}</p> : null}
       </div>
       <Switch checked={enabled} disabled={busy} onCheckedChange={(v) => void handleToggle(v)} />
     </div>

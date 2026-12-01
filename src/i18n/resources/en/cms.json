@@ -1,0 +1,131 @@
+{
+  "science": {
+    "eyebrow": "Science Hub",
+    "title": "The research behind Elija OS",
+    "intro": "Visual structure, sensory load, routines: what the evidence says — and how Elija OS puts it to work in family life.",
+    "empty": "The first articles are coming shortly.",
+    "back": "Back to the demo",
+    "loadError": "The Science Hub could not be loaded right now. Please reload the page."
+  },
+  "drawer": {
+    "back": "Back to the overview",
+    "loading": "Loading …"
+  },
+  "page": {
+    "draft": "Draft",
+    "notFound": "Page not found",
+    "loadError": "This page could not be loaded. Please reload.",
+    "notFoundBody": "This content isn't published yet, or it has moved.",
+    "errorTitle": "Something went wrong",
+    "loadErrorRetry": "This page couldn't load just now. Please reload it.",
+    "notFoundShort": "Page not found.",
+    "allFeatures": "All features"
+  },
+  "info": {
+    "studiesTitle": "The studies behind it",
+    "studiesLead": "Not a hunch: these papers carry the principle. Tap to read the summary."
+  },
+  "inline": {
+    "title": "Edit text",
+    "position": "Text {{index}} of {{total}}",
+    "prev": "Previous text",
+    "next": "Next text",
+    "language": "Language",
+    "versions": "Versions",
+    "save": "Save",
+    "saved": "Saved – live now",
+    "reset": "Original",
+    "resetDone": "Original text restored",
+    "loadError": "Couldn't load this text.",
+    "discardConfirm": "Discard unsaved changes?",
+    "lovableNotice": "Lovable also maintains this text. Your change is live right away as the newest version. A later update by Lovable may replace it – your version then stays in Versions.",
+    "missingInLocale": "This section doesn't exist in this language yet.",
+    "fieldLabel": "Whole text",
+    "noVersions": "No earlier versions yet.",
+    "bySystem": "Elija OS (automatic)",
+    "byYou": "You",
+    "originalText": "(built-in original text)",
+    "copy": "Copy",
+    "copied": "Copied",
+    "restore": "Restore",
+    "editSelection": "Edit selected text",
+    "notAllowed": "Only the founder can save here – saving is locked in the public demo.",
+    "saveError": "Saving didn't work. Please try again.",
+    "notTranslated": "Not translated yet: this shows the other language's text. Saving creates this section in this language.",
+    "format": {
+      "toolbar": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "ref": "Picture pointer",
+      "color": "Colour marker",
+      "paragraph": "New paragraph",
+      "clear": "Remove formatting",
+      "placeholder": "Text",
+      "preview": "Preview",
+      "tone": {
+        "gold": "Gold",
+        "alarm": "Red-gold (alarm)",
+        "cyan": "Cyan / blue",
+        "muted": "Muted"
+      },
+      "quote": "Spoken"
+    },
+    "hidden": {
+      "hide": "Hide paragraph",
+      "show": "Show again",
+      "notice": "This paragraph is hidden – visitors don't see it. The text is kept.",
+      "pending": "Will be hidden once saved. The text is kept.",
+      "previewHidden": "(hidden – invisible to visitors)",
+      "prev": "The paragraph before is hidden – open",
+      "next": "The paragraph after is hidden – open",
+      "strip": "Hidden paragraph – select to edit"
+    },
+    "byJson": "JSON import"
+  },
+  "images": {
+    "title": "Edit picture & versions",
+    "current": "Current picture",
+    "earlier": "Earlier picture",
+    "none": "No earlier pictures yet. From now on every replacement is kept here.",
+    "restored": "Picture restored – live now",
+    "restoreError": "Restoring didn't work. Please try again.",
+    "sharedSource_one": "This photo is the shared source and is used in {{count}} place. A change applies everywhere.",
+    "sharedSource_other": "This photo is the shared source and is used in {{count}} places. A change applies everywhere.",
+    "replaceHint": "Upload a new picture with the section's pencil. Replaced pictures are never deleted.",
+    "openVersions": "Open picture versions",
+    "editPicture": "Replace picture or open versions",
+    "uploadTitle": "Upload new picture",
+    "uploadHint": "Automatically resized and optimized as WebP for Retina displays. Earlier pictures are kept.",
+    "uploadAction": "Choose picture",
+    "uploading": "Optimizing …",
+    "uploaded": "New picture saved – live now",
+    "uploadError": "Upload didn't work. Please try again.",
+    "uploadSaved": "Saved optimized: {{format}}, {{width}}×{{height}} px ({{size}})",
+    "resetBuiltIn": "Restore built-in picture",
+    "resetBuiltInDone": "Built-in picture restored"
+  },
+  "richRef": {
+    "left": "left in image",
+    "right": "right in image",
+    "center": "center of image"
+  },
+  "guideJson": {
+    "open": "Texts as JSON",
+    "title": "Page texts as JSON",
+    "desc": "Every text on this page in German and English – for editing with AI.",
+    "copy": "Copy to clipboard",
+    "download": "Download file",
+    "copied": "JSON copied",
+    "count": "{{count}} texts on this page",
+    "paste": "Paste the edited JSON here",
+    "check": "Check",
+    "apply": "Publish {{count}} changes",
+    "none": "No changes found.",
+    "unchanged": "{{count}} texts unchanged",
+    "done": "{{count}} texts live – marked as JSON import in version history",
+    "failed": "Import failed",
+    "errors": "Not applied – please check:",
+    "before": "Before",
+    "after": "After"
+  }
+}
